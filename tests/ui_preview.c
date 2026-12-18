@@ -868,10 +868,10 @@ int main(int argc, char **argv)
 		UI_MainDraw(&h, true);
 		snprintf(path, sizeof path, "%s/hx_main.ppm", dir);
 		dump(path);
-		/* a refusal on the bottom line, 70 cm idle */
-		side(&h.side[0], 43910000u, "", UI_TONE_NONE, "");
-		strcpy(h.side[0].band, "70CM");
-		h.side[0].shift = -1;
+		/* a refusal on the bottom line: PTT on PMR446, receive only here */
+		side(&h.side[0], 44600625u, "", UI_TONE_NONE, "");
+		strcpy(h.side[0].band, "PMR");
+		h.side[0].shift = 0;
 		h.side[0].squelch = 3;
 		strcpy(h.smeter, UI_FormatSUnits(b, -120, false));
 		h.smeter_open = false;
