@@ -1,4 +1,64 @@
-# Open-UV5R-Mini
+# Open-UV5R-Mini, Hacked Edition PU2TQF
+
+## About this fork
+
+This is a fork of [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) by MegaTheLEGEND and its
+contributors, set up for amateur radio in Brazil. All the credit for the firmware goes to them. It keeps their licence,
+MIT with the Commons Clause and a credit condition ([LICENSE.md](LICENSE.md)): you may use, change and share it, you
+may not sell it, and anything you share from it must credit Open UV-5R Mini and link to the original repository.
+
+What this fork changes, on top of upstream:
+
+- **Transmit only on the Brazilian amateur bands, 144-148 MHz and 430-440 MHz.** The region is fixed to BR in the
+  build (`REGION=4`), there is no UNLOCKED mode and no local service (GMRS, PMR446, UHF CB). Receive is unchanged:
+  everything the radio can hear.
+- **No FM broadcast transmitter.** It is forced off in `features.mk`, whatever make is given.
+- **Apps cannot get around it.** The raw BK4819 calls of the app interface go through guards
+  ([src/radio/txguard.h](src/radio/txguard.h)): no app can turn the PA on, put the chip in transmit, or move the
+  transmitter out of the bands. Every transmission (PTT, repeater offset or split, CW, tones, APRS) is checked on the
+  frequency it really goes out on.
+- `tests/txguard_host.py` checks all of this on the PC, and `tests/macos/` lets the host tests run on a Mac.
+
+Status: version 0.1, tested on the PC and in the emulator only. Nobody has flashed it on a radio yet.
+
+### Flashing (only with the cable)
+
+Use the K1 two-pin cable (the USB-C socket only charges) and the Python flasher. **On an NRFB V0.05 radio, do not use
+the web flasher:** it has left radios with a black screen ([issue 51](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/51)).
+
+1. Find out which radio you have (below, "Which radio"). Use only the file made for it: an NRFB V0.05 radio that gets
+   a V0.04 file does not start again.
+2. Back up first: the CHIRP image and a read of the calibration ([docs/TESTING.md](docs/TESTING.md)).
+3. Charge the battery. Radio off, hold **PTT-A** and **`=`**, switch it on, let go at `UPDATE...`.
+4. Flash, for NRFB V0.05:
+
+   ```sh
+   make ufw-nrfb05 TOOLCHAIN=<pi32v2-llvm>/bin
+   python3 tools/uv5r_flasher.py --cli --radio nrfb05 --port /dev/cu.usbserial-XXXX \
+       --stock firmware/stock-nrfb-v0.05-hw1.7.ufw --firmware build/open-uv5r-mini-nrfb-v0.05.ufw
+   ```
+
+   Don't touch the radio or the cable until it restarts. If it stops part way, take the battery out and back in,
+   switch on with no keys held and run the same command again (it picks up at 9600 baud).
+5. Before you transmit, MENU › ABOUT › 1 must say `CALIB OK`.
+
+### Back to the stock firmware
+
+The same cable and command, with MM9PDY's to-stock patch in place of our file:
+
+```sh
+python3 tools/uv5r_flasher.py --cli --radio nrfb05 --port /dev/cu.usbserial-XXXX \
+    --stock firmware/stock-nrfb-v0.05-hw1.7.ufw --firmware firmware/uv5rmini-fw-to-stock-nrfb-v0.05-hw1.7-1.1.2.patch.json
+```
+
+Neither file is in this repo (they hold Baofeng's code). The stock file is linked under "Which radio" and checked by
+its SHA-256; the patch is in MM9PDY's
+[releases/baofeng-uv5rmini/to-stock](https://github.com/pskillen/mm9pdy-firmware/tree/main/releases/baofeng-uv5rmini/to-stock).
+Put both in `firmware/`. `make ufw-nrfb05` needs them too: it builds our file on top of stock with that patch's loader.
+
+---
+
+What follows is the upstream README.
 
 Open-source firmware for the **Baofeng UV-5R Mini** (NRF kind, stock V0.27), written in C and built only with open
 tools. The idea is the same as the UV-K5's open firmware: a radio you can change yourself.
