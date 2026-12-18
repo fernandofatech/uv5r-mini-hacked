@@ -12,7 +12,10 @@ export function parseFeatures(text) {
         comment = end >= 0 ? comment.slice(end + 1) : comment;
       }
       const item = { name: m[1], default: +m[2], help: comment.join(' ') };
-      if (item.name === 'REGION') item.values = { 0: 'chosen in the menu', 1: 'US', 2: 'EU/UK', 3: 'AU' };
+      if (item.name === 'REGION') {
+        item.values = { 0: 'chosen in the menu', 1: 'US', 2: 'EU/UK', 3: 'AU' };
+        if (/\b4 BR\b/.test(item.help)) item.values[4] = 'BR';   // the Hacked Edition's Brazilian region
+      }
       out.push(item);
       comment = [];
     } else if (line.startsWith('#')) {

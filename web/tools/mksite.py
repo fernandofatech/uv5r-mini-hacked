@@ -45,6 +45,8 @@ def parse_features(path):
             item = {'name': m.group(1), 'default': int(m.group(2)), 'help': help_}
             if item['name'] == 'REGION':
                 item['values'] = {'0': 'chosen in the menu', '1': 'US', '2': 'EU/UK', '3': 'AU'}
+                if re.search(r'\b4 BR\b', help_):   # the Hacked Edition's Brazilian region
+                    item['values']['4'] = 'BR'
             out.append(item)
             comment = []
         elif s.startswith('#'):

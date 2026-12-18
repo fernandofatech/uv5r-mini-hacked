@@ -26,7 +26,7 @@ ENABLE_LCD_SPI      ?= 1
 # image; TX LOCK offers only LOCKED, HAM (144-146 and 430-440 MHz, common to all ITU regions) and UNLOCKED.
 ENABLE_REGIONS      ?= 1
 
-# Lock the image to one region: 0 = chosen in the menu's REGION item; 1 US, 2 EU/UK, 3 AU (needs ENABLE_REGIONS=1).
+# Lock the image to one region: 0 = chosen in the menu's REGION item; 1 US, 2 EU/UK, 3 AU, 4 BR (needs ENABLE_REGIONS=1).
 REGION              ?= 0
 
 # The UNLOCKED transmit mode (anywhere the radio has a transmit path). Off: the image cannot transmit outside the
