@@ -12,17 +12,19 @@
 #include <stdint.h>
 #include "driver/st7735s.h"
 
-/* What every screen starts with, and what a module's COLOR_* are. */
-#define THEME_DEFAULT_BG     RGB565(0, 0, 0)          /* screen background */
-#define THEME_DEFAULT_BAR    RGB565(22, 26, 36)       /* status bar and panel rules */
-#define THEME_DEFAULT_TEXT   RGB565(255, 255, 255)    /* main text: the active side's frequency */
-#define THEME_DEFAULT_DIM    RGB565(148, 153, 163)    /* secondary text, the side not in use, unlit icons */
-#define THEME_DEFAULT_FAINT  RGB565(45, 48, 56)       /* unlit meter bars */
-#define THEME_DEFAULT_ACCENT RGB565(40, 130, 255)     /* the active side's badge, selections */
-#define THEME_DEFAULT_INFO   RGB565(120, 200, 255)    /* tags: modulation, bandwidth, tones */
-#define THEME_DEFAULT_RX     RGB565(0, 220, 80)       /* receiving */
-#define THEME_DEFAULT_TX     RGB565(255, 40, 40)      /* transmitting, errors */
-#define THEME_DEFAULT_WARN   RGB565(255, 200, 0)      /* typing, lamp, warnings */
+/* What every screen starts with, and what a module's COLOR_* are. Hacked Edition: a near-black slate with off-white
+ * text and one blue for what is selected; the other colours are kept for what they mean (receive, transmit, warning),
+ * less saturated than before, so the screen stays readable in the sun. */
+#define THEME_DEFAULT_BG     RGB565(6, 10, 16)        /* screen background */
+#define THEME_DEFAULT_BAR    RGB565(26, 34, 46)       /* status bar and panel rules */
+#define THEME_DEFAULT_TEXT   RGB565(240, 244, 248)    /* main text: the active side's frequency */
+#define THEME_DEFAULT_DIM    RGB565(140, 150, 166)    /* secondary text, the side not in use, unlit icons */
+#define THEME_DEFAULT_FAINT  RGB565(42, 50, 62)       /* unlit meter bars */
+#define THEME_DEFAULT_ACCENT RGB565(36, 116, 228)     /* the active side's badge, selections */
+#define THEME_DEFAULT_INFO   RGB565(130, 190, 240)    /* tags: modulation, bandwidth, tones */
+#define THEME_DEFAULT_RX     RGB565(52, 214, 120)     /* receiving */
+#define THEME_DEFAULT_TX     RGB565(255, 72, 72)      /* transmitting, errors */
+#define THEME_DEFAULT_WARN   RGB565(255, 196, 48)     /* typing, lamp, warnings */
 
 /* The roles, in the record's order and THEME_Get's: the names of the COLOR_* macros. */
 enum {
