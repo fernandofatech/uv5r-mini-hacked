@@ -19,7 +19,24 @@ What this fork changes, on top of upstream:
   frequency it really goes out on.
 - `tests/txguard_host.py` checks all of this on the PC, and `tests/macos/` lets the host tests run on a Mac.
 
-Status: version 0.1, tested on the PC and in the emulator only. Nobody has flashed it on a radio yet.
+Version 0.2 adds, without touching the rules above:
+
+- **Screens in Brazilian Portuguese.** Menus, notes, help and the transmit refusals (`SEM TX: FORA DA FAIXA`). The
+  font has no accents, so there are none. Menu names stay English inside, so the settings link and the web page still
+  find them.
+- **A new look.** Darker background, brighter text, a blue accent, easier to read in the sun.
+- **Top bar with an S-meter** (S9 = -93 dBm on VHF/UHF) and the battery in percent.
+- **The band on each side of the main screen** (2M, 70CM, AER, MAR, WX, PMR...).
+- **Start screen** with PU2TQF, the bands, and the first four notes of Beethoven's Fifth followed by V in CW. MENU ›
+  SYSTEM › ABERTURA turns the sound or the whole screen off.
+- **DESVIO AUTO** (auto shift): on 146.000-146.995 the VFO proposes -600 kHz, on 147.000-147.400 +600 kHz, on
+  438-440 MHz -5 MHz, simplex elsewhere. Only a proposal: the TX lock still checks the frequency on PTT. There is no
+  automatic tone, Brazilian repeaters don't share a CTCSS; use TONE SCAN.
+- **FAIXA** (band) in MENU › SCAN: pick airband, 2 m, marine, NOAA, 70 cm, PMR446 and others, and the VFO goes there
+  with the right mode and step. **VARRE FAIXA** keeps a VFO scan inside the band it starts in.
+- **APPS by group**: radio, scan, listen, tools, system. App numbers don't change.
+
+Status: version 0.1 runs on my own radio (NRFB V0.05, HW 1.7). Version 0.2 is tested on the PC only so far.
 
 ### Flashing (only with the cable)
 
