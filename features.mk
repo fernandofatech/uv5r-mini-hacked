@@ -27,11 +27,12 @@ ENABLE_LCD_SPI      ?= 1
 ENABLE_REGIONS      ?= 1
 
 # Lock the image to one region: 0 = chosen in the menu's REGION item; 1 US, 2 EU/UK, 3 AU, 4 BR (needs ENABLE_REGIONS=1).
-REGION              ?= 0
+# Hacked Edition: 4 BR. Transmit only on the Brazilian amateur bands, 144-148 and 430-440 MHz; BR has no local service.
+REGION              ?= 4
 
 # The UNLOCKED transmit mode (anywhere the radio has a transmit path). Off: the image cannot transmit outside the
-# bands of the other modes. The default mode is always HAM.
-ENABLE_TX_UNLOCK    ?= 1
+# bands of the other modes. The default mode is always HAM. Hacked Edition: off.
+ENABLE_TX_UNLOCK    ?= 0
 
 # The key test (src/app/keytest.c): menu item KEY TEST, and VM, A/B or the flashlight key held at power-on. It shows
 # raw key codes, PTT inputs and chip registers, for finding hardware. Off: not in the image, and the menu items
@@ -81,10 +82,9 @@ endif
 # FM broadcast TRANSMIT in the FM RADIO app (0 there): carrier, tone or a Morse ID on 87.5-108 MHz from the MCU's own
 # FM block (src/platform/jl_sdk/fmtx.c, JieLi's fm_emitter). Its only output pin on this board is PB11 (the power
 # switch sense) with no antenna: a few metres. Works on a radio (2026-11-29). No mic: the MCU gets only its loudness. Needs ENABLE_APP_FM.
-ENABLE_APP_FMTX     ?= 0
-ifneq ($(ENABLE_APP_FM),1)
+# Hacked Edition: never. Transmitting on 88-108 MHz is not legal here, so the switch is forced off even when make is
+# given ENABLE_APP_FMTX=1, and the FMTX_* functions of the app interface stay the empty stubs that refuse.
 override ENABLE_APP_FMTX := 0
-endif
 
 # The BLE backend: Bluetooth Low Energy scanning and advertising on JieLi's own controller library, run from our
 # main loop (src/platform/jl_sdk/bt_le.c, bt_glue.c), only while a Bluetooth app uses it. Needs build/sdk/btctrler.a
