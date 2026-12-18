@@ -293,7 +293,7 @@ int main(void)
 		uint8_t saved = cal[0x080 + 0x10 + 5];
 		cal[0x080 + 0x10 + 5] = 0xFF;
 		CALIB_Set(cal);
-		CHECK(!RF_Request(14552000u, 0, RF_MODE_CW, 5000u) && !strcmp(RF_Why(), "NO CW: CALIB FF"),
+		CHECK(!RF_Request(14552000u, 0, RF_MODE_CW, 5000u) && !strcmp(RF_Why(), "SEM CW: CALIB FF"),
 		      "chain: the core's refusal detail is what the app shows (%s)", RF_Why());
 		cal[0x080 + 0x10 + 5] = saved;
 		CALIB_Set(cal);

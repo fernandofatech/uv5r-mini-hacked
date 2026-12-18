@@ -2,6 +2,7 @@
 #include "ui/screen_menu.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/theme.h"
 #include "ui/status.h"
 
@@ -54,7 +55,8 @@ uint8_t UI_MenuTop(uint8_t sel)
 
 void UI_MenuDraw(const UiMenu_t *m, bool full)
 {
-	const char *title = m->title ? m->title : "MENU", *value = m->value ? m->value : "", *note = m->note ? m->note : "";
+	const char *title = m->title ? LANG_Pt(m->title) : "MENU", *value = m->value ? m->value : "",
+	           *note = m->note ? LANG_Pt(m->note) : "";
 	uint8_t flags = (uint8_t)((m->warn ? F_WARN : 0u) | (m->edit ? F_EDIT : 0u) | (m->corner_warn ? F_CORNER_WARN : 0u));
 	/* The value line is one part of the panel: the value, and the note under it, so both are hashed together. On the
 	 * APPS page every row's value is the word OPEN and the note is that app's version, so the selection can move while
@@ -98,7 +100,7 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 			if (m->num[r])
 				UI_PrintString(UI_FormatDec(n, m->num[r], 2), 3, y,
 				               sel ? COLOR_TEXT : m->hidden[r] ? COLOR_WARN : COLOR_DIM, bg, 1);
-			UI_PrintString(m->name[r] ? m->name[r] : "", m->num[r] ? 22 : 6, y, COLOR_TEXT, bg, 1);   /* no number: from the left */
+			UI_PrintString(m->name[r] ? LANG_Pt(m->name[r]) : "", m->num[r] ? 22 : 6, y, COLOR_TEXT, bg, 1);   /* no number: from the left */
 			if (m->right[r])
 				UI_PrintString(m->right[r], (uint8_t)(125 - 6 * text_len(m->right[r])), y,
 				               sel ? COLOR_TEXT : COLOR_DIM, bg, 1);

@@ -15,7 +15,7 @@ TOT_TxState_t gTotTx;
 
 const char *TOT_Refusal(void)
 {
-	return gTotTx.tx_refused ? (gTotTx.tx_why ? gTotTx.tx_why : "NO TX HERE") : 0;
+	return gTotTx.tx_refused ? (gTotTx.tx_why ? gTotTx.tx_why : "SEM TX AQUI") : 0;
 }
 
 /* The exported app-facing refusal read; its implementation lives here beside the state it publishes. */

@@ -166,9 +166,9 @@ const char *TXLOCK_Check(uint32_t f, bool low_power, bool narrow)
 {
 	switch (s_mode) {
 	case TXL_LOCKED:
-		return "TX LOCKED";
+		return "SEM TX: TRAVADO";
 	case TXL_HAM:
-		return ham(f) ? 0 : "NO TX: NOT HAM BAND";
+		return ham(f) ? 0 : "SEM TX: FORA DA FAIXA";
 #if TXLOCK_REGIONS
 	case TXL_LOCAL:
 	case TXL_HAM_LOCAL: {
@@ -187,10 +187,10 @@ const char *TXLOCK_Check(uint32_t f, bool low_power, bool narrow)
 	}
 #endif
 	case TXL_UNLOCKED:
-		return TXLOCK_UNLOCK ? 0 : "TX LOCKED";
+		return TXLOCK_UNLOCK ? 0 : "SEM TX: TRAVADO";
 	default:
 		(void)low_power;
 		(void)narrow;
-		return "TX LOCKED";
+		return "SEM TX: TRAVADO";
 	}
 }

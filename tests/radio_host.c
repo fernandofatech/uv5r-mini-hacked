@@ -1076,22 +1076,22 @@ int main(void)
 		saved = cal[0x080 + 0x10 + 5];   /* 145 MHz, the LOW frame: the p3 build's erased endpoint */
 		cal[0x080 + 0x10 + 5] = 0xFF;
 		CALIB_Set(cal);
-		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "NO CW: CALIB FF"),
+		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "SEM CW: CALIB FF"),
 		      "CW: an erased calibration endpoint is refused");
 		CHECK(!RADIO_TxRefusalAt(14552000u), "voice admits an erased endpoint, as before: the CW check only");
 		cal[0x080 + 0x10 + 5] = 0;
 		CALIB_Set(cal);
-		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "NO TX: CALIB 0"),
+		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "SEM TX: CALIBRACAO 0"),
 		      "CW: a zero calibration entry is refused");
 		cal[0x080 + 0x10 + 5] = saved;
 		cal[0] = 0xFF;
 		CALIB_Set(cal);
-		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "NO TX: NO CALIB"),
+		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "SEM TX: SEM CALIB"),
 		      "CW: absent calibration is refused");
 		cal[0] = 0xD2;
 		CALIB_Set(cal);
 		gVfo.rx_only = true;
-		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "RX ONLY CHANNEL"),
+		CHECK(RADIO_CwTxRefusalAt(14552000u) && !strcmp(RADIO_CwTxRefusalAt(14552000u), "CANAL SO RECEPCAO"),
 		      "CW: an RX-only channel is refused");
 		gVfo.rx_only = false;
 		gVfo.tx_freq = 12000000u;

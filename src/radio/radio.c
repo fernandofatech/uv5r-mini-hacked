@@ -873,29 +873,29 @@ static const char *tx_refusal(uint32_t f, bool low, bool narrow, bool cw)
 	uint8_t bias;
 
 	if (!RADIO_ENABLE_TX)
-		return "TX OFF IN BUILD";
+		return "SEM TX NESTA VERSAO";
 	if (s_parked)
-		return "NO TX ON BROADCAST";
+		return "SEM TX NO RADIO FM";
 	if (gVfo.rx_only)
-		return "RX ONLY CHANNEL";
+		return "CANAL SO RECEPCAO";
 	if (!cw && s_overlay)
-		return "NO VOICE TX IN CW";      /* the overlay is a CW receiver: a voice carrier there would be alone */
+		return "SEM TX DE VOZ EM CW";      /* the overlay is a CW receiver: a voice carrier there would be alone */
 	if (!cw && demod_of())              /* a CW carrier is not a voice path: the demodulation does not forbid it */
-		return "NO TX IN AM/USB";
+		return "SEM TX EM AM/USB";
 	if (f < FREQ_MIN || f > FREQ_GAP_LO)        /* whatever the TX lock says: UNLOCKED too */
-		return "NO TX PATH HERE";
+		return "SEM TX NESTA FREQ";
 	if ((why = TXLOCK_Check(f, low, narrow)) != 0)
 		return why;
 	if (b == BAND_AIR || b == BAND_220)
-		return "NO TX PATH HERE";
+		return "SEM TX NESTA FREQ";
 	if (!CALIB_Present())
-		return "NO TX: NO CALIB";
+		return "SEM TX: SEM CALIB";
 	if ((bias = CALIB_PaBias(f, gVfo.power)) == 0)   /* no calibration for this frequency: no TX */
-		return "NO TX: CALIB 0";
+		return "SEM TX: CALIBRACAO 0";
 	/* An erased endpoint is not a measured CW power setting (the p3 build's check). Voice admits 0xFF as before: this is
 	 * not a calibration-integrity check. */
 	if (cw && bias == 0xFFu)
-		return "NO CW: CALIB FF";
+		return "SEM CW: CALIB FF";
 	return 0;
 }
 

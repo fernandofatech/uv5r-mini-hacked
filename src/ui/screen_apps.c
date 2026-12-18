@@ -2,6 +2,7 @@
 #include "ui/screen_apps.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/theme.h"
 #include "ui/status.h"
 
@@ -159,11 +160,11 @@ void UI_InfoDraw(const UiInfo_t *p, bool full)
 		if (!p->label[r])
 			continue;
 		if (full)
-			UI_PrintString(p->label[r], 2, y, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintPadded(p->value[r] ? p->value[r] : "", 56, y, COLOR_TEXT, COLOR_BG, 12);
+			UI_PrintString(LANG_Pt(p->label[r]), 2, y, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintPadded(p->value[r] ? LANG_Pt(p->value[r]) : "", 56, y, COLOR_TEXT, COLOR_BG, 12);
 	}
 	if (full && p->hint)
-		UI_PrintString(p->hint, 2, 118, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(LANG_Pt(p->hint), 2, 118, COLOR_DIM, COLOR_BG, 1);
 }
 
 /* ------------------------------------------------------------------------------------------- games */

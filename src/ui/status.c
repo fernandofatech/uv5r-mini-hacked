@@ -3,6 +3,7 @@
 #include "driver/st7735s.h"
 #include "ui/helper.h"
 #include "ui/icons.h"
+#include "ui/lang.h"
 #include "ui/theme.h"
 
 UiStatus_t gUiStatus = { .battery = -1 };
@@ -138,7 +139,10 @@ void UI_TitleRight(const char *right, uint16_t color)
 
 void UI_TitleBar(const char *title, const char *right)
 {
-	unsigned n = text_len(title);
+	unsigned n;
+
+	title = LANG_Pt(title);              /* Hacked Edition: the title in Portuguese (ui/lang.h) */
+	n = text_len(title);
 
 	if (n > 14u)
 		n = 14u;

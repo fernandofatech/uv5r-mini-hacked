@@ -81,6 +81,7 @@
 #include "driver/wire.h"
 #include "driver/uart.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/textentry.h"
 #include "ui/screen_main.h"
 #include "ui/screen_help.h"
@@ -918,14 +919,14 @@ static void main_view(UiMain_t *v)
 		v->bottom_color = ok ? COLOR_ACCENT : COLOR_WARN;
 	} else if (s_tscan) {
 		char *p = v->bottom;
-		const char *q = "TONE SCAN ";
+		const char *q = "BUSCA TOM ";
 		while (*q)
 			*p++ = *q++;
 		copy_text(p, s_tscan_last ? TONE_Format(b, s_tscan_last) : "...", 8);
 		v->bottom_color = COLOR_WARN;
 	} else if (RADIO_State() == RADIO_TX && s_tot_left_s) {
 		char *p = v->bottom;
-		const char *q = "TX ENDS IN ";
+		const char *q = "TX FIM EM ";
 		while (*q)
 			*p++ = *q++;
 		p = put_num(p, s_tot_left_s);
@@ -963,6 +964,11 @@ static void main_view(UiMain_t *v)
 		v->bottom_color = COLOR_WARN;
 	} else
 		v->bottom[0] = 0;               /* only DTMF and notifications here (Sean, 2026-11-24): no hints */
+	{                                    /* Hacked Edition: a whole message in Portuguese (ui/lang.h) */
+		const char *t = LANG_Pt(v->bottom);
+		if (t != v->bottom)
+			copy_text(v->bottom, t, sizeof v->bottom);
+	}
 
 	/* the microphone meter shares the line with a text of up to 14 characters */
 	v->mic = 0;
@@ -1968,7 +1974,7 @@ static void draw_menu(void)
 			m.right[r] = i < SEC_TOP ? rng[i] : 0;
 		}
 		if (m.sel < SEC_TOP) {             /* "14 ITEMS" */
-			copy_text(put_num(b, (unsigned)sec_len(m.sel)), " ITEMS", 7);
+			copy_text(put_num(b, (unsigned)sec_len(m.sel)), " ITENS", 7);
 			m.value = b;
 		} else
 			m.value = VERSION_Show();
@@ -2010,6 +2016,10 @@ static void draw_menu(void)
 			m.value = s_menu_say;
 			m.note = 0;
 		}
+		/* Hacked Edition: the value in Portuguese, except a name being typed or kept (ui/lang.h) */
+		if (s_menu_rst || s_menu_del || s_menu_say ||
+		    !(naming() || s_menu_sel == M_NAME || s_menu_sel == M_CHNAME || s_menu_sel == M_ZONE))
+			m.value = LANG_Pt(m.value);
 		if (naming())
 			m.cursor = s_name_cur;
 		if (naming() && !s_menu_num_len) {   /* ABC or 123 in the corner */
@@ -2741,10 +2751,11 @@ static void draw_about(void)
 {
 	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
 	UI_TitleBar("ABOUT", 0);
-	UI_PrintString(FW_NAME, 22, 20, COLOR_ACCENT, COLOR_BG, 1);
-	UI_PrintString("VERSION", 4, 38, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(FW_NAME, 22, 16, COLOR_ACCENT, COLOR_BG, 1);
+	UI_PrintString("PU2TQF HACKED EDITION", 1, 26, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString("VERSAO", 4, 38, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Show(), 58, 38, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("BUILD", 4, 52, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString("COMPILADO", 4, 52, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Build(), 58, 52, COLOR_TEXT, COLOR_BG, 1);
 	UI_PrintString("RADIO", 4, 66, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Radio(), 4, 78, COLOR_TEXT, COLOR_BG, 1);
@@ -2759,13 +2770,13 @@ static void draw_about(void)
 	}
 	UI_PrintString("MENU:DEBUG  ELSE:BACK", 0, 118, COLOR_DIM, COLOR_BG, 1);
 #else
-	UI_PrintString("RESCUE", 4, 94, COLOR_DIM, COLOR_BG, 1);   /* every build since 1.0.0 (Sean) */
+	UI_PrintString("RESGATE", 4, 94, COLOR_DIM, COLOR_BG, 1);   /* every build since 1.0.0 (Sean) */
 	UI_PrintString("*", 76, 94, COLOR_TEXT, COLOR_BG, 1);
 	if (MODULES_Find(MOD_SYSINFO)) {
-		UI_PrintString("SYSTEM INFO", 4, 105, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString("1", 76, 105, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("INFO SISTEMA", 4, 105, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("1", 82, 105, COLOR_TEXT, COLOR_BG, 1);
 	}
-	UI_PrintString("ANY KEY: BACK", 0, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString("OUTRA TECLA: VOLTA", 0, 118, COLOR_DIM, COLOR_BG, 1);
 #endif
 }
 
@@ -3961,54 +3972,54 @@ static void help_close(void)
 }
 
 static const char HELP_MAIN[] =
-	"HOLD, OR F THEN KEY:\n"
-	"1  STEP\n"
+	"SEGURE, OU F E TECLA:\n"
+	"1  PASSO\n"
 	"2  A/B\n"
-	"3  VFO/MR\n"
-	"4  FCOPY\n"
-	"5  SPECTRUM\n"
-	"6  POWER\n"
-	"7  VOX (HOLD)\n"
-	"8  WATCH MODE\n"
+	"3  VFO/CANAL\n"
+	"4  COPIA FREQ\n"
+	"5  ESPECTRO\n"
+	"6  POTENCIA\n"
+	"7  VOX (SEGURE)\n"
+	"8  MODO ESCUTA\n"
 	"9  MONITOR\n"
-	"0  FM RADIO\n"
-	"#  SCAN\n"
-	"F *  TONE SCAN\n"
-	"F UP/DN  SQUELCH\n"
-	"SHORT PRESS:\n"
+	"0  RADIO FM\n"
+	"#  VARREDURA\n"
+	"F *  BUSCA TOM\n"
+	"F CIMA/BAIXO  SILENCIADOR\n"
+	"TOQUE CURTO:\n"
 	"#  F\n"
-	"*  W/N\n"
-	"WHILE SCANNING:\n"
-	"UP/DN  GO ON THAT WAY\n"
-	"0  SKIP\n"
-	"1  UNSKIP\n"
-	"AFTER F:\n"
-	"A/B  REVERSE\n"
-	"V/M  CH TO VFO\n"
-	"HOLD *  KEY LOCK";
+	"*  LARGA/ESTREITA\n"
+	"VARRENDO:\n"
+	"CIMA/BAIXO  SEGUE PARA LA\n"
+	"0  PULAR\n"
+	"1  DESFAZ PULO\n"
+	"DEPOIS DO F:\n"
+	"A/B  REVERSO\n"
+	"V/M  CANAL P/ VFO\n"
+	"SEGURE *  TRAVA TECLAS";
 
 static const char HELP_MENU[] =
-	"UP/DN  MOVE\n"
-	"0-9  ITEM NUMBER\n"
-	"MENU  OPEN / SET\n"
-	"EXIT  BACK\n"
-	"HOLD EXIT  DELETE APP\n"
-	"#  F ON/OFF\n"
-	"HOLD *  KEY LOCK\n"
-	"LAMP  LIGHT\n"
-	"HOLD LAMP  THIS PAGE";
+	"CIMA/BAIXO  MOVER\n"
+	"0-9  NUMERO DO ITEM\n"
+	"MENU  ABRIR / GRAVAR\n"
+	"EXIT  VOLTAR\n"
+	"SEGURE EXIT  APAGA APP\n"
+	"#  F LIGA/DESL\n"
+	"SEGURE *  TRAVA TECLAS\n"
+	"LAMP  LUZ\n"
+	"SEGURE LAMP  ESTA AJUDA";
 
 /* added under every app's own */
 static const char HELP_APP[] =
-	"#  F ON/OFF\n"
-	"LAMP  LIGHT";
+	"#  F LIGA/DESL\n"
+	"LAMP  LUZ";
 
 /* BUTTON MAP's buttons as rows of the help. app 0: every one that does something, as on the main screen; else only
  * those that open this app, which work from the main screen. */
 static void help_buttons(const AppDef_t *app)
 {
-	static const char *const KEY[K_COUNT] = { "=  ", "X2 =  ", "HOLD =  ", "LAMP  ", "HOLD A/B  ", "HOLD V/M  ",
-	                                          "HOLD MENU  " };
+	static const char *const KEY[K_COUNT] = { "=  ", "X2 =  ", "SEGURE =  ", "LAMP  ", "SEGURE A/B  ",
+	                                          "SEGURE V/M  ", "SEGURE MENU  " };
 	bool head = false;
 
 	for (int k = 0; k < K_COUNT; k++) {
@@ -4023,20 +4034,20 @@ static void help_buttons(const AppDef_t *app)
 		if (i < 0)                       /* an app that is not in the radio now */
 			continue;
 		if (!head)
-			UI_HelpAdd(app ? "FROM MAIN SCREEN:" : "YOUR BUTTONS:");
+			UI_HelpAdd(app ? "DA TELA PRINCIPAL:" : "SUAS TECLAS:");
 		head = true;
 		copy_text(line, KEY[k], 16);
 		unsigned n = 0;
 		while (line[n])
 			n++;
-		copy_text(line + n, set_label(&it, (uint8_t)i, b), sizeof line - n - 1u);
+		copy_text(line + n, LANG_Pt(set_label(&it, (uint8_t)i, b)), sizeof line - n - 1u);
 		UI_HelpAdd(line);
 	}
 }
 
 static void draw_help(void)
 {
-	const char *lines = HELP_MAIN, *more = 0, *title = "MAIN";
+	const char *lines = HELP_MAIN, *more = 0, *title = "PRINCIPAL";
 
 	if (s_help_from == SCREEN_MENU || s_help_from == SCREEN_ABOUT) {
 		lines = HELP_MENU;
@@ -5737,7 +5748,7 @@ void APP_Tick(void)
 		}
 		light_wake();
 		gTotTx.tot_hit = false;
-		gTotTx.tx_why = UPD_Busy() ? "NO TX: UPDATING" : tx_busy_locked() ? "NO TX: BUSY" : tx_batt_locked() ? "NO TX: BATTERY LOW" : RADIO_TxRefusal();
+		gTotTx.tx_why = UPD_Busy() ? "SEM TX: ATUALIZANDO" : tx_busy_locked() ? "SEM TX: OCUPADO" : tx_batt_locked() ? "SEM TX: BATERIA FRACA" : RADIO_TxRefusal();
 		gTotTx.tx_refused = gTotTx.tx_why || !RADIO_StartTx();
 		if (gTotTx.tx_refused)
 			RADIO_Beep(400, 150);
