@@ -7,7 +7,7 @@
  * Build switches (features.mk):
  *   TXLOCK_REGIONS 0  nothing region specific in the image: only LOCKED, HAM on the bands common to all three ITU
  *                     regions (144-146, 430-440 MHz) and UNLOCKED.
- *   TXLOCK_REGION  n  the image is locked to region n (1 US, 2 EU/UK, 3 AU); 0 = chosen on the config page.
+ *   TXLOCK_REGION  n  the image is locked to region n (1 US, 2 EU/UK, 3 AU, 4 BR); 0 = chosen on the config page.
  *   TXLOCK_UNLOCK  0  no UNLOCKED mode in the image.
  *
  * The local services have their own rules (licence, power, type approval, fixed antenna). The radio checks the
@@ -34,7 +34,7 @@
 #endif
 
 typedef enum { TXL_LOCKED, TXL_HAM, TXL_LOCAL, TXL_HAM_LOCAL, TXL_UNLOCKED, TXL_COUNT } TxLock_t;
-typedef enum { REGION_ITU, REGION_US, REGION_EU, REGION_AU, REGION_COUNT } Region_t;
+typedef enum { REGION_ITU, REGION_US, REGION_EU, REGION_AU, REGION_BR, REGION_COUNT } Region_t;   /* BR: Hacked Edition, Anatel */
 
 #define REGION_DEFAULT REGION_US   /* when the region is chosen on the config page and none was saved */
 

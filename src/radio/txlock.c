@@ -9,6 +9,9 @@ static const Range_t HAM_ITU[] = { { 14400000u, 14600000u }, { 43000000u, 440000
 static const Range_t HAM_US[] = { { 14400000u, 14800000u }, { 42000000u, 45000000u } };   /* FCC part 97 */
 static const Range_t HAM_EU[] = { { 14400000u, 14600000u }, { 43000000u, 44000000u } };   /* CEPT, UK */
 static const Range_t HAM_AU[] = { { 14400000u, 14800000u }, { 42000000u, 45000000u } };   /* ACMA LCD */
+/* Hacked Edition: the Brazilian amateur bands this radio can transmit on (Anatel), 2 m and 70 cm, the same table
+ * as the UV-32 Hacked Edition. Everything else the radio hears is receive only. */
+static const Range_t HAM_BR[] = { { 14400000u, 14800001u }, { 43000000u, 44000001u } };
 #endif
 
 static TxLock_t s_mode = TXL_HAM;
@@ -27,7 +30,7 @@ bool TXLOCK_Available(TxLock_t mode, Region_t region)
 		return true;
 	case TXL_LOCAL:
 	case TXL_HAM_LOCAL:
-		return TXLOCK_REGIONS && region != REGION_ITU && region < REGION_COUNT;
+		return TXLOCK_REGIONS && region != REGION_ITU && region != REGION_BR && region < REGION_COUNT;
 	case TXL_UNLOCKED:
 		return TXLOCK_UNLOCK != 0;
 	default:
@@ -52,7 +55,7 @@ Region_t TXLOCK_Region(void) { return s_region; }
 
 const char *TXLOCK_RegionName(Region_t region)
 {
-	static const char *const N[REGION_COUNT] = { "ITU", "US", "EU/UK", "AU" };
+	static const char *const N[REGION_COUNT] = { "ITU", "US", "EU/UK", "AU", "BR" };
 	return region < REGION_COUNT ? N[region] : "?";
 }
 
@@ -100,6 +103,7 @@ static bool ham(uint32_t f)
 	case REGION_US: return in(HAM_US, 2, f);
 	case REGION_EU: return in(HAM_EU, 2, f);
 	case REGION_AU: return in(HAM_AU, 2, f);
+	case REGION_BR: return in(HAM_BR, 2, f);
 	default:        break;
 	}
 #endif
