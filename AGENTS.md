@@ -152,6 +152,10 @@ then `tools/lift/lift.py --variant nrfb`.
   (`table NAME ID REV MEMBERS SIZE`) and can only grow, and a new entry at the end of a list also needs
   `python tools/mkapi.py --release` at release time, and a new **variable** needs a new function in the same release
   (the release step refuses one without: the loader counts functions, and a variable's count says when it appeared).
+- Hacked Edition: the TX lock (`src/radio/txlock.c`), the app interface's transmit guards (`src/radio/txguard.c`, the
+  `fn BK4819_WriteRegister=` and `fn BK4819_SetFrequency=` lines of `modules.def`), anything that keys the BK4819 in
+  `src/radio/radio.c`, or the TX switches of `features.mk`: `python tests/txguard_host.py` (in `make check`). On a Mac
+  run the host tests with `PATH="$PWD/tests/macos:$PATH"`.
 - An app's `leave()` or the transmit ceiling (`src/app/apptx.c`) changed: `python tests/leave_host.py` (in
   `make check`); what counts as the app's transmission is in `app.c` (`app_tx`), and the cases for the radio's own
   transmissions (PTT, DTMF, the tail, a call tone) are there too. `node tests/leave_emu.mjs` is the same net in the
