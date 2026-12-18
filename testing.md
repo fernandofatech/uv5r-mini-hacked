@@ -819,3 +819,12 @@ An app's connectable advert can use a static random address (`addr` = 1) or the 
 - [-] A BT_Raw app (APRS KISS 1.91) with `addr` = 2 is found by a Garmin MARQ Aviator Gen 2 (Connect IQ 6.0.4), which connects and runs KISS over BLE (NRF, SA0RUN, per the pull request; not tried by the maintainer)
 - [ ] `addr` = 1 (static random): the same app is found by a phone (nRF Connect) and by the watch, and its address differs from the serial link's
 - [ ] `addr` = 0 (default): as before, BITCHAT beside the remote still connects, and the advert is still not found by the Garmin watch
+
+## Hacked Edition (BR build: REGION 4, no UNLOCKED, no FM transmit)
+
+- [ ] MENU › ABOUT › 1 shows `CALIB OK` before any transmit test (issue 87)
+- [ ] REGION reads BR and cannot be changed; TX LOCK offers only LOCKED and HAM
+- [ ] Into a dummy load, low power: 145.000 and 439.000 transmit
+- [ ] 148.0125, 150.000, 156.800, 162.550, 406.000, 446.00625, 462.5625 and 98.000 show a NO TX message and the PA stays off
+- [ ] A repeater offset that puts TX outside (147.800 +600 kHz, 439.000 +5 MHz) is refused
+- [ ] FM RADIO has no transmit item

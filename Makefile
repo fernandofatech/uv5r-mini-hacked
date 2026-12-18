@@ -300,6 +300,7 @@ check:
 	$(PYTHON) tests/flasher_guard.py
 	$(PYTHON) tests/extflash_fence_host.py
 	$(PYTHON) tests/zones_host.py
+	$(PYTHON) tests/txguard_host.py
 	$(PYTHON) tests/theme_host.py
 	$(PYTHON) tests/userfont_host.py
 	$(PYTHON) tests/trim_wire_host.py
