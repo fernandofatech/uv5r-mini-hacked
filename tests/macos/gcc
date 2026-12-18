@@ -1,0 +1,5 @@
+#!/bin/sh
+# macOS stand-in for the host gcc the tests call: Apple clang with tests/macos/compat.h forced in.
+#   PATH="$PWD/tests/macos:$PATH" make check
+here=$(cd "$(dirname "$0")" && pwd)
+exec /usr/bin/clang -include "$here/compat.h" -Wno-macro-redefined -D_FORTIFY_SOURCE=0 -Wno-deprecated-declarations "$@"
