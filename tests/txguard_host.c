@@ -9,6 +9,7 @@
 #undef main
 
 #include "radio/txguard.h"
+#include "radio/brband.h"
 
 #if TXLOCK_REGION != 4 || TXLOCK_UNLOCK != 0
 #error "build this test as the Hacked Edition: TXLOCK_REGION=4, TXLOCK_UNLOCK=0"
@@ -201,6 +202,77 @@ int main(void)
 	TXGUARD_SetFrequency(15680000u);
 	OK(regs[0x38] == 0x4242 && tuned_freq == 14500000u, "app: no synthesizer change during CW");
 	RADIO_EndTx();
+
+	/* 4. Hacked Edition v0.2: the refusal in Portuguese, and the whole receive range swept: the lock allows 144-148 and
+	 * 430-440 MHz and nothing else, at every 5 kHz */
+	OK(TXLOCK_Check(15000000u, false, false) && !strcmp(TXLOCK_Check(15000000u, false, false), "SEM TX: FORA DA FAIXA"),
+	   "the refusal reads SEM TX: FORA DA FAIXA");
+	{
+		unsigned bad = 0;
+		for (uint32_t f = FREQ_MIN; f <= FREQ_MAX; f += 500u) {
+			bool in = (f >= 14400000u && f <= 14800000u) || (f >= 43000000u && f <= 44000000u);
+			if ((TXLOCK_Check(f, false, false) == 0) != in)
+				bad++;
+		}
+		OK(!bad, "sweep 18-1300 MHz: the lock allows only 144-148 and 430-440 (%u wrong)", bad);
+	}
+
+	/* 5. the band table (radio/brband.c): a band marked for transmit lies inside the amateur bands, and every band's
+	 * edges are inside the receiver's range */
+	for (unsigned i = 0; i < BRBAND_Count(); i++) {
+		const BrBand_t *b = BRBAND_At(i);
+		OK(b->lo <= b->hi && FREQ_OK(b->lo) && FREQ_OK(b->hi), "band %s inside the receiver's range", b->name);
+		if (b->flags & BRB_TX)
+			OK(TXLOCK_Check(b->lo, false, false) == 0 && TXLOCK_Check(b->hi, false, false) == 0,
+			   "band %s marked TX is inside 144-148 / 430-440", b->name);
+		else
+			OK(TXLOCK_Check(b->lo, false, false) != 0 || TXLOCK_Check(b->hi, false, false) != 0 ||
+			   (b->lo >= 14400000u && b->hi <= 14800000u) || (b->lo >= 43000000u && b->hi <= 44000000u),
+			   "band %s not marked TX is outside the amateur bands", b->name);
+		OK(b->step < RADIO_StepCount && b->tag[0] && b->name[0], "band %s has a step and names", b->name);
+	}
+	OK(BRBAND_Find(14520000u) && !strcmp(BRBAND_Find(14520000u)->tag, "2M"), "145.200 is 2 M");
+	OK(BRBAND_Find(14590000u) && !strcmp(BRBAND_Find(14590000u)->tag, "SAT"), "145.900 is the 2 m satellite segment");
+	OK(BRBAND_Find(12150000u) && BRBAND_Find(12150000u)->mod == MOD_AM, "121.500 is airband AM");
+	OK(BRBAND_Find(43910000u) && !strcmp(BRBAND_Find(43910000u)->tag, "70CM"), "439.100 is 70 cm");
+	OK(!BRBAND_Find(70000000u), "700 MHz is in no band");
+
+	/* 6. AUTO SHIFT (BRBAND_RepeaterShift): every repeater output it shifts gives a transmit frequency the lock allows,
+	 * and the radio keys there (and only there) with that split; outside the segments it gives simplex */
+	{
+		unsigned shifted = 0, wrong = 0;
+		for (uint32_t f = FREQ_MIN; f <= FREQ_MAX; f += 1250u) {
+			uint32_t o = 1;
+			int d = BRBAND_RepeaterShift(f, &o);
+			bool seg = (f >= 14600000u && f <= 14740000u) || (f >= 43800000u && f < 44000000u);
+			if (!d) {
+				if (seg || o != 0)
+					wrong++;
+				continue;
+			}
+			shifted++;
+			if (!seg || TXLOCK_Check(d > 0 ? f + o : f - o, false, false) != 0)
+				wrong++;
+		}
+		OK(shifted > 0 && !wrong, "repeater shift: %u outputs shifted inside the bands, %u wrong", shifted, wrong);
+	}
+	{
+		uint32_t o;
+		OK(BRBAND_RepeaterShift(14673000u, &o) == -1 && o == 60000u, "146.730: -600 kHz");
+		OK(BRBAND_RepeaterShift(14709000u, &o) == +1 && o == 60000u, "147.090: +600 kHz");
+		OK(BRBAND_RepeaterShift(43910000u, &o) == -1 && o == 500000u, "439.100: -5 MHz");
+		OK(BRBAND_RepeaterShift(14552000u, &o) == 0 && o == 0, "145.520: simplex");
+		OK(BRBAND_RepeaterShift(43350000u, &o) == 0, "433.500: simplex");
+		OK(BRBAND_RepeaterShift(16200000u, &o) == 0, "162.000: no shift outside the amateur bands");
+		/* 147.990 + 600 kHz = 148.590 would be outside 2 m: no shift there, and the lock refuses it all the same */
+		OK(BRBAND_RepeaterShift(14799000u, &o) == 0, "147.990: no shift (the input would leave 2 m)");
+		OK(BRBAND_RepeaterShift(14740000u, &o) == +1, "147.400: +600 kHz, the input 148.000 is the band edge");
+		OK(!ptt(14799000u, 14859000u), "PTT on 147.990 with a hand-set +600 kHz does not key");
+		OK(ptt(14709000u, 14769000u), "PTT on 147.090 with +600 kHz keys");
+		RADIO_EndTx();
+		OK(ptt(43910000u, 43410000u), "PTT on 439.100 with -5 MHz keys");
+		RADIO_EndTx();
+	}
 
 	printf("%d checks passed, %d failed\n", passed, fails);
 	printf(fails ? "FAILED\n" : "ALL OK\n");

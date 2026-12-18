@@ -42,7 +42,7 @@ def run_c():
     exe = os.path.join(out, 'txguard_host' + ('.exe' if os.name == 'nt' else ''))
     srcs = ['radio/radio.c', 'radio/txlock.c', 'radio/txguard.c', 'variant/nrfb.c', 'store/calib.c',
             'store/channels.c', 'radio/tones.c', 'app/battery.c', 'radio/scan.c', 'radio/dualwatch.c', 'radio/vox.c',
-            'radio/dtmfseq.c', 'radio/ax25.c']
+            'radio/dtmfseq.c', 'radio/ax25.c', 'radio/brband.c']
     subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-DRADIO_ENABLE_TX=1', '-DKIND_NRFB',
                     '-DTXLOCK_REGIONS=1', '-DTXLOCK_REGION=4', '-DTXLOCK_UNLOCK=0', '-DCHANNELS_HOST_TEST',
                     '-I', os.path.join(ROOT, 'tests', 'stubs'), '-I', os.path.join(ROOT, 'tests'), '-I', SRC,
