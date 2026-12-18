@@ -81,6 +81,8 @@
 #include "driver/wire.h"
 #include "driver/uart.h"
 #include "ui/helper.h"
+#include "ui/welcome.h"
+#include "radio/brband.h"
 #include "ui/lang.h"
 #include "ui/textentry.h"
 #include "ui/screen_main.h"
@@ -273,6 +275,10 @@ static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side
  * are there (1.0.18): the settings' own bytes have 6 bits for each, which ended app ids at 39. */
 #define MODE_REC (STORE_LO + 8u * 32u)
 static uint8_t  s_skip_time;             /* 0 session, 1/2/3 = 5/10/15 minutes; MODE_REC 27-28 */
+/* Hacked Edition, MODE_REC 29-30 (29 the bits, 30 'H'): WELCOME, the start screen and tune (0 screen and tune, 1 the
+ * screen only, 2 off: bits 0-1), and AUTO SHIFT, the band plan's repeater shift in the VFO (on unless bit 2) */
+static uint8_t  s_welcome;
+static uint8_t  s_auto_shift = 1;
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
 static uint16_t s_vfo_mode[2];           /* each side's VFO mode, kept in MODE_REC */
@@ -380,6 +386,11 @@ static void mode_load(void)
 		s_one = v[1] == 'V' && v[0] == 1u;
 		EXTFLASH_Read(MODE_REC + 27u, v, sizeof v);
 		s_skip_time = v[1] == 'T' && v[0] <= 3u ? v[0] : 0u;
+		EXTFLASH_Read(MODE_REC + 29u, v, sizeof v);
+		if (v[1] == 'H') {
+			s_welcome = (v[0] & 3u) <= 2u ? v[0] & 3u : 0u;
+			s_auto_shift = !(v[0] & 4u);
+		}
 	}
 	{
 		uint8_t z[3];
@@ -681,6 +692,10 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	}
 	if (u->wfm && !(mr && ch >= 0))      /* the station's RDS name, once heard, where "VFO" would be */
 		copy_text(u->label, n == s_active && BCAST_Name() ? BCAST_Name() : "BROADCAST", sizeof u->label);
+	{                                    /* Hacked Edition: the band's tag (radio/brband.h) */
+		const BrBand_t *bb = BRBAND_Find(vf->freq);
+		copy_text(u->band, bb && !u->wfm ? bb->tag : "", sizeof u->band);
+	}
 	u->high_power = vf->power == POWER_HIGH;
 	u->rx_only = vf->rx_only;
 	u->squelch = vf->squelch;
@@ -863,6 +878,12 @@ static void main_view(UiMain_t *v)
 		}
 		if (!s_peek)
 			s_meter_kept = u->meter;
+		/* Hacked Edition: S-units on the top bar, of the side tuned now; nothing while transmitting or on WFM */
+		if (st == RADIO_TX || BCAST_On())
+			v->smeter[0] = 0;
+		else
+			UI_FormatSUnits(v->smeter, (int)RADIO_Rssi() / 2 - 160, gVfo.freq < 3000000u);
+		v->smeter_open = st == RADIO_RX_OPEN;
 	} else
 		v->side[s_active].meter = s_meter_kept;   /* a 100 ms look at the other side: keep the meter still */
 
@@ -1059,6 +1080,7 @@ static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAM
 static uint8_t s_key_sub[K_COUNT];       /* a key set to an app: 0 opens it, 1-4 its shortcut (APP_SHORTCUTS) */
 static KEY_Code_t s_mon_held = KEY_INVALID;   /* the key MONITOR is open for while held (not =) */
 static const char *const L_BATT[] = { "ICON", "PERCENT", "VOLTS" };
+static const char *const L_WELCOME[] = { "SCREEN+TUNE", "SCREEN ONLY", "OFF" };
 /* Sleep, after F4HWN's (SetOff; Sean, 2026-11-24): after this long with no key, signal or transmit (sleep_tick). */
 static const char *const L_SLEEP[] = { "OFF", "1 MIN", "5 MIN", "10 MIN", "15 MIN", "30 MIN", "1 HOUR",
                                        "2 HOURS" };
@@ -1120,6 +1142,8 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("AWAKE LED",  &s_awake_led,       2, L_ONOFF),           /* row 33: the green LED blinks every 5 s while the radio is awake */
 	CHOICES("SKIP TIME",  &s_skip_time,       4, L_SKIP_TIME),       /* row 34: applies to newly skipped entries */
 	CHOICES("BRIGHTNESS", &gBacklightLevel,   BACKLIGHT_LEVELS, L_BRIGHT),  /* row 35 */
+	CHOICES("WELCOME",    &s_welcome,         3, L_WELCOME),         /* row 36: Hacked Edition start screen and tune */
+	CHOICES("AUTO SHIFT", &s_auto_shift,      2, L_ONOFF),           /* row 37: Hacked Edition, radio/brband.h */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1160,11 +1184,11 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
  * (SAVE CH writes it), and squelch. The hidden items (REGION, TX LOCK, PC INSTALL) are the last of SYSTEM. */
 #define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)  /* BLUETOOTH ON/OFF, before the Bluetooth apps */
-static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
+static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, SI(37), M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
-static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
+static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(36), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, M_BTNMAP, M_TASKS, M_HOME,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
@@ -1209,12 +1233,47 @@ static const char *s_menu_say;           /* what came of it, until the next key 
 static bool    s_menu_rst;               /* BATT RESET asks: MENU does it */
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
 
+/* Hacked Edition: the APPS page in groups (Radio, Scan, Listen, Tools, System), each app's group by its id
+ * (module/modules.def keeps ids for ever; apps repo ids included). An id not listed is a tool. The menu ids stay
+ * M_APP0 + the loader's index, so BUTTON MAP, the link and typed numbers find the same apps; only the rows' order
+ * changes. */
+enum { HXG_RADIO, HXG_SCAN, HXG_LISTEN, HXG_TOOLS, HXG_SYSTEM, HXG_COUNT };
+static const char *const HXG_NAME[HXG_COUNT] = { "RADIO", "VARREDURA", "ESCUTA", "FERRAMENTAS", "SISTEMA" };
+static const char *const HXG_TAG[HXG_COUNT] = { "RAD", "VAR", "ESC", "FER", "SIS" };
+static unsigned app_group(const AppDef_t *a)
+{
+	/* the group + 1 by id; 0: not listed, a tool */
+	static const uint8_t G[41] = {
+		[0] = 1 + HXG_RADIO, [5] = 1 + HXG_RADIO, [11] = 1 + HXG_RADIO, [21] = 1 + HXG_RADIO,   /* FM, CHANNELS, FCOPY, MARINE */
+		[3] = 1 + HXG_SCAN, [19] = 1 + HXG_SCAN, [20] = 1 + HXG_SCAN,                         /* SPECTRUM, WATERFALL, FREQLIST */
+		[1] = 1 + HXG_LISTEN, [2] = 1 + HXG_LISTEN, [4] = 1 + HXG_LISTEN, [6] = 1 + HXG_LISTEN, /* WEATHER, HEARD, METER, APRS */
+		[7] = 1 + HXG_LISTEN, [8] = 1 + HXG_LISTEN,                                           /* SUB-GHZ, MORSE */
+		[18] = 1 + HXG_SYSTEM, [27] = 1 + HXG_SYSTEM, [40] = 1 + HXG_SYSTEM,                  /* SYSINFO, FIND HUB, TASKS */
+	};
+	unsigned id = a ? MODULES_Id(a) : 255u;
+
+	return id < sizeof G && G[id] ? G[id] - 1u : HXG_TOOLS;
+}
+
+static int app_row_index(int r)          /* the APPS page's row r: the loader's index of the app shown there */
+{
+	int n = MODULES_Count(false);
+
+	for (unsigned g = 0; g < HXG_COUNT; g++)
+		for (int i = 0; i < n; i++)
+			if (app_group(MODULES_At(false, i)) == g && r-- == 0)
+				return i;
+	return n;                            /* past the end: no app */
+}
+
 /* row r of section sec: its menu id */
 static uint8_t sec_item(int sec, int r)
 {
 	const Section_t *t = &SECTIONS[sec];
 	if (t->bt && BT_ROW && r-- == 0)
 		return SI(29);
+	if (!t->items && !t->bt)
+		return (uint8_t)(M_APP0 + app_row_index(r));
 	return t->items ? t->items[r] : (uint8_t)(M_APP0 + (t->bt ? MODULES_Count(false) : 0) + r);
 }
 
@@ -1286,7 +1345,7 @@ static void mode_save(void)
 {
 #if SETTINGS_ENABLE_SAVE
 	uint8_t a = (uint8_t)s_vfo_mode[0], b = (uint8_t)s_vfo_mode[1];
-	uint8_t r[CHANNEL_SIZE] = { 'M', a, b, (uint8_t)('M' + a + b), (uint8_t)(s_vfo_mode[0] >> 8), (uint8_t)(s_vfo_mode[1] >> 8) }, was[29];
+	uint8_t r[CHANNEL_SIZE] = { 'M', a, b, (uint8_t)('M' + a + b), (uint8_t)(s_vfo_mode[0] >> 8), (uint8_t)(s_vfo_mode[1] >> 8) }, was[31];
 	bool same = true;
 
 	for (unsigned i = 0; i < K_COUNT; i++)
@@ -1302,6 +1361,8 @@ static void mode_save(void)
 	r[26] = 'V';
 	r[27] = s_skip_time;
 	r[28] = 'T';
+	r[29] = (uint8_t)(s_welcome | (s_auto_shift ? 0u : 4u));
+	r[30] = 'H';
 	EXTFLASH_Read(MODE_REC, was, sizeof was);
 	for (unsigned i = 0; i < sizeof was; i++)
 		same = same && was[i] == r[i];
@@ -1507,6 +1568,18 @@ static void vfo_retune(uint32_t f)
 
 	s_offset = vfo_offset();
 	gVfo.freq = f;
+	if (s_auto_shift && !s_mr && !gVfo.rx_only) {
+		/* Hacked Edition, AUTO SHIFT: the band plan's shift for a repeater output here, else simplex. Only the
+		 * transmit frequency it would use: PTT still asks the TX lock about it (radio/brband.h) */
+		uint32_t o;
+		int d = BRBAND_RepeaterShift(f, &o);
+		if (d) {
+			s_offset = o;
+			shift_set(d);
+		} else
+			gVfo.tx_freq = 0;
+		return;
+	}
 	if (sh)
 		shift_set(sh);
 }
@@ -1943,7 +2016,7 @@ static void draw_menu(void)
 {
 	UiMenu_t m;
 	char b[14];
-	char ver[12];
+	char ver[12], gnote[26];
 	char rng[SEC_TOP][8];                /* 48 bytes on the stack, once per draw: .data and .bss fill the RAM region to its end (__bss_end = 0x22000) */
 	char *p;
 
@@ -1990,6 +2063,8 @@ static void draw_menu(void)
 			m.name[r] = menu_name(id);
 			m.num[r] = (uint8_t)(first + m.top + r);
 			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST || id == M_BATRST;
+			if (!sec->items && !sec->bt)     /* Hacked Edition: each app's group at the right */
+				m.right[r] = HXG_TAG[app_group(menu_app(id))];
 		}
 		m.value = menu_value(s_menu_sel, b);
 		if (s_menu_sel >= M_APP0 && menu_app(s_menu_sel)) {   /* the version, small */
@@ -2003,6 +2078,15 @@ static void draw_menu(void)
 				m.note = ver;
 			} else if (!mod)
 				m.note = VERSION_Show();
+			if (!sec->items && !sec->bt) {   /* Hacked Edition: "ESCUTA  V1.1" */
+				unsigned k = 0;
+				for (const char *q = HXG_NAME[app_group(menu_app(s_menu_sel))]; *q; q++)
+					gnote[k++] = *q;
+				gnote[k++] = ' ';
+				gnote[k++] = ' ';
+				copy_text(gnote + k, m.note ? m.note : "", sizeof gnote - k);
+				m.note = gnote;
+			}
 		}
 		if (s_menu_rst) {
 			m.value = "RESET?";
@@ -2752,7 +2836,7 @@ static void draw_about(void)
 	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
 	UI_TitleBar("ABOUT", 0);
 	UI_PrintString(FW_NAME, 22, 16, COLOR_ACCENT, COLOR_BG, 1);
-	UI_PrintString("PU2TQF HACKED EDITION", 1, 26, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString("PU2TQF " HX_VERSION, 1, 26, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString("VERSAO", 4, 38, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Show(), 58, 38, COLOR_TEXT, COLOR_BG, 1);
 	UI_PrintString("COMPILADO", 4, 52, COLOR_DIM, COLOR_BG, 1);
@@ -4223,8 +4307,10 @@ static void start_from_stock(void)
 	/* stored + 1, so the 0 of a log saved before these bytes existed means "not set"; bad values fall back to HAM */
 	if (ext_ok() && gStock.ext[EXT_TXLOCK] && gStock.ext[EXT_REGION])
 		TXLOCK_Set((TxLock_t)(gStock.ext[EXT_TXLOCK] - 1u), (Region_t)(gStock.ext[EXT_REGION] - 1u));
+	/* Hacked Edition: the percentage is the default, so the stored 0 and 1 are swapped (0 percent, 1 icon) */
+	s_batt_show = 1;
 	if (ext_ok() && (gStock.ext[EXT_BATT] & 3u) <= 2)
-		s_batt_show = gStock.ext[EXT_BATT] & 3u;
+		s_batt_show = (uint8_t)((gStock.ext[EXT_BATT] & 3u) == 2u ? 2u : (gStock.ext[EXT_BATT] & 3u) ^ 1u);
 	s_am_fix = !(ext_ok() && (gStock.ext[EXT_BATT] & 0x20u));
 	gUpdAuto = ext_ok() && (gStock.ext[EXT_BATT] >> 2 & 3u) >= 2u ? (gStock.ext[EXT_BATT] >> 2 & 3u) - 1u : 0;
 	s_bt_on = ext_ok() && (gStock.ext[EXT_BATT] & 0x40u) ? 1 : 0;
@@ -4410,7 +4496,7 @@ static void save_now(void)
 	gStock.ext[EXT_VOLUME] = gVfo.volume;
 	gStock.ext[EXT_TXLOCK] = (uint8_t)(TXLOCK_Mode() + 1u);
 	gStock.ext[EXT_REGION] = (uint8_t)(TXLOCK_Region() + 1u);
-	gStock.ext[EXT_BATT] = (uint8_t)(s_batt_show | (gUpdAuto ? (gUpdAuto + 1u) << 2 : 0) | (s_lock_ptt ? 0x10u : 0) | (s_am_fix ? 0 : 0x20u) | (s_bt_on ? 0x40u : 0) | (s_chg_sleep ? 0 : 0x80u));
+	gStock.ext[EXT_BATT] = (uint8_t)((s_batt_show == 2u ? 2u : s_batt_show ^ 1u) | (gUpdAuto ? (gUpdAuto + 1u) << 2 : 0) | (s_lock_ptt ? 0x10u : 0) | (s_am_fix ? 0 : 0x20u) | (s_bt_on ? 0x40u : 0) | (s_chg_sleep ? 0 : 0x80u));
 	gStock.ext[EXT_SLEEP] = (uint8_t)((s_sleep_set + 1u) | (s_mic_on ? 0u : 0x80u) | (s_awake_led ? 0x40u : 0u));   /* bit 7: MIC METER off; bit 6: AWAKE LED on */
 	gStock.ext[EXT_BSAVE] = (uint8_t)((s_bsave + 1u) | (gRadioMicTrim == 15u ? 0u : ((gRadioMicTrim + 1u) << 3)));   /* bits 3-7: MIC GAIN + 1, 0 = as calibrated */
 	gStock.ext[EXT_FM] = (uint8_t)s_fm_10k;
@@ -4576,11 +4662,31 @@ void APP_Init(void)
 #endif
 	/* The radio's own power-on picture while the beeps' audio starts (Sean, 2026-11-27; ROADMAP 4.8). After
 	 * PROGRAM_Init, which starts the LCD again (its pin check) and so cleared a picture drawn before it. */
-	bool splash_on = s_xf_ok && !CRASH_Safe() && splash();
+	/* Hacked Edition: our start screen in place of the picture (WELCOME, ui/welcome.h), unless it is off; a safe
+	 * start shows neither */
+	bool welcome = s_welcome < 2u && !CRASH_Safe();
+	bool splash_on = welcome || (s_xf_ok && !CRASH_Safe() && splash());
+	if (welcome) {
+		BACKLIGHT_Set(false);
+		UI_WelcomeDraw(HX_VERSION);
+		BACKLIGHT_Set(true);
+	}
 	uint32_t splash_t0 = SYSTEM_Ms();    /* held from when it shows */
 #if APP_FM_ENABLE
 	if (!CRASH_Safe())
 		FMRX_BeepPrepare();              /* the beeps' DAC, with everything else ready (behind the picture) */
+	/* the start tune on the MCU's DAC only (FMRX_Beep): nothing goes to the BK4819, so nothing can be sent */
+	if (welcome && s_welcome == 0u && FMRX_BeepPrepare())
+		for (unsigned i = 0; i < WELCOME_NOTES; i++) {
+			if (gWelcomeTune[i][0])
+				(void)FMRX_Beep(gWelcomeTune[i][0], gWelcomeTune[i][1]);
+			for (uint32_t t0 = SYSTEM_Ms(), last = t0, now; (now = SYSTEM_Ms()) - t0 < gWelcomeTune[i][1]; ) {
+				if (now != last)             /* the DAC is fed from the tick, as in the main loop */
+					FMRX_BeepTick((uint16_t)(now - last));
+				last = now;
+				SYSTEM_WatchdogClear();
+			}
+		}
 #endif
 	while (splash_on && SYSTEM_Ms() - splash_t0 < SPLASH_MIN_MS)
 		SYSTEM_DelayMs(10);

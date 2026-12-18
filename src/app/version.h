@@ -7,6 +7,7 @@
 
 #define FW_NAME    "OPEN UV5R MINI"
 #define FW_VERSION "1.0.26"
+#define HX_VERSION "HACKED EDITION 0.2"   /* PU2TQF's edition, on the start screen and in ABOUT */
 #include "variant.h"
 #define FW_TARGET  (gVariant.target)     /* the only kind of radio this build is for (AGENTS.md rule 4) */
 

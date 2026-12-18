@@ -44,6 +44,32 @@ char *UI_FormatFreq(char *b, uint32_t f)
 	return b;
 }
 
+char *UI_FormatSUnits(char *b, int dbm, bool hf)
+{
+	int s9 = hf ? -73 : -93, over = dbm - s9;
+
+	b[0] = 'S';
+	if (over <= 0) {
+		int s = 9 + (over - 5) / 6;      /* -6 dB a unit below S9, rounded to the nearest */
+		b[1] = (char)('0' + (s < 0 ? 0 : s));
+		b[2] = 0;
+		return b;
+	}
+	over = over / 10 * 10;
+	b[1] = '9';
+	if (!over) {
+		b[2] = 0;
+		return b;
+	}
+	if (over > 60)
+		over = 60;
+	b[2] = '+';
+	b[3] = (char)('0' + over / 10);
+	b[4] = '0';
+	b[5] = 0;
+	return b;
+}
+
 /* ------------------------------------------------------------------------------------------- status bar */
 /* A tag: text in a filled pill, 9 pixels high, the corners rounded off; the value goes inside with its label
  * ("CT 88.5"), so a tag reads as one thing (Sean, 2026-11-24: values outside the bubbles looked odd). Returns the x
@@ -106,6 +132,9 @@ static void draw_status(const UiMain_t *v, bool full)
 		else
 			ST7735S_FillRect(12, 1, 15, 9, COLOR_BAR);
 	}
+	/* Hacked Edition: the signal in S-units between the dual watch tag and the icons, 5 characters from x 28 */
+	if (full || differ(v->smeter, o->smeter) || v->smeter_open != o->smeter_open)
+		UI_PrintPadded(v->smeter, 28, 2, v->smeter_open ? COLOR_RX : COLOR_DIM, COLOR_BAR, 5);
 	/* the icons sit left of x 102 so a battery percentage ("100%", from x 103) has room */
 	if (full || v->scan != o->scan || v->scan_hold != o->scan_hold)
 		flag_icon(&ICON_STATUS_SCAN, 58, v->scan, v->scan_hold ? COLOR_RX : COLOR_WARN);
@@ -317,8 +346,15 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		if (!v->single)
 			ST7735S_FillRect(0, (uint8_t)(y + PANEL_H - 1), LCD_WIDTH, 1, active ? COLOR_ACCENT : COLOR_BAR);
 	}
-	if (full || active != was || differ(s->label, o->label))
-		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
+	if (full || active != was || differ(s->label, o->label) || differ(s->band, o->band)) {
+		const char *l = s->label[0] ? s->label : "VFO";
+		unsigned bl = length(s->band), ll = length(l);
+		UI_PrintPadded(l, 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
+		/* Hacked Edition: the band at the right of the label's 12 characters, when both fit */
+		if (bl && ll + 1u + bl <= 12u)
+			UI_PrintString(s->band, (uint8_t)(14u + 6u * (12u - bl)), (uint8_t)(y + 2), active ? COLOR_INFO : COLOR_DIM,
+			               COLOR_BG, 1);
+	}
 	bool a = ago(s), changed = full || a != ago(o);
 	if (changed)
 		ST7735S_FillRect(91, (uint8_t)(y + 1), 37, 9, COLOR_BG);

@@ -7,7 +7,8 @@ Builds lang.c with a small driver and checks the table:
 - every Portuguese text has only what the built-in font draws (ASCII 0x20-0x5F: capitals, digits, signs; no accents);
 - no English text twice, so a lookup has one answer;
 - a text that is not in the table comes back as the same pointer (a channel name stays as it is);
-- the menu's row names (MENU_NAMES, SET_ITEMS, menu_name in app.c) and sections fit in 12 characters in Portuguese, the
+- the menu's row names (MENU_NAMES, SET_ITEMS, menu_name in app.c) fit in 12 characters in Portuguese, the sections in 9
+  (a title with the corner's "05/43"), the
   bottom line's messages in 21, and the info page's labels in 9;
 - every English text in the table is one the firmware has, so a renamed string is noticed.
 """
@@ -90,6 +91,9 @@ def main():
     for n in [x for x in menu + items + named + sections if x]:
         t = pt.get(n, n)
         check(len(t) <= 12, 'menu row %r -> %r fits 12 characters' % (n, t))
+    for n in sections:
+        t = pt.get(n, n)
+        check(len(t) <= 9, 'section %r -> %r leaves room for the corner (9 characters)' % (n, t))
     for label in ['VERSION', 'BUILD', 'BATTERY', 'CHANNELS', 'UPTIME', 'TX LOCK', 'FLASH', 'START']:
         check(len(pt.get(label, label)) <= 9, 'info label %r -> %r fits 9 characters' % (label, pt.get(label, label)))
 

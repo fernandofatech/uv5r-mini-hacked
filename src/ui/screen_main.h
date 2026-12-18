@@ -41,6 +41,7 @@ typedef struct {
 	char     since[5];      /* how long ago something was heard there: "42S", "5M", "2H"; "" = not since power-on */
 	bool     since_new;     /* less than a minute */
 	int8_t   meter;         /* 0..UI_METER_BARS bars lit; -1 = this side isn't tuned now, no meter */
+	char     band[5];       /* Hacked Edition: the band's tag after the label ("2M", "70CM", "AER"); "" = none */
 } UiSide_t;
 
 typedef struct {
@@ -58,10 +59,16 @@ typedef struct {
 	char     bottom[22];
 	uint16_t bottom_color;
 	uint16_t scan_pos, scan_total;
+	char     smeter[6];     /* Hacked Edition: the signal in S-units on the top bar ("S7", "S9+"); "" = none */
+	bool     smeter_open;   /* the squelch is open: the S-units in green */
 } UiMain_t;
 
 /* Draw what differs from the last call; full = everything (after another screen was shown). */
 void UI_MainDraw(const UiMain_t *v, bool full);
+
+/* S-units of a level in dBm (IARU: S9 is -93 dBm on VHF and UHF, -73 dBm below 30 MHz; 6 dB a unit): "S0".."S9",
+ * then "S9+10", "S9+20", ... in steps of 10 dB, up to "S9+60". b holds 6 characters. */
+char *UI_FormatSUnits(char *b, int dbm, bool hf);
 
 /* "145.52000" from 10 Hz units (9 characters, a leading space below 100 MHz). */
 char *UI_FormatFreq(char *buf, uint32_t freq);

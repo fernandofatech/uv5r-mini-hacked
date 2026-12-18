@@ -20,7 +20,7 @@ Vfo_t gVfo;
 StockSettings_t gStock;
 static ScanSkip_t s_skip;
 static uint16_t s_vfo_mode[2], s_mode[2];
-static uint8_t s_zone[2], s_skip_time, s_active, s_entry_len;
+static uint8_t s_zone[2], s_skip_time, s_active, s_entry_len, s_welcome, s_auto_shift = 1;  /* Hacked Edition: MODE_REC 29-30 */
 static bool s_one, s_mr, gAppsFlashOk = true, s_wait_release;
 static int s_ch, s_screen;
 static char s_ch_name[17], message[32];
@@ -88,6 +88,14 @@ int main(void) {
         assert(s_skip_time == i && s_one && s_zone[0] == 3 && s_zone[1] == 7);
         assert(s_key_act[K_EQ] == KA_TEMP_SKIP && s_key_act[K_EQ2] == KA_TEMP_SKIP);
     }
+    /* Hacked Edition: WELCOME and AUTO SHIFT in bytes 29-30, kept by the same record */
+    s_welcome = 2; s_auto_shift = 0; mode_save();
+    s_welcome = 0; s_auto_shift = 1; mode_load();
+    assert(s_welcome == 2 && s_auto_shift == 0 && record[30] == 'H');
+    s_welcome = 0; s_auto_shift = 1; mode_save();
+    record[30] = 0; s_welcome = 1; s_auto_shift = 0; mode_load();
+    assert(s_welcome == 1 && s_auto_shift == 0);        /* no 'H': as it was (the defaults are app.c's) */
+    s_welcome = 0; s_auto_shift = 1; mode_save();
     record[27] = 4; mode_load(); assert(s_skip_time == 0);
     record[27] = 1; record[28] = '?'; mode_load(); assert(s_skip_time == 0);
     unsigned saved = writes;

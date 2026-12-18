@@ -10,6 +10,7 @@
 #include "ui/theme.h"
 #include "ui/status.h"
 #include "ui/helper.h"
+#include "ui/welcome.h"
 #include "app/apps.h"
 #include "app/app.h"
 #include "app/keys.h"
@@ -826,7 +827,84 @@ int main(int argc, char **argv)
 				if (drawn) {printf("unchanged scan redrew %u pixels\n", drawn);bad++;}
 			}
 		}
-	}	if (bad) {
+	}
+	{
+		/* Hacked Edition: the start screen, and the main screen with the band tags, S-units and the battery in % */
+		UiMain_t h;
+		char b[6];
+
+		/* S-units: S9 at -93 dBm (VHF/UHF) and -73 dBm (HF), 6 dB a unit, then +10 dB steps up to +60 */
+		static const struct { int dbm; bool hf; const char *want; } SU[] = {
+			{ -93, false, "S9" }, { -99, false, "S8" }, { -141, false, "S1" }, { -160, false, "S0" },
+			{ -83, false, "S9+10" }, { -74, false, "S9+10" }, { -40, false, "S9+50" }, { -10, false, "S9+60" },
+			{ -73, true, "S9" }, { -79, true, "S8" }, { -53, true, "S9+20" },
+		};
+		for (unsigned i = 0; i < sizeof SU / sizeof SU[0]; i++)
+			if (strcmp(UI_FormatSUnits(b, SU[i].dbm, SU[i].hf), SU[i].want)) {
+				printf("FAIL: %d dBm%s is %s, not %s\n", SU[i].dbm, SU[i].hf ? " (HF)" : "", b, SU[i].want);
+				bad++;
+			}
+		UI_WelcomeDraw("HACKED EDITION 0.2");
+		snprintf(path, sizeof path, "%s/hx_welcome.ppm", dir);
+		dump(path);
+		memset(&h, 0, sizeof h);
+		side(&h.side[0], 14673000u, "", UI_TONE_CTCSS, "88.5");
+		strcpy(h.side[0].band, "2M");
+		h.side[0].shift = -1;
+		h.side[0].high_power = true;
+		h.side[0].state = UI_STATE_RX;
+		h.side[0].meter = 6;
+		h.side[0].squelch = 3;
+		side(&h.side[1], 12145000u, "", UI_TONE_NONE, "");
+		strcpy(h.side[1].band, "AER");
+		h.side[1].am = 1;
+		h.side[1].narrow = true;
+		h.side[1].squelch = 2;
+		strcpy(h.battery_text, "87%");
+		h.battery = 4;
+		strcpy(h.smeter, UI_FormatSUnits(b, -78, false));
+		h.smeter_open = true;
+		h.bottom_color = COLOR_DIM;
+		UI_MainDraw(&h, true);
+		snprintf(path, sizeof path, "%s/hx_main.ppm", dir);
+		dump(path);
+		/* a refusal on the bottom line, 70 cm idle */
+		side(&h.side[0], 43910000u, "", UI_TONE_NONE, "");
+		strcpy(h.side[0].band, "70CM");
+		h.side[0].shift = -1;
+		h.side[0].squelch = 3;
+		strcpy(h.smeter, UI_FormatSUnits(b, -120, false));
+		h.smeter_open = false;
+		strcpy(h.bottom, "SEM TX: FORA DA FAIXA");
+		h.bottom_color = COLOR_TX;
+		UI_MainDraw(&h, true);
+		snprintf(path, sizeof path, "%s/hx_main_refused.ppm", dir);
+		dump(path);
+		{
+			/* the APPS page in groups, as app.c draws it: the group's tag at the right, its name over the version */
+			static const char *const NAME[] = { "FM RADIO", "BANDAS", "SPECTRUM", "WATERFALL", "WEATHER", "HEARD",
+			                                    "MORSE" };
+			static const char *const TAG[] = { "RAD", "VAR", "VAR", "VAR", "ESC", "ESC", "ESC" };
+			UiMenu_t a;
+			memset(&a, 0, sizeof a);
+			a.title = "APPS";
+			a.count = 7;
+			a.sel = 1;
+			a.cursor = -1;
+			for (int r = 0; r < 7; r++) {
+				a.name[r] = NAME[r];
+				a.right[r] = TAG[r];
+				a.num[r] = (uint8_t)(34 + r);
+			}
+			strcpy(a.corner, "35/62");
+			a.value = "ABRIR";
+			a.note = "VARREDURA  V1.0";
+			UI_MenuDraw(&a, true);
+			snprintf(path, sizeof path, "%s/hx_menu_apps.ppm", dir);
+			dump(path);
+		}
+	}
+	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);
 		return 1;
 	}

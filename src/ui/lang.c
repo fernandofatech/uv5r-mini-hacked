@@ -13,8 +13,8 @@ typedef struct {
 
 static const Lang_t T[] = {
 	/* the menu's sections and first page */
-	{ "MENU", "MENU" }, { "CHANNEL", "CANAL" }, { "SCAN", "VARREDURA" }, { "TRANSMIT", "TRANSMISSAO" },
-	{ "APPS", "APLICATIVOS" }, { "SYSTEM", "SISTEMA" }, { "BUTTON MAP", "TECLAS" }, { "ABOUT", "SOBRE" },
+	{ "MENU", "MENU" }, { "CHANNEL", "CANAL" }, { "SCAN", "VARREDURA" }, { "TRANSMIT", "EMISSAO" },
+	{ "APPS", "APPS" }, { "SYSTEM", "SISTEMA" }, { "BUTTON MAP", "TECLAS" }, { "ABOUT", "SOBRE" },
 	/* menu rows */
 	{ "WATCH MODE", "MODO ESCUTA" }, { "MEMORY", "MEMORIA" }, { "SCAN MODE", "MODO VARRER" },
 	{ "SQUELCH", "SILENCIADOR" }, { "STEP", "PASSO" }, { "BANDWIDTH", "LARGURA" }, { "MODULATION", "MODULACAO" },
@@ -34,7 +34,8 @@ static const Lang_t T[] = {
 	{ "MIC GAIN", "GANHO MIC" }, { "MIC METER", "MEDIDOR MIC" }, { "AWAKE LED", "LED ACORDADO" },
 	{ "SKIP TIME", "TEMPO PULO" }, { "BRIGHTNESS", "BRILHO" }, { "KEY TEST", "TESTE TECLAS" },
 	{ "SLEEP NOW", "DORMIR AGORA" }, { "TASK MANAGER", "TAREFAS" }, { "REGION", "REGIAO" }, { "TX LOCK", "TRAVA TX" },
-	{ "PC INSTALL", "INSTALAR PC" }, { "BATT RESET", "ZERAR BAT" },
+	{ "PC INSTALL", "INSTALAR PC" }, { "BATT RESET", "ZERAR BAT" }, { "WELCOME", "ABERTURA" },
+	{ "AUTO SHIFT", "DESVIO AUTO" }, { "SCREEN+TUNE", "TELA E SOM" }, { "SCREEN ONLY", "SO TELA" },
 	/* the system's own apps */
 	{ "FM RADIO", "RADIO FM" }, { "WEATHER", "METEOROLOGIA" }, { "HEARD", "OUVIDOS" },
 	{ "SYSTEM INFO", "INFO SISTEMA" },
