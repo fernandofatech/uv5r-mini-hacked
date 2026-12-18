@@ -230,6 +230,7 @@ int main(void)
 			   (b->lo >= 14400000u && b->hi <= 14800000u) || (b->lo >= 43000000u && b->hi <= 44000000u),
 			   "band %s not marked TX is outside the amateur bands", b->name);
 		OK(b->step < RADIO_StepCount && b->tag[0] && b->name[0], "band %s has a step and names", b->name);
+		OK(!strcmp(gBrBandNames[i], b->name), "the BAND row's name %u is %s", i, b->name);
 	}
 	OK(BRBAND_Find(14520000u) && !strcmp(BRBAND_Find(14520000u)->tag, "2M"), "145.200 is 2 M");
 	OK(BRBAND_Find(14590000u) && !strcmp(BRBAND_Find(14590000u)->tag, "SAT"), "145.900 is the 2 m satellite segment");

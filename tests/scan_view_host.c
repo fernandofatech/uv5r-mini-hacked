@@ -6,11 +6,13 @@
 #include "radio/scan.h"
 #include "radio/scanskip.h"
 #include "store/channels.h"
+#include "radio/brband.h"
 static uint8_t s_scan_map[CHANNEL_COUNT / 8u + 1u], s_scan_zone[CHANNEL_COUNT / 8u + 1u];
 static ScanSkip_t s_skip;
 static UiMain_t s_view;
 Vfo_t gVfo;
 static bool s_scan_fallback, s_mr = true, s_redraw;
+static const BrBand_t *s_scan_band;   /* Hacked Edition BAND SCAN */
 static int s_ch;
 static unsigned s_active, zone, flash_reads, tunes, beeps;
 static uint32_t now;
@@ -97,6 +99,16 @@ int main(void) {
     s_mr = false; gVfo.freq = FREQ_MAX; SCAN_Start(1, SCAN_RESUME_CARRIER, 10);
     assert(scan_next() && gVfo.freq == FREQ_MIN);
     scan_progress(&s_view); assert(!s_view.scan_total && !strcmp(s_view.side[0].label, "VFO"));
+    /* BAND SCAN: a VFO scan rounds the band it started in, both ways, on the step's grid */
+    s_scan_band = BRBAND_Find(14400000u); assert(s_scan_band && !strcmp(s_scan_band->tag, "2M"));
+    gVfo.freq = 14800000u; SCAN_Start(1, SCAN_RESUME_CARRIER, 10);
+    assert(scan_next() && gVfo.freq == 14400000u);
+    SCAN_Start(-1, SCAN_RESUME_CARRIER, 10);
+    assert(scan_next() && gVfo.freq == 14800000u);
+    for (unsigned i = 0; i < 1000; i++) { assert(scan_next() && gVfo.freq >= 14400000u && gVfo.freq <= 14800000u); }
+    s_scan_band = BRBAND_Find(12150000u); gVfo.freq = 13697500u; SCAN_Start(1, SCAN_RESUME_CARRIER, 10);
+    assert(scan_next() && gVfo.freq == 11800000u);
+    s_scan_band = 0;
     /* Wall-clock throttling independent of probe/candidate state, immediate RX/hold/TX/stop/redraw/resume. */
     memset(&s_view, 0, sizeof s_view); now = 65500; assert(main_draw_due()); s_view.scan = true;
     now += 99; assert(!main_draw_due()); now++; assert(main_draw_due());

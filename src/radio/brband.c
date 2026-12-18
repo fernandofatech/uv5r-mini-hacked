@@ -30,6 +30,13 @@ static const BrBand_t B[] = {
 };
 
 #define N ((unsigned)(sizeof B / sizeof B[0]))
+_Static_assert(N == BRBAND_N, "BRBAND_N is the table's length");
+
+/* the same order as B, for the BAND row's list (app/app.c) */
+const char *const gBrBandNames[BRBAND_N] = {
+	"PX (CB)", "10 M", "6 M", "RADIO FM", "NAVEGACAO", "AEREA VHF", "SAT METEO", "SAT 2 M", "2 M", "MARITIMO", "NOAA",
+	"SERVICOS VHF", "AEREA MIL", "RADIOSSONDA", "SAT 70 CM", "70 CM", "PMR446", "FRS/GMRS", "SERVICOS UHF", "23 CM",
+};
 
 unsigned BRBAND_Count(void) { return N; }
 

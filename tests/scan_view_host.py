@@ -23,5 +23,5 @@ flags = ['-fsanitize=address,undefined'] if '--sanitize' in sys.argv else []
 exe = OUT / ('scan_view.exe' if os.name == 'nt' else 'scan_view')
 subprocess.run([os.environ.get('CC', 'gcc'), '-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', *flags,
                 '-I', str(ROOT / 'src'), '-I', str(OUT), str(ROOT / 'tests/scan_view_host.c'),
-                str(ROOT / 'src/radio/scan.c'), str(ROOT / 'src/radio/scanskip.c'), '-o', str(exe)], check=True)
+                str(ROOT / 'src/radio/scan.c'), str(ROOT / 'src/radio/scanskip.c'), str(ROOT / 'src/radio/brband.c'), '-o', str(exe)], check=True)
 subprocess.run([str(exe)], check=True)

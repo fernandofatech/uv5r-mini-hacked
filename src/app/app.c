@@ -279,6 +279,10 @@ static uint8_t  s_skip_time;             /* 0 session, 1/2/3 = 5/10/15 minutes; 
  * screen only, 2 off: bits 0-1), and AUTO SHIFT, the band plan's repeater shift in the VFO (on unless bit 2) */
 static uint8_t  s_welcome;
 static uint8_t  s_auto_shift = 1;
+/* BAND (row 38): the band last picked from radio/brband.c's list, which tunes the VFO there; BAND SCAN (row 39, bit 3):
+ * a VFO scan stays in the band it starts in (s_scan_band) instead of the whole receive range */
+static uint8_t  s_band_pick, s_band_scan;
+static const BrBand_t *s_scan_band;
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
 static uint16_t s_vfo_mode[2];           /* each side's VFO mode, kept in MODE_REC */
@@ -390,6 +394,7 @@ static void mode_load(void)
 		if (v[1] == 'H') {
 			s_welcome = (v[0] & 3u) <= 2u ? v[0] & 3u : 0u;
 			s_auto_shift = !(v[0] & 4u);
+			s_band_scan = !!(v[0] & 8u);
 		}
 	}
 	{
@@ -1144,6 +1149,8 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("BRIGHTNESS", &gBacklightLevel,   BACKLIGHT_LEVELS, L_BRIGHT),  /* row 35 */
 	CHOICES("WELCOME",    &s_welcome,         3, L_WELCOME),         /* row 36: Hacked Edition start screen and tune */
 	CHOICES("AUTO SHIFT", &s_auto_shift,      2, L_ONOFF),           /* row 37: Hacked Edition, radio/brband.h */
+	CHOICES("BAND",       &s_band_pick,       BRBAND_N, gBrBandNames), /* row 38: Hacked Edition, tunes the VFO to a band */
+	CHOICES("BAND SCAN",  &s_band_scan,       2, L_ONOFF),           /* row 39: a VFO scan stays in its band */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1186,7 +1193,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)  /* BLUETOOTH ON/OFF, before the Bluetooth apps */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, SI(37), M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34) };
+static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34), SI(38), SI(39) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(36), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, M_BTNMAP, M_TASKS, M_HOME,
@@ -1361,7 +1368,7 @@ static void mode_save(void)
 	r[26] = 'V';
 	r[27] = s_skip_time;
 	r[28] = 'T';
-	r[29] = (uint8_t)(s_welcome | (s_auto_shift ? 0u : 4u));
+	r[29] = (uint8_t)(s_welcome | (s_auto_shift ? 0u : 4u) | (s_band_scan ? 8u : 0u));
 	r[30] = 'H';
 	EXTFLASH_Read(MODE_REC, was, sizeof was);
 	for (unsigned i = 0; i < sizeof was; i++)
@@ -1519,8 +1526,11 @@ static const char *set_value(const SetItem_t *it, char *b)
 
 static void bt_switch(void);
 
+static void band_tune(const BrBand_t *b);
 static void set_changed(const SetItem_t *it)
 {
+	if (it->var == &s_band_pick)
+		band_tune(BRBAND_At(s_band_pick));
 	if (it->var == &gStock.raw[0x3A])
 		VOX_Reset();
 	if (it->var == &s_bt_on)
@@ -1559,6 +1569,32 @@ static void shift_set(int dir)
 		gVfo.tx_freq = gVfo.freq - s_offset;
 	else
 		gVfo.tx_freq = 0;
+}
+
+/* Hacked Edition, BAND: the VFO to the start of band b, with its modulation, step and bandwidth (radio/brband.c).
+ * Receive settings only: the transmit frequency is AUTO SHIFT's or simplex, and the TX lock still decides on PTT. */
+static void vfo_retune(uint32_t f);
+static void channel_keep(void);
+static void band_tune(const BrBand_t *b)
+{
+	if (!b)
+		return;
+	if (s_mr) {
+		note("BANDA: SO NO VFO", COLOR_WARN);
+		return;
+	}
+	SCAN_Stop();
+	gVfo.mod = (Modulation_t)b->mod;
+	s_mode[s_active] = 0;
+	gVfo.step = b->step < RADIO_StepCount ? b->step : gVfo.step;
+	gVfo.wfm = !!(b->flags & BRB_WFM);
+	gVfo.narrow = !!(b->flags & BRB_NARROW);
+	{
+		uint32_t st = RADIO_Steps[gVfo.step], f = b->lo + (st - b->lo % st) % st;
+		vfo_retune(f <= b->hi ? f : b->lo);
+	}
+	channel_keep();
+	RADIO_Apply();
 }
 
 /* a new RX frequency keeps the shift */
@@ -2480,6 +2516,10 @@ static bool scan_next(void)
 			f = SCAN_Dir() > 0 ? FREQ_GAP_HI : FREQ_GAP_LO;
 		if (f < FREQ_MIN || f > FREQ_MAX)
 			f = SCAN_Dir() > 0 ? FREQ_MIN : FREQ_MAX;
+		if (s_scan_band && (f < s_scan_band->lo || f > s_scan_band->hi)) {   /* BAND SCAN: round the band */
+			uint32_t lo = s_scan_band->lo + (st - s_scan_band->lo % st) % st, hi = s_scan_band->hi - s_scan_band->hi % st;
+			f = SCAN_Dir() > 0 || hi < lo ? lo : hi;
+		}
 		if (!skipped(f))
 			break;
 	}
@@ -2558,6 +2598,7 @@ static void scan_start(int dir)
 			scan_map();
 		s_scan_from = gVfo.freq;
 		s_scan_from_ch = s_mr ? s_ch : -1;
+		s_scan_band = s_band_scan && !s_mr ? BRBAND_Find(gVfo.freq) : 0;   /* BAND SCAN: the band it starts in */
 	}
 
 	SCAN_Start(dir, (ScanResume_t)(m <= 2 ? m : 1), APP_TICK_MS);

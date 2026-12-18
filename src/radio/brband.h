@@ -31,7 +31,9 @@ enum {
 	BRB_WEAK = 8,           /* the receiver hears little there (above 660 MHz the front end is not tuned) */
 };
 
-/* How many bands, and band i (0 past the end). */
+/* How many bands (BRBAND_N, fixed), their names in order for a menu's list, and band i (0 past the end). */
+#define BRBAND_N 20
+extern const char *const gBrBandNames[BRBAND_N];
 unsigned        BRBAND_Count(void);
 const BrBand_t *BRBAND_At(unsigned i);
 /* The band f is in, the most specific first (2 M before VHF services), or 0. */
