@@ -63,7 +63,7 @@
 	.balign 4
 	goto BK4819_ReadRegister
 	.balign 4
-	goto BK4819_WriteRegister
+	goto TXGUARD_WriteRegister
 	.balign 4
 	goto BTPAIR_Enter
 	.balign 4
@@ -421,7 +421,7 @@
 	.balign 4
 	goto APP_TimerGet
 	.balign 4
-	goto BK4819_SetFrequency
+	goto TXGUARD_SetFrequency
 	.balign 4
 	goto RADIO_TxPitch
 /* a function this build leaves out: a module calling it gets 0 back */
@@ -484,8 +484,8 @@ BK4819_CssScanStart:
 BK4819_GetRSSI:
 	.weak BK4819_ReadRegister
 BK4819_ReadRegister:
-	.weak BK4819_WriteRegister
-BK4819_WriteRegister:
+	.weak TXGUARD_WriteRegister
+TXGUARD_WriteRegister:
 	.weak BTPAIR_Enter
 BTPAIR_Enter:
 	.weak BTPAIR_Key
@@ -842,8 +842,8 @@ FMTX_Tune:
 SYS_Feature:
 	.weak APP_TimerGet
 APP_TimerGet:
-	.weak BK4819_SetFrequency
-BK4819_SetFrequency:
+	.weak TXGUARD_SetFrequency
+TXGUARD_SetFrequency:
 	.weak RADIO_TxPitch
 RADIO_TxPitch:
 	r0 = 0
