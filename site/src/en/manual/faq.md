@@ -47,3 +47,15 @@ It is free. The original project's license (MIT with Commons Clause) does not al
 ## How can I help?
 
 Test it and tell what happened in a [report on GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): model, type (NRF or NRFB), version and the steps. See [Credits](../creditos.html).
+
+## Has 0.5 been tested on a radio? {#v05-segura}
+
+Not yet. 0.5 passed the computer tests (transmit lock, keys and every text in the three languages) and the emulator. What was tested on a real radio goes up to 0.3.1; see the [test status](../status.html). You can try 0.5 in the [simulator](../simulador.html) without flashing anything.
+
+## How do I change the screen language? {#idioma}
+
+**MENU 0 9 7** (IDIOMA / LANGUAGE): Portuguese, English or Spanish. Portuguese is the default, also for a radio that is updated.
+
+## Can CW ID transmit when I do not want it to? {#cw-id}
+
+No. It comes with an empty call sign, and while it is empty nothing is sent. With a call sign set (**MENU 0 8 9**), it only goes out after you release PTT, at the chosen interval and only inside 144-148 and 430-440 MHz.

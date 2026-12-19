@@ -136,3 +136,10 @@ cd ../site-media && git add mini && git commit -m "video: instalar" && git push 
 ```
 
 Depois rode o workflow Pages (ou faça qualquer push em `hacked-br`).
+
+## Ferramentas no navegador
+
+- **Simulador** (`simulador.html`, só no Mini): o código do firmware (`src/app`, `src/ui`, `src/radio`, `src/store`) compilado para WebAssembly com o LLVM do Homebrew, sem emscripten e sem libc, com o hardware trocado por `sim/sim_hw.c` (tela num buffer, relógio virtual, flash em memória, receptor que só ouve ruído). `python3 site/tools/build_sim.py` refaz `static/sim/mini.wasm`; `static/js/simulador.js` desenha a tela e liga as teclas. Sem rádio FM, Bluetooth e apps da estante.
+- **Editor de canais** (`canais.html`): `static/js/canais-core.js` (CSV do CHIRP, trava de TX em 144-148 e 430-440 MHz, repetidoras) e `canais-ui.js` (a tabela) são iguais nos dois sites; o adaptador de cada rádio (`canais-mini.js` + `editor-canais-mini.js` aqui, `canais-uv32.js` + `editor-canais-uv32.js` no UV-32) abre o backup do assistente e grava pelo cabo com o código de protocolo que já existia.
+- **Repetidoras** (`repetidoras.html`): `static/dados/repetidoras-br.{json,csv}`, gerados por `python3 site/tools/repetidoras.py Estacoes_Radioamador.csv` a partir dos dados abertos da Anatel (sem CTCSS, sem dados de pessoa física).
+- **Testes**: `node --test site/tests/*.test.mjs`.

@@ -160,3 +160,23 @@ If you power on the radio with <kbd>=</kbd> held, the end of `SISTEMA` gets the 
 ## If you use the settings link from the PC
 
 The settings link and the apps that open the menu still use the same internal numbers as before. Nothing changes for them.
+
+## New paths in 0.5 {#caminhos-0-5}
+
+In 0.5, **MENU 7** becomes VIGIA (slot C, triple watch and priority channel). The other paths stay the same and gain new items:
+
+| Path | What it is |
+| --- | --- |
+| MENU 7 | VIGIA: one slot, two on screen, dual watch, triple watch |
+| MENU 7 5 | C = ATIVO (C = active) |
+| MENU 7 6 | TROCA C (swap C) |
+| MENU 7 7 | priority channel |
+| MENU 7 8 | priority interval (2 to 15 s) |
+| MENU 0 1 9 | scan list: zone, marked, all |
+| MENU 0 7 1 7 | LAYOUT: mini spectrum |
+| MENU 0 7 1 8 | low power screen |
+| MENU 0 8 9 | CW ID: call sign and interval |
+| MENU 0 9 4 | TAREFAS (tasks) |
+| MENU 0 9 7 | language |
+
+Details in [What is new in 0.5](novidades-0-5.html).

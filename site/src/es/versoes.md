@@ -12,6 +12,7 @@ Los archivos de cada versión están en la [página de versiones de GitHub](http
 
 | Versión | Fecha | Nombre | ¿Probada en un radio? |
 | --- | --- | --- | --- |
+| [0.5](#v0-5) | 19/12/2026 | Tres lados y tres idiomas | <span class="selo teste">en el ordenador y el emulador, aún no en un radio</span> |
 | [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo teste">solo en la computadora</span> |
 | [0.4](#v0-4) | 19/12/2026 | Teclas nuevas | <span class="selo teste">solo en la computadora</span> |
 | [0.3.1](#v0-3-1) | 19/12/2026 | Correcciones de la 0.3 | <span class="selo ok">sí</span> |
@@ -22,6 +23,22 @@ Los archivos de cada versión están en la [página de versiones de GitHub](http
 | [0.1](#v0-1) | 18/12/2026 | Base segura | <span class="selo ok">sí</span> |
 
 Todas las pruebas en un radio se hicieron en un único UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.5: tres lados y tres idiomas {#v0-5}
+
+Probada en el ordenador y en el emulador, **aún no en un radio**. El bloqueo de transmisión, la confirmación física en MENU del actualizador y los canales y ajustes del radio no cambian; un radio que viene de la 0.4 empieza con los valores por defecto, que se comportan como la 0.4.
+
+- **Lado C y vigilancia triple** (MENU 7): el radio mira A, B, A, C. `C = ATIVO` (MENU 7 5) y `TROCA C` (MENU 7 6).
+- **Canal prioritario** (MENU 7 7, intervalo de 2 a 15 s en MENU 7 8).
+- **Barrido por lista** (MENU 0 1 9) y los últimos hallazgos en pantalla (`ACHADOS`).
+- **Espectro mini** (MENU 0 7 1 7) y **pantalla eco** (MENU 0 7 1 8, automática por debajo del 20 %); el porcentaje de batería ya no salta.
+- **CW ID** (MENU 0 8 9): vacío por defecto, no se envía nada; solo dentro de 144-148 y 430-440 MHz.
+- **TAREFAS** (tareas) separa `CPU` de `ESPERA`.
+- **Portugués, inglés y español** (MENU 0 9 7). El portugués sigue por defecto.
+
+Todo explicado en [Novedades de la 0.5](manual/novidades-0-5.html); pruébalo en el [simulador](simulador.html).
+
+Archivo: `uv5r-mini-hacked-edition-v0.5.0-nrfb.bin` (radios NRFB V0.04 y V0.05), en la [versión hx-v0.5.0](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.5.0).
 
 ## 0.4.1: firmware neutro {#v0-4-1}
 

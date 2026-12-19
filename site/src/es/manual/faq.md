@@ -49,3 +49,15 @@ Es gratis. La licencia del proyecto original (MIT con Commons Clause) no permite
 ## ¿Cómo ayudo?
 
 Pruebe y cuente qué pasó en un [reporte en GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): modelo, tipo (NRF o NRFB), versión y el paso a paso. Vea [Créditos](../creditos.html).
+
+## ¿La 0.5 ya se probó en un radio? {#v05-segura}
+
+Aún no. La 0.5 pasó las pruebas de ordenador (bloqueo de transmisión, teclas y todos los textos en los tres idiomas) y el emulador. Lo que se probó en un radio de verdad llega hasta la 0.3.1; mira el [estado de las pruebas](../status.html). Puedes probar la 0.5 en el [simulador](../simulador.html) sin grabar nada.
+
+## ¿Cómo cambio el idioma de las pantallas? {#idioma}
+
+**MENU 0 9 7** (IDIOMA / LANGUAGE): portugués, inglés o español. Por defecto es portugués, también para quien actualiza.
+
+## ¿El CW ID puede transmitir sin que yo quiera? {#cw-id}
+
+No. Viene con el indicativo vacío, y vacío no se envía nada. Con el indicativo puesto (**MENU 0 8 9**), solo sale después de soltar el PTT, en el intervalo elegido y solo dentro de 144-148 y 430-440 MHz.

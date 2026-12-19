@@ -45,3 +45,15 @@ As teclas novas passaram em todos os testes no computador mas ainda não foram u
 ## Como ajudo?
 
 Teste e conte o que aconteceu num [relato no GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): modelo, tipo (NRF ou NRFB), versão e o passo a passo. Veja [Créditos](../creditos.html).
+
+## A 0.5 já foi testada num rádio? {#v05-segura}
+
+Ainda não. A 0.5 passou nos testes de computador (trava de transmissão, teclas e todos os textos nos três idiomas) e no emulador. O que já foi testado num rádio de verdade vai até a 0.3.1; veja o [status dos testes](../status.html). Dá para experimentar a 0.5 no [simulador](../simulador.html) sem gravar nada.
+
+## Como mudo o idioma das telas? {#idioma}
+
+**MENU 0 9 7** (IDIOMA / LANGUAGE): português, inglês ou espanhol. O padrão é português, também para quem atualiza.
+
+## O CW ID pode transmitir sem eu querer? {#cw-id}
+
+Não. Ele vem com o indicativo vazio, e vazio nada é enviado. Com o indicativo preenchido (**MENU 0 8 9**), ele só sai depois de você soltar o PTT, no intervalo escolhido e só dentro de 144-148 e 430-440 MHz.

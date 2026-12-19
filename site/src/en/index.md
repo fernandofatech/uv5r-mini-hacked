@@ -9,12 +9,12 @@ wide: yes
 <div class="grade-fundo" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-txt">
-<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Version 0.4.1</b> in testing · 0.3.1 tested on the radio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Version 0.5</b> tested in the emulator, not on a radio yet · 0.3.1 tested on a radio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>The UV-5R Mini, <span class="grad">the radio amateur's way</span></h1>
 <p class="lead">New screens, simpler keys and a menu with fixed numbers. You install it from the browser, with a backup first, and the radio only transmits on Brazilian amateur bands.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Install from the browser</a>
-<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.4.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
+<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.5.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Free and open</li>
@@ -91,8 +91,8 @@ wide: yes
 <h3>What changed most recently</h3>
 <p>Everything tested on a real radio is marked.</p>
 <ul class="mini-versoes">
+<li><b>0.5</b><span>Three slots, a better scan and three languages</span><span class="selo teste">emulator only</span></li>
 <li><b>0.4.1</b><span>Neutral firmware: nothing inside it belongs to any station</span><span class="selo teste">in testing</span></li>
-<li><b>0.4</b><span>New keys, no F</span><span class="selo teste">in testing</span></li>
 <li><b>0.3.1</b><span>Fixes for the new look</span><span class="selo ok">on the radio</span></li>
 </ul>
 <a class="link-seta" href="versoes.html">All versions <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

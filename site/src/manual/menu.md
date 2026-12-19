@@ -146,3 +146,23 @@ Ligando o rádio com <kbd>=</kbd> segurado, o fim de SISTEMA ganha os itens ocul
 ## Para quem usa o link de ajustes pelo PC
 
 O link de ajustes e os apps que abrem o menu continuam usando os mesmos números internos de antes. Nada muda para eles.
+
+## Caminhos novos na 0.5 {#caminhos-0-5}
+
+Na 0.5, **MENU 7** passa a ser a VIGIA (lado C, escuta tripla e canal prioritário). Os outros caminhos continuam os mesmos e ganham itens novos:
+
+| Caminho | O que é |
+| --- | --- |
+| MENU 7 | VIGIA: um lado, dois na tela, escuta dupla, escuta tripla |
+| MENU 7 5 | C = ATIVO |
+| MENU 7 6 | TROCA C |
+| MENU 7 7 | canal prioritário |
+| MENU 7 8 | intervalo do prioritário (2 a 15 s) |
+| MENU 0 1 9 | lista da varredura: zona, marcados, todos |
+| MENU 0 7 1 7 | LAYOUT: espectro mini |
+| MENU 0 7 1 8 | tela eco |
+| MENU 0 8 9 | CW ID: indicativo e intervalo |
+| MENU 0 9 4 | TAREFAS |
+| MENU 0 9 7 | idioma |
+
+Detalhes em [Novidades da 0.5](novidades-0-5.html).

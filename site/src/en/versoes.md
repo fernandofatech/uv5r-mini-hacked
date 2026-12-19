@@ -1,6 +1,6 @@
 ---
 title: Versions
-description: Version history of the UV-5R Mini Hacked Edition, from 0.1 to 0.4.1, with what changed and what was tested on a real radio.
+description: Version history of the UV-5R Mini Hacked Edition, from 0.1 to 0.5, with what changed and what was tested on a real radio.
 nav: versoes
 banner: duo
 kicker: History
@@ -12,6 +12,7 @@ The files for each version are on the [GitHub releases page](https://github.com/
 
 | Version | Date | Name | Tested on a radio? |
 | --- | --- | --- | --- |
+| [0.5](#v0-5) | 19/12/2026 | Three slots and three languages | <span class="selo teste">computer and emulator, not on a radio yet</span> |
 | [0.4.1](#v0-4-1) | 19/12/2026 | Neutral firmware | <span class="selo teste">computer only</span> |
 | [0.4](#v0-4) | 19/12/2026 | New keys | <span class="selo teste">computer only</span> |
 | [0.3.1](#v0-3-1) | 19/12/2026 | 0.3 fixes | <span class="selo ok">yes</span> |
@@ -22,6 +23,22 @@ The files for each version are on the [GitHub releases page](https://github.com/
 | [0.1](#v0-1) | 18/12/2026 | Safe base | <span class="selo ok">yes</span> |
 
 All on-radio tests were done on a single UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.5: three slots and three languages {#v0-5}
+
+Tested on the computer and in the emulator, **not on a radio yet**. The transmit lock, the updater's physical MENU confirmation and the channels and settings on the radio do not change; a radio coming from 0.4 starts with the defaults, which behave as 0.4 did.
+
+- **Slot C and triple watch** (MENU 7): the radio looks at A, B, A, C. `C = ATIVO` (MENU 7 5) and `TROCA C` (MENU 7 6).
+- **Priority channel** (MENU 7 7, interval 2 to 15 s in MENU 7 8).
+- **Scan by list** (MENU 0 1 9) and the last hits on screen (`ACHADOS`).
+- **Mini spectrum** (MENU 0 7 1 7) and **low power screen** (MENU 0 7 1 8, automatic under 20 %); the battery percentage no longer jumps.
+- **CW ID** (MENU 0 8 9): empty by default, nothing is sent; only inside 144-148 and 430-440 MHz.
+- **TAREFAS** (tasks) splits `CPU` from `ESPERA` (waits).
+- **Portuguese, English and Spanish** (MENU 0 9 7). Portuguese stays the default.
+
+All explained in [What is new in 0.5](manual/novidades-0-5.html); try it in the [simulator](simulador.html).
+
+File: `uv5r-mini-hacked-edition-v0.5.0-nrfb.bin` (NRFB V0.04 and V0.05 radios), in [release hx-v0.5.0](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.5.0).
 
 ## 0.4.1: neutral firmware {#v0-4-1}
 
