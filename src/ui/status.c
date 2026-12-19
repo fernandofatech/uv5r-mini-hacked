@@ -115,7 +115,7 @@ static void draw_call(const UiStatus_t *v, bool full)
 
 void UI_TitleRight(const char *right, uint16_t color)
 {
-	unsigned n = text_len(right), room;
+	unsigned n = text_len(right = LANG_Pt(right)), room;   /* Hacked Edition 0.3.1: in Portuguese, as the title */
 	char b[16];
 
 	if (right != s_right)
@@ -149,6 +149,7 @@ void UI_TitleBar(const char *title, const char *right)
 	unsigned n;
 
 	title = LANG_Pt(title);              /* Hacked Edition: the title in Portuguese (ui/lang.h) */
+	right = LANG_Pt(right);              /* 0.3.1: and the text at its right ("RX ONLY" of the apps) */
 	n = text_len(title);
 
 	if (n > 14u)

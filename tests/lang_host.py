@@ -111,7 +111,38 @@ def main():
         for f in fs:
             if f.endswith('.c') and f != 'lang.c':
                 every += open(os.path.join(d, f), errors='replace').read()
+    # the apps' rows (0.3.1): between the markers in lang.c, found in the apps' sources (../UV-5R-Mini-Apps) if there
+    lang = open(os.path.join(SRC, 'ui', 'lang.c')).read()
+    m = re.search(r'APPS FROM THE SHELF(.*?)END OF THE APPS', lang, re.S)
+    apps_en = re.findall(r'\{ "([^"]+)", "[^"]+" \}', m.group(1)) if m else []
+    check(len(apps_en) >= 20, 'the apps\' rows are marked in lang.c (%d)' % len(apps_en))
+    apps_dir = os.environ.get('UV5R_APPS', os.path.join(ROOT, '..', 'UV-5R-Mini-Apps'))
+    apps_src, names = '', set()
+    if os.path.isdir(apps_dir):
+        import json
+        for d, _, fs in os.walk(apps_dir):
+            for f in fs:
+                if f.endswith('.c'):
+                    apps_src += open(os.path.join(d, f), errors='replace').read()
+                elif f == 'manifest.json':
+                    try:
+                        names.add(json.load(open(os.path.join(d, f)))['name'])
+                    except (ValueError, KeyError):
+                        pass
+    composed = {'SIDE A ZONE': '"A ZONE"', 'SIDE B ZONE': '"B ZONE"'}   # zones.c puts "SIDE " and "A ZONE" together
+    for e in apps_en:
+        t = pt.get(e, e)
+        if e in names:
+            check(len(t) <= 12, 'app name %r -> %r fits the APPS list (12)' % (e, t))
+        else:
+            check(len(t) <= 14, 'app title %r -> %r fits the title bar (14)' % (e, t))
+        if apps_src:
+            check(e in names or '"%s"' % e in apps_src or composed.get(e, '\0') in apps_src,
+                  'English %r is still in the apps' % e)
+    check(pt.get('ENH SPECTRUM') != pt.get('SPECTRUM'), 'ENH SPECTRUM and SPECTRUM differ in Portuguese')
     for e in en:
+        if e in apps_en:
+            continue
         check('"%s"' % e in every or '"%s ' % e in every, 'English %r is still in the firmware' % e)
 
     print('%d checks passed, %d failed' % (passed, fails))

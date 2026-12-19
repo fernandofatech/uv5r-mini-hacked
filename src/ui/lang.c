@@ -81,8 +81,19 @@ static const Lang_t T[] = {
 	{ "VERSION", "VERSAO" }, { "UPTIME", "LIGADO" }, { "LOCK", "TRAVA" }, { "STARTED", "INICIO" },
 	{ "EXIT: BACK", "EXIT: VOLTAR" },
 	{ "MISSING", "AUSENTE" }, { "NOT FOUND", "NAO ACHADA" }, { "AFTER RESTART", "APOS REINICIO" },
-	{ "EXIT    LEAVE", "EXIT    SAIR" }, 
-	
+	{ "EXIT    LEAVE", "EXIT    SAIR" },
+	/* APPS FROM THE SHELF (Hacked Edition 0.3.1): their names in the APPS list and their title bars, at most 12
+	 * characters. tests/lang_host.py finds these in the apps' sources (../UV-5R-Mini-Apps) */
+	{ "MARINE", "MARITIMO" }, { "SPECTRUM", "ESPECTRO" }, { "ENH SPECTRUM", "ESPECTRO+" },
+	{ "WATERFALL", "CASCATA" }, { "FREQ LIST", "LISTA FREQ" }, { "SIGNAL METER", "MEDIDOR" },
+	{ "ANTENNA", "ANTENA" }, { "TIMER", "CRONOMETRO" }, { "HAM REF", "REF RADIOAM" }, { "LEVEL", "NIVEL" },
+	{ "BLE SCAN", "BUSCA BLE" }, { "BT INFO", "INFO BT" }, { "NEAR RPTRS", "REPETIDORAS" },
+	{ "CALC", "CALCULADORA" }, { "METRONOME", "METRONOMO" }, { "ZONES", "ZONAS" }, { "FREQ COPY", "COPIA FREQ" },
+	{ "FLASHMAP", "MAPA FLASH" }, { "FLASH MAP", "MAPA FLASH" }, { "TONECALL", "TOM CHAMADA" },
+	{ "RADIO ID", "ID DO RADIO" }, { "GLASS", "PANORAMA" }, { "SIDE A ZONE", "ZONA LADO A" },
+	{ "SIDE B ZONE", "ZONA LADO B" }, { "APRS MESSAGE", "APRS MENSAGEM" }, { "APRS SET", "APRS AJUSTES" },
+	{ "BLE DEVICE", "APARELHO BLE" }, { "LAST", "ULTIMA" }, { "STILL", "PARADO" }, { "TUNE", "SINTONIA" },
+	/* END OF THE APPS */
 };
 
 #define N ((unsigned)(sizeof T / sizeof T[0]))
