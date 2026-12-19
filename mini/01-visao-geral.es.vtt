@@ -1,0 +1,146 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:01.319
+Hola a todos.
+
+00:00:01.339 --> 00:00:07.252
+En este video les muestro qué es el Hacked
+Edition para el Baofeng UV-5R Mini,
+
+00:00:07.272 --> 00:00:10.371
+y qué cambia frente al firmware original.
+
+00:00:11.841 --> 00:00:15.834
+El Hacked Edition es una
+edición del Open UV-5R Mini,
+
+00:00:15.854 --> 00:00:21.361
+un firmware abierto escrito desde cero
+por MegaTheLEGEND y colaboradores.
+
+00:00:21.381 --> 00:00:24.314
+Todo el crédito de la base es de ellos.
+
+00:00:25.234 --> 00:00:30.285
+La licencia permite usarlo, cambiarlo
+y compartirlo, pero no venderlo.
+
+00:00:30.305 --> 00:00:34.848
+Y esta edición está ajustada para
+el radioaficionado de Brasil.
+
+00:00:35.768 --> 00:00:38.435
+La pantalla principal es de tarjetas.
+
+00:00:38.455 --> 00:00:44.390
+El lado activo es grande, con la frecuencia
+y las fichas de modo, tono y potencia.
+
+00:00:44.410 --> 00:00:46.932
+El otro lado queda abajo, compacto.
+
+00:00:47.852 --> 00:00:52.349
+El medidor de señal tiene veinte
+segmentos y una marca de pico.
+
+00:00:52.369 --> 00:00:58.301
+Y solo muestra el lado que de verdad está
+recibiendo, sin saltar de un lado a otro.
+
+00:00:59.221 --> 00:01:02.695
+En la versión 0.4 las teclas se repensaron.
+
+00:01:02.715 --> 00:01:07.407
+MENU abre los ajustes rápidos,
+numerados del uno al nueve,
+
+00:01:07.427 --> 00:01:10.088
+y el cero lleva al menú completo.
+
+00:01:11.009 --> 00:01:16.978
+Desde la versión 0.5 las pantallas
+vienen en español, inglés o portugués,
+
+00:01:16.998 --> 00:01:21.737
+MENU 0 9 7, con catorce temas
+de color, del oscuro al día,
+
+00:01:21.757 --> 00:01:23.870
+de la noche roja al cyber.
+
+00:01:24.790 --> 00:01:26.362
+Y tiene aplicaciones:
+
+00:01:26.382 --> 00:01:29.394
+radio FM, meteorología, espectro, Morse,
+
+00:01:29.414 --> 00:01:35.231
+medidor de señal y veintiséis más de
+recepción, que se instalan por el cable.
+
+00:01:36.151 --> 00:01:38.765
+Ahora lo más importante.
+
+00:01:38.785 --> 00:01:46.447
+Este firmware está hecho para Brasil
+y solo transmite en las bandas de
+
+00:01:46.467 --> 00:01:49.301
+radioaficionado de Brasil:
+
+00:01:49.321 --> 00:01:52.812
+de 144 a 148 y de 430 a 440 MHz.
+
+00:01:52.832 --> 00:01:57.312
+En otros países valen sus propias reglas.
+
+00:01:58.232 --> 00:02:01.469
+Fuera de esas bandas, el PTT no transmite.
+
+00:02:01.489 --> 00:02:07.440
+Mientras mantiene la tecla, la pantalla
+explica el motivo, con la frecuencia.
+
+00:02:08.360 --> 00:02:16.144
+Aérea, marina, PMR, servicios y
+radio FM quedan solo en escucha.
+
+00:02:16.164 --> 00:02:22.241
+Y la recepción va de 18 a
+660 y de 840 a 1300 MHz.
+
+00:02:23.160 --> 00:02:26.891
+El bloqueo revisa la
+frecuencia que de verdad sale:
+
+00:02:26.911 --> 00:02:32.700
+con desplazamiento de repetidora, con
+split y hasta dentro de las aplicaciones.
+
+00:02:32.720 --> 00:02:36.745
+Ninguna app puede activar el
+transmisor fuera de banda.
+
+00:02:37.666 --> 00:02:40.966
+Y transmitir, incluso dentro de esas bandas,
+
+00:02:40.986 --> 00:02:44.210
+es solo para radioaficionados con licencia.
+
+00:02:44.230 --> 00:02:46.474
+Es buena práctica y es la ley.
+
+00:02:47.394 --> 00:02:52.917
+En los próximos videos muestro la instalación
+paso a paso, las teclas, los menús,
+
+00:02:52.937 --> 00:02:57.776
+el barrido, las aplicaciones, los
+temas y la historia de las versiones.
+
+00:02:58.695 --> 00:03:05.158
+El Hacked Edition es un proyecto de
+PU2TQF, sobre el Open UV-5R Mini.
+
+00:03:05.178 --> 00:03:07.319
+Buenos contactos, y 73.

@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:05.918
+In this video, installing the Hacked
+Edition on the UV-5R Mini, step by step.
+
+00:00:05.938 --> 00:00:09.765
+And at the end, how to go
+back to the stock firmware.
+
+00:00:11.235 --> 00:00:17.025
+You will need the K1 programming cable,
+the two pin one, a computer with Python,
+
+00:00:17.045 --> 00:00:20.729
+a charged battery and the
+file made for your radio.
+
+00:00:21.648 --> 00:00:22.242
+Careful:
+
+00:00:22.262 --> 00:00:25.002
+the radio's USB-C port only charges.
+
+00:00:25.022 --> 00:00:29.987
+Flashing always goes through the
+K1 cable, in the side connector.
+
+00:00:30.908 --> 00:00:33.541
+First, find out which radio you have.
+
+00:00:33.561 --> 00:00:37.198
+On the stock firmware, open
+Radio Info in the menu.
+
+00:00:37.218 --> 00:00:40.210
+Or turn it off, hold eight and turn it on:
+
+00:00:40.230 --> 00:00:42.720
+for one second it shows the suffix.
+
+00:00:43.640 --> 00:00:46.184
+There are different variants.
+
+00:00:46.204 --> 00:00:49.102
+Only use the file made for yours.
+
+00:00:49.122 --> 00:00:55.822
+A file for version 0.04 flashed on an
+NRFB version 0.05 erases the firmware,
+
+00:00:55.842 --> 00:00:59.094
+and the radio will not turn on again.
+
+00:01:00.014 --> 00:01:02.993
+Before you flash anything, make a backup.
+
+00:01:03.013 --> 00:01:09.137
+In CHIRP, download the radio image over the
+cable and keep that file somewhere safe.
+
+00:01:10.057 --> 00:01:15.309
+The calibration and the factory voice
+prompts only exist in your radio.
+
+00:01:15.329 --> 00:01:21.174
+The guide in the repository explains the
+full memory backup, for an exact copy.
+
+00:01:22.095 --> 00:01:27.405
+With the radio off, hold PTT-A and the
+equals key, the small one on the side,
+
+00:01:27.425 --> 00:01:28.928
+and turn the radio on.
+
+00:01:28.948 --> 00:01:30.866
+Let go when UPDATE shows up.
+
+00:01:31.786 --> 00:01:36.367
+On the computer, run the flasher
+with the file for your variant.
+
+00:01:36.387 --> 00:01:42.333
+It uses the stock firmware as a base and
+flashes the Hacked Edition over the cable.
+
+00:01:43.253 --> 00:01:47.063
+Do not touch the radio or
+the cable until it restarts.
+
+00:01:47.083 --> 00:01:50.964
+If it stops halfway, take
+the battery out, put it back,
+
+00:01:50.984 --> 00:01:55.645
+turn it on without holding any key
+and run the same command again.
+
+00:01:56.565 --> 00:01:56.891
+Done.
+
+00:01:56.911 --> 00:01:59.450
+It boots with the new welcome screen:
+
+00:01:59.470 --> 00:02:03.254
+four notes of Beethoven's
+Fifth, the letter V in Morse.
+
+00:02:04.173 --> 00:02:07.366
+Before you transmit, check the calibration.
+
+00:02:07.386 --> 00:02:11.925
+MENU, zero, nine, six opens
+About, and one opens System Info.
+
+00:02:11.945 --> 00:02:14.092
+The CALIB line has to say OK.
+
+00:02:15.012 --> 00:02:20.038
+After the first time, new versions go
+in as a patch, over the same cable,
+
+00:02:20.058 --> 00:02:21.697
+without holding any key.
+
+00:02:22.618 --> 00:02:25.083
+Leave the radio on the main screen.
+
+00:02:25.103 --> 00:02:30.620
+When the patch arrives, it asks you to
+press the real MENU key, on the keypad.
+
+00:02:30.640 --> 00:02:33.956
+Nobody can accept it for
+you from the computer.
+
+00:02:34.876 --> 00:02:39.374
+If nobody presses it, the request
+goes away after two minutes.
+
+00:02:39.394 --> 00:02:44.475
+Your channels, settings and button
+map stay in place after the update.
+
+00:02:45.395 --> 00:02:49.446
+The extra apps go onto the
+shelf with the shelf command.
+
+00:02:49.466 --> 00:02:52.426
+Again, the radio asks for MENU to accept.
+
+00:02:53.346 --> 00:02:57.245
+To go back to the stock
+firmware, it is the same path:
+
+00:02:57.265 --> 00:03:02.832
+update mode and the same flasher, now
+with the back to stock patch by MM9PDY.
+
+00:03:03.753 --> 00:03:04.474
+To sum up:
+
+00:03:04.494 --> 00:03:10.181
+backup, the file for your variant, PTT-A
+and equals at power on, the flasher,
+
+00:03:10.201 --> 00:03:12.626
+and CALIB OK before you transmit.
+
+00:03:12.646 --> 00:03:13.664
+Good contacts.

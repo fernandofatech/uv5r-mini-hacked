@@ -2,256 +2,782 @@
  {
   "file": "01-visao-geral.mp4",
   "poster": "01-visao-geral.jpg",
-  "subtitles": "01-visao-geral.vtt",
-  "title": "Visão geral",
-  "description": "O que é o Hacked Edition para o Baofeng UV-5R Mini, o que muda em relação ao firmware original e por que ele só transmite nas faixas de radioamador do Brasil.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Abertura"
-   },
-   {
-    "t": 12.2,
-    "title": "O que é"
-   },
-   {
-    "t": 34.3,
-    "title": "O que muda"
-   },
-   {
-    "t": 85.4,
-    "title": "A trava de TX"
-   },
-   {
-    "t": 146.3,
-    "title": "A série"
-   }
-  ],
-  "duration": 167.5
+  "subtitles": {
+   "pt": "01-visao-geral.vtt",
+   "en": "01-visao-geral.en.vtt",
+   "es": "01-visao-geral.es.vtt"
+  },
+  "title": {
+   "pt": "Visão geral",
+   "en": "Overview",
+   "es": "Visión general"
+  },
+  "description": {
+   "pt": "O que é o Hacked Edition para o Baofeng UV-5R Mini, o que muda em relação ao firmware original e por que ele só transmite nas faixas de radioamador do Brasil.",
+   "en": "What the Hacked Edition for the Baofeng UV-5R Mini is, what it changes from the stock firmware and why it only transmits on Brazil's amateur bands.",
+   "es": "Qué es el Hacked Edition para el Baofeng UV-5R Mini, qué cambia frente al firmware original y por qué solo transmite en las bandas de radioaficionado de Brasil."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Abertura"
+    },
+    {
+     "t": 12.2,
+     "title": "O que é"
+    },
+    {
+     "t": 34.3,
+     "title": "O que muda"
+    },
+    {
+     "t": 85.4,
+     "title": "A trava de TX"
+    },
+    {
+     "t": 146.3,
+     "title": "A série"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Intro"
+    },
+    {
+     "t": 11.4,
+     "title": "What it is"
+    },
+    {
+     "t": 33.7,
+     "title": "What changes"
+    },
+    {
+     "t": 91.7,
+     "title": "The TX lock"
+    },
+    {
+     "t": 158.5,
+     "title": "The series"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Apertura"
+    },
+    {
+     "t": 11.5,
+     "title": "Qué es"
+    },
+    {
+     "t": 35.4,
+     "title": "Qué cambia"
+    },
+    {
+     "t": 95.8,
+     "title": "El bloqueo de TX"
+    },
+    {
+     "t": 167.0,
+     "title": "La serie"
+    }
+   ]
+  },
+  "duration": 167.5,
+  "audio": {
+   "en": "01-visao-geral.en.mp4",
+   "es": "01-visao-geral.es.mp4"
+  }
  },
  {
   "file": "02-instalacao.mp4",
   "poster": "02-instalacao.jpg",
-  "subtitles": "02-instalacao.vtt",
-  "title": "Instalação passo a passo",
-  "description": "Backup, cabo K1, qual é o seu rádio, modo de atualização, gravação, calibração, atualizações por patch com confirmação no MENU físico e como voltar ao firmware original.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Antes de começar"
-   },
-   {
-    "t": 31.2,
-    "title": "Qual é o seu rádio"
-   },
-   {
-    "t": 59.0,
-    "title": "Backup"
-   },
-   {
-    "t": 80.9,
-    "title": "Gravando"
-   },
-   {
-    "t": 131.1,
-    "title": "Atualizações"
-   },
-   {
-    "t": 170.1,
-    "title": "Voltar ao original"
-   }
-  ],
-  "duration": 192.8
+  "subtitles": {
+   "pt": "02-instalacao.vtt",
+   "en": "02-instalacao.en.vtt",
+   "es": "02-instalacao.es.vtt"
+  },
+  "title": {
+   "pt": "Instalação passo a passo",
+   "en": "Step by step install",
+   "es": "Instalación paso a paso"
+  },
+  "description": {
+   "pt": "Backup, cabo K1, qual é o seu rádio, modo de atualização, gravação, calibração, atualizações por patch com confirmação no MENU físico e como voltar ao firmware original.",
+   "en": "Backup, the K1 cable, which radio you have, update mode, flashing, calibration, patch updates confirmed with the physical MENU key, and how to go back to the stock firmware.",
+   "es": "Respaldo, cable K1, qué radio tiene, modo de actualización, grabación, calibración, actualizaciones por parche confirmadas con la tecla MENU física y cómo volver al firmware original."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Antes de começar"
+    },
+    {
+     "t": 31.2,
+     "title": "Qual é o seu rádio"
+    },
+    {
+     "t": 59.0,
+     "title": "Backup"
+    },
+    {
+     "t": 80.9,
+     "title": "Gravando"
+    },
+    {
+     "t": 131.1,
+     "title": "Atualizações"
+    },
+    {
+     "t": 170.1,
+     "title": "Voltar ao original"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Before you start"
+    },
+    {
+     "t": 30.6,
+     "title": "Which radio you have"
+    },
+    {
+     "t": 59.7,
+     "title": "Backup"
+    },
+    {
+     "t": 81.7,
+     "title": "Flashing"
+    },
+    {
+     "t": 134.7,
+     "title": "Updates"
+    },
+    {
+     "t": 173.0,
+     "title": "Back to stock"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Antes de empezar"
+    },
+    {
+     "t": 31.6,
+     "title": "Qué radio tiene"
+    },
+    {
+     "t": 60.0,
+     "title": "Respaldo"
+    },
+    {
+     "t": 84.1,
+     "title": "Grabando"
+    },
+    {
+     "t": 139.6,
+     "title": "Actualizaciones"
+    },
+    {
+     "t": 180.6,
+     "title": "Volver al original"
+    }
+   ]
+  },
+  "duration": 192.8,
+  "audio": {
+   "en": "02-instalacao.en.mp4",
+   "es": "02-instalacao.es.mp4"
+  }
  },
  {
   "file": "03-teclas.mp4",
   "poster": "03-teclas.jpg",
-  "subtitles": "03-teclas.vtt",
-  "title": "Teclas e tela principal",
-  "description": "O mapa de teclas da versão 0.4 (sem a tecla F), a tela principal em cartões, os atalhos nos números segurados, frequência e canais.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Ligar e desligar"
-   },
-   {
-    "t": 16.0,
-    "title": "Onde fica cada tecla"
-   },
-   {
-    "t": 37.0,
-    "title": "A tela principal"
-   },
-   {
-    "t": 75.5,
-    "title": "Toques"
-   },
-   {
-    "t": 101.2,
-    "title": "Segurando"
-   },
-   {
-    "t": 138.8,
-    "title": "Atalhos nos números"
-   },
-   {
-    "t": 173.7,
-    "title": "Frequência e canais"
-   }
-  ],
-  "duration": 202.0
+  "subtitles": {
+   "pt": "03-teclas.vtt",
+   "en": "03-teclas.en.vtt",
+   "es": "03-teclas.es.vtt"
+  },
+  "title": {
+   "pt": "Teclas e tela principal",
+   "en": "Keys and main screen",
+   "es": "Teclas y pantalla principal"
+  },
+  "description": {
+   "pt": "O mapa de teclas da versão 0.4 (sem a tecla F), a tela principal em cartões, os atalhos nos números segurados, frequência e canais.",
+   "en": "The key map of version 0.4 (no F key), the card main screen, shortcuts on held number keys, frequency and channels.",
+   "es": "El mapa de teclas de la versión 0.4 (sin tecla F), la pantalla principal de tarjetas, los atajos con números mantenidos, frecuencia y canales."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Ligar e desligar"
+    },
+    {
+     "t": 16.0,
+     "title": "Onde fica cada tecla"
+    },
+    {
+     "t": 37.0,
+     "title": "A tela principal"
+    },
+    {
+     "t": 75.5,
+     "title": "Toques"
+    },
+    {
+     "t": 101.2,
+     "title": "Segurando"
+    },
+    {
+     "t": 138.8,
+     "title": "Atalhos nos números"
+    },
+    {
+     "t": 173.7,
+     "title": "Frequência e canais"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Power on and off"
+    },
+    {
+     "t": 18.4,
+     "title": "Where each key is"
+    },
+    {
+     "t": 38.4,
+     "title": "The main screen"
+    },
+    {
+     "t": 74.4,
+     "title": "Presses"
+    },
+    {
+     "t": 102.0,
+     "title": "Holding keys"
+    },
+    {
+     "t": 136.7,
+     "title": "Shortcuts on the number keys"
+    },
+    {
+     "t": 171.7,
+     "title": "Frequency and channels"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Encender y apagar"
+    },
+    {
+     "t": 16.7,
+     "title": "Dónde está cada tecla"
+    },
+    {
+     "t": 40.3,
+     "title": "La pantalla principal"
+    },
+    {
+     "t": 83.1,
+     "title": "Toques"
+    },
+    {
+     "t": 112.6,
+     "title": "Manteniendo"
+    },
+    {
+     "t": 150.8,
+     "title": "Atajos en los números"
+    },
+    {
+     "t": 188.3,
+     "title": "Frecuencia y canales"
+    }
+   ]
+  },
+  "duration": 202.0,
+  "audio": {
+   "en": "03-teclas.en.mp4",
+   "es": "03-teclas.es.mp4"
+  }
  },
  {
   "file": "04-menus.mp4",
   "poster": "04-menus.jpg",
-  "subtitles": "04-menus.vtt",
-  "title": "Ajustes rápidos e o menu MAIS",
-  "description": "MENU com os ajustes rápidos de 1 a 9, tons e desvio, desvio automático, MENU 0 com os nove grupos do MAIS e os caminhos fixos, como MENU 0 8 2 1 para o VOX.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Ajustes rápidos"
-   },
-   {
-    "t": 36.1,
-    "title": "Tons e desvio"
-   },
-   {
-    "t": 81.4,
-    "title": "O menu MAIS"
-   },
-   {
-    "t": 112.7,
-    "title": "Os grupos"
-   }
-  ],
-  "duration": 179.6
+  "subtitles": {
+   "pt": "04-menus.vtt",
+   "en": "04-menus.en.vtt",
+   "es": "04-menus.es.vtt"
+  },
+  "title": {
+   "pt": "Ajustes rápidos e o menu MAIS",
+   "en": "Quick settings and the MORE menu",
+   "es": "Ajustes rápidos y el menú MAS"
+  },
+  "description": {
+   "pt": "MENU com os ajustes rápidos de 1 a 9, tons e desvio, desvio automático, MENU 0 com os nove grupos do MAIS e os caminhos fixos, como MENU 0 8 2 1 para o VOX.",
+   "en": "MENU with quick settings 1 to 9, tones and shift, auto shift, MENU 0 with the nine groups of MORE and the fixed paths, like MENU 0 8 2 1 for VOX.",
+   "es": "MENU con los ajustes rápidos del 1 al 9, tonos y duplex, duplex automático, MENU 0 con los nueve grupos de MAS y los caminos fijos, como MENU 0 8 2 1 para el VOX."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Ajustes rápidos"
+    },
+    {
+     "t": 36.1,
+     "title": "Tons e desvio"
+    },
+    {
+     "t": 81.4,
+     "title": "O menu MAIS"
+    },
+    {
+     "t": 112.7,
+     "title": "Os grupos"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Quick settings"
+    },
+    {
+     "t": 36.1,
+     "title": "Tones and shift"
+    },
+    {
+     "t": 78.9,
+     "title": "The MORE menu"
+    },
+    {
+     "t": 109.6,
+     "title": "The groups"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Ajustes rápidos"
+    },
+    {
+     "t": 36.4,
+     "title": "Tonos y duplex"
+    },
+    {
+     "t": 85.9,
+     "title": "El menú MAS"
+    },
+    {
+     "t": 118.8,
+     "title": "Los grupos"
+    }
+   ]
+  },
+  "duration": 179.6,
+  "audio": {
+   "en": "04-menus.en.mp4",
+   "es": "04-menus.es.mp4"
+  }
  },
  {
   "file": "05-varredura.mp4",
   "poster": "05-varredura.jpg",
-  "subtitles": "05-varredura.vtt",
-  "title": "Varredura, faixas, escuta dupla e medidor S",
-  "description": "A varredura no =, pular e limpar pulos, a tabela de faixas do Brasil, varre faixa, os três modos de escuta e como o medidor S lê o sinal.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Varredura"
-   },
-   {
-    "t": 42.0,
-    "title": "Faixas do Brasil"
-   },
-   {
-    "t": 82.5,
-    "title": "Escuta dupla"
-   },
-   {
-    "t": 109.7,
-    "title": "Medidor S"
-   }
-  ],
-  "duration": 138.0
+  "subtitles": {
+   "pt": "05-varredura.vtt",
+   "en": "05-varredura.en.vtt",
+   "es": "05-varredura.es.vtt"
+  },
+  "title": {
+   "pt": "Varredura, faixas, escuta dupla e medidor S",
+   "en": "Scanning, bands, dual watch and S meter",
+   "es": "Barrido, bandas, escucha doble y medidor S"
+  },
+  "description": {
+   "pt": "A varredura no =, pular e limpar pulos, a tabela de faixas do Brasil, varre faixa, os três modos de escuta e como o medidor S lê o sinal.",
+   "en": "Scanning on =, skipping and clearing skips, the Brazilian band table, band scan, the three watch modes and how the S meter reads the signal.",
+   "es": "El barrido en =, saltar y limpiar saltos, la tabla de bandas de Brasil, barre banda, los tres modos de escucha y cómo lee la señal el medidor S."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Varredura"
+    },
+    {
+     "t": 42.0,
+     "title": "Faixas do Brasil"
+    },
+    {
+     "t": 82.5,
+     "title": "Escuta dupla"
+    },
+    {
+     "t": 109.7,
+     "title": "Medidor S"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Scanning"
+    },
+    {
+     "t": 46.0,
+     "title": "Brazilian bands"
+    },
+    {
+     "t": 87.4,
+     "title": "Dual watch"
+    },
+    {
+     "t": 113.1,
+     "title": "S meter"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Barrido"
+    },
+    {
+     "t": 45.1,
+     "title": "Bandas de Brasil"
+    },
+    {
+     "t": 88.8,
+     "title": "Escucha doble"
+    },
+    {
+     "t": 116.7,
+     "title": "Medidor S"
+    }
+   ]
+  },
+  "duration": 138.0,
+  "audio": {
+   "en": "05-varredura.en.mp4",
+   "es": "05-varredura.es.mp4"
+  }
  },
  {
   "file": "06-apps.mp4",
   "poster": "06-apps.jpg",
-  "subtitles": "06-apps.vtt",
-  "title": "Aplicativos",
-  "description": "Onde ficam os aplicativos (MENU 0 6 e MENU 0 4), os que vêm no firmware, os 26 de recepção da prateleira e como instalar pelo cabo. Nenhum app transmite fora da faixa.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Onde ficam"
-   },
-   {
-    "t": 29.2,
-    "title": "Os que já vêm"
-   },
-   {
-    "t": 47.9,
-    "title": "A prateleira"
-   }
-  ],
-  "duration": 118.9
+  "subtitles": {
+   "pt": "06-apps.vtt",
+   "en": "06-apps.en.vtt",
+   "es": "06-apps.es.vtt"
+  },
+  "title": {
+   "pt": "Aplicativos",
+   "en": "Apps",
+   "es": "Aplicaciones"
+  },
+  "description": {
+   "pt": "Onde ficam os aplicativos (MENU 0 6 e MENU 0 4), os que vêm no firmware, os 26 de recepção da prateleira e como instalar pelo cabo. Nenhum app transmite fora da faixa.",
+   "en": "Where the apps live (MENU 0 6 and MENU 0 4), the built in ones, the 26 receive apps on the shelf and how to install them over the cable. No app transmits out of band.",
+   "es": "Dónde están las aplicaciones (MENU 0 6 y MENU 0 4), las que vienen en el firmware, las 26 de recepción del estante y cómo instalarlas por el cable. Ninguna app transmite fuera de banda."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Onde ficam"
+    },
+    {
+     "t": 29.2,
+     "title": "Os que já vêm"
+    },
+    {
+     "t": 47.9,
+     "title": "A prateleira"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Where they are"
+    },
+    {
+     "t": 28.6,
+     "title": "Built in"
+    },
+    {
+     "t": 47.7,
+     "title": "The shelf"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Dónde están"
+    },
+    {
+     "t": 31.0,
+     "title": "Las que ya vienen"
+    },
+    {
+     "t": 52.1,
+     "title": "El estante"
+    }
+   ]
+  },
+  "duration": 118.9,
+  "audio": {
+   "en": "06-apps.en.mp4",
+   "es": "06-apps.es.mp4"
+  }
  },
  {
   "file": "07-temas.mp4",
   "poster": "07-temas.jpg",
-  "subtitles": "07-temas.vtt",
-  "title": "Temas e personalização",
-  "description": "Os 14 temas de cor (MENU 0 7 1 3), brilho, bateria, abertura, nome do rádio, mapa de botões e app inicial.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Temas"
-   },
-   {
-    "t": 34.5,
-    "title": "Tela e abertura"
-   },
-   {
-    "t": 49.1,
-    "title": "Do seu jeito"
-   }
-  ],
-  "duration": 80.4
+  "subtitles": {
+   "pt": "07-temas.vtt",
+   "en": "07-temas.en.vtt",
+   "es": "07-temas.es.vtt"
+  },
+  "title": {
+   "pt": "Temas e personalização",
+   "en": "Themes and personalisation",
+   "es": "Temas y personalización"
+  },
+  "description": {
+   "pt": "Os 14 temas de cor (MENU 0 7 1 3), brilho, bateria, abertura, nome do rádio, mapa de botões e app inicial.",
+   "en": "The 14 colour themes (MENU 0 7 1 3), brightness, battery, welcome screen, radio name, button map and home app.",
+   "es": "Los 14 temas de color (MENU 0 7 1 3), brillo, batería, bienvenida, nombre del radio, mapa de botones y app inicial."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Temas"
+    },
+    {
+     "t": 34.5,
+     "title": "Tela e abertura"
+    },
+    {
+     "t": 49.1,
+     "title": "Do seu jeito"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Themes"
+    },
+    {
+     "t": 36.0,
+     "title": "Screen and welcome"
+    },
+    {
+     "t": 51.5,
+     "title": "Your way"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Temas"
+    },
+    {
+     "t": 35.7,
+     "title": "Pantalla y bienvenida"
+    },
+    {
+     "t": 52.0,
+     "title": "A su manera"
+    }
+   ]
+  },
+  "duration": 80.4,
+  "audio": {
+   "en": "07-temas.en.mp4",
+   "es": "07-temas.es.mp4"
+  }
  },
  {
   "file": "08-versoes.mp4",
   "poster": "08-versoes.jpg",
-  "subtitles": "08-versoes.vtt",
-  "title": "Versões, da 0.1 à 0.4",
-  "description": "O que cada versão do Hacked Edition trouxe: 0.1 (base segura), 0.2 (português), 0.2.1 e 0.2.2, 0.3 (Cara nova), 0.3.1 e 0.4 (Teclas novas), e o que mudou de lugar.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "As versões"
-   },
-   {
-    "t": 92.7,
-    "title": "O que mudou de lugar"
-   }
-  ],
-  "duration": 132.6
+  "subtitles": {
+   "pt": "08-versoes.vtt",
+   "en": "08-versoes.en.vtt",
+   "es": "08-versoes.es.vtt"
+  },
+  "title": {
+   "pt": "Versões, da 0.1 à 0.4",
+   "en": "Versions, from 0.1 to 0.4",
+   "es": "Versiones, de la 0.1 a la 0.4"
+  },
+  "description": {
+   "pt": "O que cada versão do Hacked Edition trouxe: 0.1 (base segura), 0.2 (português), 0.2.1 e 0.2.2, 0.3 (Cara nova), 0.3.1 e 0.4 (Teclas novas), e o que mudou de lugar.",
+   "en": "What each Hacked Edition version brought: 0.1 (safe base), 0.2 (Portuguese), 0.2.1 and 0.2.2, 0.3 (New look), 0.3.1 and 0.4 (New keys), and what moved.",
+   "es": "Qué trajo cada versión del Hacked Edition: 0.1 (base segura), 0.2 (portugués), 0.2.1 y 0.2.2, 0.3 (Cara nueva), 0.3.1 y 0.4 (Teclas nuevas), y qué cambió de lugar."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "As versões"
+    },
+    {
+     "t": 92.7,
+     "title": "O que mudou de lugar"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "The versions"
+    },
+    {
+     "t": 93.3,
+     "title": "What moved"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Las versiones"
+    },
+    {
+     "t": 100.8,
+     "title": "Qué cambió de lugar"
+    }
+   ]
+  },
+  "duration": 132.6,
+  "audio": {
+   "en": "08-versoes.en.mp4",
+   "es": "08-versoes.es.mp4"
+  }
  },
  {
   "file": "00-reels.mp4",
   "poster": "00-reels.jpg",
-  "subtitles": "00-reels.vtt",
-  "title": "Tutorial rápido (vertical)",
-  "description": "O tutorial em formato vertical: ligar, teclas da 0.4, tela principal, atalhos, frequência e canais e a trava de TX.",
-  "chapters": [
-   {
-    "t": 0.0,
-    "title": "Ligar e desligar"
-   },
-   {
-    "t": 16.0,
-    "title": "Onde fica cada tecla"
-   },
-   {
-    "t": 37.0,
-    "title": "A tela principal"
-   },
-   {
-    "t": 75.5,
-    "title": "Toques"
-   },
-   {
-    "t": 101.2,
-    "title": "Segurando"
-   },
-   {
-    "t": 138.8,
-    "title": "Atalhos nos números"
-   },
-   {
-    "t": 173.7,
-    "title": "A trava de TX"
-   }
-  ],
+  "subtitles": {
+   "pt": "00-reels.vtt",
+   "en": "00-reels.en.vtt",
+   "es": "00-reels.es.vtt"
+  },
+  "title": {
+   "pt": "Tutorial rápido (vertical)",
+   "en": "Quick tutorial (vertical)",
+   "es": "Tutorial rápido (vertical)"
+  },
+  "description": {
+   "pt": "O tutorial em formato vertical: ligar, teclas da 0.4, tela principal, atalhos, frequência e canais e a trava de TX.",
+   "en": "The tutorial in vertical format: powering on, the 0.4 keys, main screen, shortcuts, frequency and channels, and the TX lock.",
+   "es": "El tutorial en formato vertical: encender, las teclas de la 0.4, pantalla principal, atajos, frecuencia y canales y el bloqueo de TX."
+  },
+  "chapters": {
+   "pt": [
+    {
+     "t": 0.0,
+     "title": "Ligar e desligar"
+    },
+    {
+     "t": 16.0,
+     "title": "Onde fica cada tecla"
+    },
+    {
+     "t": 37.0,
+     "title": "A tela principal"
+    },
+    {
+     "t": 75.5,
+     "title": "Toques"
+    },
+    {
+     "t": 101.2,
+     "title": "Segurando"
+    },
+    {
+     "t": 138.8,
+     "title": "Atalhos nos números"
+    },
+    {
+     "t": 173.7,
+     "title": "A trava de TX"
+    }
+   ],
+   "en": [
+    {
+     "t": 0.0,
+     "title": "Power on and off"
+    },
+    {
+     "t": 18.4,
+     "title": "Where each key is"
+    },
+    {
+     "t": 38.4,
+     "title": "The main screen"
+    },
+    {
+     "t": 74.4,
+     "title": "Presses"
+    },
+    {
+     "t": 102.0,
+     "title": "Holding keys"
+    },
+    {
+     "t": 136.7,
+     "title": "Shortcuts on the number keys"
+    },
+    {
+     "t": 171.7,
+     "title": "The TX lock"
+    }
+   ],
+   "es": [
+    {
+     "t": 0.0,
+     "title": "Encender y apagar"
+    },
+    {
+     "t": 16.7,
+     "title": "Dónde está cada tecla"
+    },
+    {
+     "t": 40.3,
+     "title": "La pantalla principal"
+    },
+    {
+     "t": 83.1,
+     "title": "Toques"
+    },
+    {
+     "t": 112.6,
+     "title": "Manteniendo"
+    },
+    {
+     "t": 150.8,
+     "title": "Atajos en los números"
+    },
+    {
+     "t": 188.3,
+     "title": "El bloqueo de TX"
+    }
+   ]
+  },
   "duration": 206.9,
+  "audio": {
+   "en": "00-reels.en.mp4",
+   "es": "00-reels.es.mp4"
+  },
   "vertical": true
  }
 ]

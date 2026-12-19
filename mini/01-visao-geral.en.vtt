@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:01.219
+Hi everyone.
+
+00:00:01.239 --> 00:00:07.068
+In this video I show you what the Hacked
+Edition for the Baofeng UV-5R Mini is,
+
+00:00:07.088 --> 00:00:10.326
+and what it changes from the stock firmware.
+
+00:00:11.796 --> 00:00:15.653
+The Hacked Edition is an
+edition of Open UV-5R Mini,
+
+00:00:15.673 --> 00:00:21.022
+an open firmware written from scratch
+by MegaTheLEGEND and contributors.
+
+00:00:21.042 --> 00:00:24.079
+All the credit for the base goes to them.
+
+00:00:24.999 --> 00:00:29.363
+The licence lets you use, change
+and share it, but not sell it.
+
+00:00:29.383 --> 00:00:33.121
+And this edition is tuned
+for amateur radio in Brazil.
+
+00:00:34.041 --> 00:00:36.325
+The main screen is made of cards.
+
+00:00:36.345 --> 00:00:41.770
+The active side is big, with the frequency
+and the mode, tone and power chips.
+
+00:00:41.790 --> 00:00:44.912
+The other side sits below, in a compact card.
+
+00:00:45.832 --> 00:00:49.803
+The signal meter has twenty
+segments and a peak marker.
+
+00:00:49.823 --> 00:00:55.609
+And it only shows the side that is really
+receiving, so it does not jump around.
+
+00:00:56.529 --> 00:00:59.647
+In version 0.4 the keys were rethought.
+
+00:00:59.667 --> 00:01:03.831
+MENU opens the quick settings,
+numbered one to nine,
+
+00:01:03.851 --> 00:01:06.728
+and zero takes you to the full menu.
+
+00:01:07.647 --> 00:01:14.521
+Since version 0.5 the screens come in
+English, Spanish or Portuguese, MENU 0 9 7,
+
+00:01:14.541 --> 00:01:20.564
+with fourteen colour themes, from
+dark to day, from red night to cyber.
+
+00:01:21.484 --> 00:01:22.856
+And there are apps:
+
+00:01:22.876 --> 00:01:25.420
+FM radio, weather, spectrum, Morse,
+
+00:01:25.440 --> 00:01:31.135
+signal meter and twenty six more receive
+apps that you install over the cable.
+
+00:01:32.056 --> 00:01:35.163
+Now the most important part.
+
+00:01:35.183 --> 00:01:44.434
+This firmware is made for Brazil and only
+transmits on the Brazilian amateur bands:
+
+00:01:44.454 --> 00:01:47.785
+144 to 148 and 430 to 440 MHz.
+
+00:01:47.805 --> 00:01:52.364
+In other countries, your own rules apply.
+
+00:01:53.283 --> 00:01:56.305
+Outside those bands, PTT does not transmit.
+
+00:01:56.325 --> 00:02:01.116
+While you hold the key, the screen
+explains why, with the frequency.
+
+00:02:02.037 --> 00:02:09.910
+Airband, marine, PMR, services
+and FM broadcast are receive only.
+
+00:02:09.930 --> 00:02:16.103
+And reception covers 18 to
+660 and 840 to 1300 MHz.
+
+00:02:17.022 --> 00:02:20.764
+The lock checks the frequency
+that really goes out:
+
+00:02:20.784 --> 00:02:25.189
+with a repeater shift, with
+split, and even inside the apps.
+
+00:02:25.209 --> 00:02:28.361
+No app can key the transmitter out of band.
+
+00:02:29.282 --> 00:02:35.068
+And transmitting, even inside those bands,
+is only for licensed radio amateurs.
+
+00:02:35.088 --> 00:02:37.934
+It is good practice, and it is the law.
+
+00:02:38.854 --> 00:02:44.641
+In the next videos I show the step by step
+install, the keys, the menus, scanning,
+
+00:02:44.661 --> 00:02:47.828
+the apps, the themes and the version history.
+
+00:02:48.748 --> 00:02:54.670
+The Hacked Edition is a project by
+PU2TQF, built on Open UV-5R Mini.
+
+00:02:54.690 --> 00:02:56.593
+Good contacts, and 73.

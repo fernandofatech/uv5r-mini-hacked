@@ -1,0 +1,181 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:06.264
+En este video, la instalación del Hacked
+Edition en el UV-5R Mini, paso a paso.
+
+00:00:06.284 --> 00:00:09.644
+Y al final, cómo volver al firmware original.
+
+00:00:11.114 --> 00:00:15.469
+Va a necesitar el cable de
+programación K1, el de dos pines,
+
+00:00:15.489 --> 00:00:21.303
+una computadora con Python, la batería
+cargada y el archivo hecho para su radio.
+
+00:00:22.223 --> 00:00:22.919
+Atención:
+
+00:00:22.939 --> 00:00:25.944
+la entrada USB-C del radio solo carga.
+
+00:00:25.964 --> 00:00:31.037
+La grabación siempre es por el
+cable K1, en el conector lateral.
+
+00:00:31.958 --> 00:00:34.399
+Primero, averigüe qué radio tiene.
+
+00:00:34.419 --> 00:00:38.162
+En el firmware original,
+abra Radio Info en el menú.
+
+00:00:38.182 --> 00:00:41.202
+O apáguelo, mantenga el ocho y enciéndalo:
+
+00:00:41.222 --> 00:00:43.590
+por un segundo muestra el sufijo.
+
+00:00:44.510 --> 00:00:46.616
+Hay variantes distintas.
+
+00:00:46.636 --> 00:00:50.072
+Use solo el archivo hecho para la suya.
+
+00:00:50.092 --> 00:00:57.160
+Un archivo de la versión 0.04 grabado en
+un NRFB versión 0.05 borra el firmware,
+
+00:00:57.180 --> 00:00:59.464
+y el radio ya no enciende.
+
+00:01:00.384 --> 00:01:03.844
+Antes de grabar cualquier
+cosa, haga el respaldo.
+
+00:01:03.864 --> 00:01:04.484
+En CHIRP,
+
+00:01:04.504 --> 00:01:10.379
+descargue la imagen del radio por el cable
+y guarde ese archivo en un lugar seguro.
+
+00:01:11.299 --> 00:01:15.969
+La calibración y las voces de
+fábrica existen solo en su radio.
+
+00:01:15.989 --> 00:01:20.957
+La guía del repositorio explica el
+respaldo completo de la memoria,
+
+00:01:20.977 --> 00:01:23.488
+para quien quiere la copia exacta.
+
+00:01:24.409 --> 00:01:30.316
+Con el radio apagado, mantenga el PTT-A
+y la tecla igual, la pequeña del costado,
+
+00:01:30.336 --> 00:01:31.780
+y encienda el radio.
+
+00:01:31.800 --> 00:01:33.975
+Suelte cuando aparezca UPDATE.
+
+00:01:34.895 --> 00:01:39.912
+En la computadora, ejecute el grabador
+con el archivo de su variante.
+
+00:01:39.932 --> 00:01:45.315
+Usa el firmware original como base y
+graba el Hacked Edition por el cable.
+
+00:01:46.235 --> 00:01:49.942
+No toque el radio ni el
+cable hasta que se reinicie.
+
+00:01:49.962 --> 00:01:54.314
+Si se detiene a la mitad, saque
+la batería, póngala de nuevo,
+
+00:01:54.334 --> 00:01:59.475
+encienda sin mantener ninguna tecla
+y ejecute el mismo comando otra vez.
+
+00:02:00.395 --> 00:02:00.816
+Listo.
+
+00:02:00.836 --> 00:02:03.241
+Enciende con la nueva bienvenida:
+
+00:02:03.261 --> 00:02:07.649
+cuatro notas de la Quinta de
+Beethoven, la letra V en Morse.
+
+00:02:08.569 --> 00:02:11.669
+Antes de transmitir, revise la calibración.
+
+00:02:11.689 --> 00:02:16.531
+MENU, cero, nueve, seis abre Acerca
+de, y el uno abre Info Sistema.
+
+00:02:16.551 --> 00:02:18.998
+La línea CALIB tiene que decir OK.
+
+00:02:19.919 --> 00:02:25.443
+Después de la primera vez, las versiones
+nuevas van por parche, por el mismo cable,
+
+00:02:25.463 --> 00:02:27.247
+sin mantener ninguna tecla.
+
+00:02:28.166 --> 00:02:31.030
+Deje el radio en la pantalla principal.
+
+00:02:31.050 --> 00:02:36.797
+Cuando llega el parche, le pide pulsar
+la tecla MENU de verdad, en el teclado.
+
+00:02:36.817 --> 00:02:40.272
+Nadie lo acepta por usted
+desde la computadora.
+
+00:02:41.193 --> 00:02:45.338
+Si nadie la pulsa, el pedido
+desaparece en dos minutos.
+
+00:02:45.358 --> 00:02:51.624
+Sus canales, ajustes y mapa de botones
+siguen valiendo después de la actualización.
+
+00:02:52.544 --> 00:02:57.002
+Las aplicaciones extra entran al
+estante con el comando shelf.
+
+00:02:57.022 --> 00:03:00.036
+De nuevo, el radio pide MENU para aceptar.
+
+00:03:00.956 --> 00:03:05.121
+Para volver al firmware
+original, es el mismo camino:
+
+00:03:05.141 --> 00:03:08.437
+modo de actualización y el mismo grabador,
+
+00:03:08.457 --> 00:03:12.385
+ahora con el parche de
+vuelta a fábrica de MM9PDY.
+
+00:03:13.306 --> 00:03:14.139
+Resumiendo:
+
+00:03:14.159 --> 00:03:19.803
+respaldo, archivo de su variante,
+PTT-A e igual al encender, el grabador,
+
+00:03:19.823 --> 00:03:22.208
+y CALIB OK antes de transmitir.
+
+00:03:22.228 --> 00:03:23.527
+Buenos contactos.
