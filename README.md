@@ -2,9 +2,9 @@
 
 Hacked Edition by PU2TQF.
 
-**Site:** manual, instalação pelo navegador e versões em <https://fernandofatech.github.io/uv5r-mini-hacked/>.
-**Website (English):** manual, browser installer and releases at <https://fernandofatech.github.io/uv5r-mini-hacked/en/>.
-**Sitio (español):** manual, instalación desde el navegador y versiones en <https://fernandofatech.github.io/uv5r-mini-hacked/es/>.
+**Site:** manual, instalação pelo navegador e versões em <https://mini.moretes.com/>.
+**Website (English):** manual, browser installer and releases at <https://mini.moretes.com/en/>.
+**Sitio (español):** manual, instalación desde el navegador y versiones en <https://mini.moretes.com/es/>.
 
 **Português.** Firmware aberto para o Baofeng UV-5R Mini, ajustado para o radioamadorismo no Brasil: transmite só
 em 144-148 e 430-440 MHz, recebe tudo o que o rádio escuta. Desde a 0.5 a tela fala português (o padrão), inglês ou
