@@ -66,10 +66,6 @@ typedef struct {
 /* Draw what differs from the last call; full = everything (after another screen was shown). */
 void UI_MainDraw(const UiMain_t *v, bool full);
 
-/* S-units of a level in dBm (IARU: S9 is -93 dBm on VHF and UHF, -73 dBm below 30 MHz; 6 dB a unit): "S0".."S9",
- * then "S9+10", "S9+20", ... in steps of 10 dB, up to "S9+60". b holds 6 characters. */
-char *UI_FormatSUnits(char *b, int dbm, bool hf);
-
 /* "145.52000" from 10 Hz units (9 characters, a leading space below 100 MHz). */
 char *UI_FormatFreq(char *buf, uint32_t freq);
 

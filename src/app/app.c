@@ -71,6 +71,7 @@
 #include "driver/extflash.h"
 #include "store/name.h"
 #include "ui/userfont.h"
+#include "ui/smeter.h"
 #include "driver/gpio.h"
 #include "driver/io.h"
 #include "driver/irq.h"
@@ -883,14 +884,25 @@ static void main_view(UiMain_t *v)
 		}
 		if (!s_peek)
 			s_meter_kept = u->meter;
-		/* Hacked Edition: S-units on the top bar, of the side tuned now; nothing while transmitting or on WFM */
-		if (st == RADIO_TX || BCAST_On())
-			v->smeter[0] = 0;
-		else
-			UI_FormatSUnits(v->smeter, (int)RADIO_Rssi() / 2 - 160, gVfo.freq < 3000000u);
-		v->smeter_open = st == RADIO_RX_OPEN;
 	} else
 		v->side[s_active].meter = s_meter_kept;   /* a 100 ms look at the other side: keep the meter still */
+	{
+		/* Hacked Edition: S-units on the top bar, of the side that is receiving, steadied (ui/smeter.h); not the
+		 * reading of a dual watch look at the other side, nothing while transmitting or on WFM */
+		static SMeter_t sm = { 0, SMETER_NONE, 0, 0, 0, 0xFF, false };
+		static uint16_t sm_at;
+		uint16_t now = (uint16_t)SYSTEM_Ms(), dt = (uint16_t)(now - sm_at);
+
+		sm_at = now;
+		if (st == RADIO_TX || BCAST_On()) {
+			SMETER_Reset(&sm);
+			v->smeter[0] = 0;
+		} else
+			SMETER_Step(&sm, v->smeter, (int)RADIO_Rssi() / 2 - 160, !s_peek || s_peek_held, st == RADIO_RX_OPEN,
+			            gStock.raw[SET_DUAL_WATCH] != 0 || (SCAN_Active() && !SCAN_Holding()), gVfo.freq < 3000000u,
+			            dt > 1000u ? 1000u : dt);
+		v->smeter_open = sm.open;
+	}
 
 	v->entry[0] = 0;
 	if (s_entry_len) {
@@ -1757,9 +1769,9 @@ static const char *menu_value(int i, char *b)
 	case M_BATRST: {                     /* the voltage that reads 100 % now: "FULL 8.2V" */
 		uint8_t t = (uint8_t)((uint32_t)BATTERY_Full() * 435u / 1000u);
 
-		copy_text(b, "FULL 0.0V", 10);
-		b[5] = (char)('0' + t / 10u);
-		b[7] = (char)('0' + t % 10u);
+		copy_text(b, "CHEIA 0.0V", 11);           /* Hacked Edition: FULL */
+		b[6] = (char)('0' + t / 10u);
+		b[8] = (char)('0' + t % 10u);
 		return b;
 	}
 	default:        return "";
@@ -2083,7 +2095,7 @@ static void draw_menu(void)
 			m.right[r] = i < SEC_TOP ? rng[i] : 0;
 		}
 		if (m.sel < SEC_TOP) {             /* "14 ITEMS" */
-			copy_text(put_num(b, (unsigned)sec_len(m.sel)), " ITENS", 7);
+			copy_text(put_num(b, (unsigned)sec_len(m.sel)), sec_len(m.sel) == 1 ? " ITEM" : " ITENS", 7);
 			m.value = b;
 		} else
 			m.value = VERSION_Show();
@@ -2137,9 +2149,13 @@ static void draw_menu(void)
 			m.note = 0;
 		}
 		/* Hacked Edition: the value in Portuguese, except a name being typed or kept (ui/lang.h) */
-		if (s_menu_rst || s_menu_del || s_menu_say ||
-		    !(naming() || s_menu_sel == M_NAME || s_menu_sel == M_CHNAME || s_menu_sel == M_ZONE))
-			m.value = LANG_Pt(m.value);
+		{                                /* a name is not translated; "VFO: NONE", "NO NAME", "ALL" are */
+			bool own = naming() || s_menu_sel == M_NAME
+			           || (s_menu_sel == M_CHNAME && (m.value == s_ch_name || m.value == s_name_buf))
+			           || (s_menu_sel == M_ZONE && s_zones && s_mr && zone_of(s_active));
+			if (s_menu_rst || s_menu_del || s_menu_say || !own)
+				m.value = LANG_Pt(m.value);
+		}
 		if (naming())
 			m.cursor = s_name_cur;
 		if (naming() && !s_menu_num_len) {   /* ABC or 123 in the corner */
@@ -2702,10 +2718,10 @@ static bool key_fn(KEY_Code_t k, bool held)
 {
 	switch (k) {
 	case KEY_1: {                        /* the next tuning step */
-		static char t[16] = "STEP ";
+		static char t[16] = "PASSO ";
 		char b[12];
 		menu_change(M_STEP, +1);
-		copy_text(t + 5, fmt_step(b, RADIO_Step()), sizeof t - 5u);
+		copy_text(t + 6, fmt_step(b, RADIO_Step()), sizeof t - 6u);
 		note(t, COLOR_INFO);
 		changed();
 #if SETTINGS_ENABLE_SAVE
@@ -2880,8 +2896,8 @@ static void draw_about(void)
 	UI_PrintString("PU2TQF " HX_VERSION, 1, 26, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString("VERSAO", 4, 38, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Show(), 58, 38, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("COMPILADO", 4, 52, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(VERSION_Build(), 58, 52, COLOR_TEXT, COLOR_BG, 1);
+	UI_PrintString("BUILD", 4, 52, COLOR_DIM, COLOR_BG, 1);           /* the whole build name fits from x 38 */
+	UI_PrintString(VERSION_Build(), 38, 52, COLOR_TEXT, COLOR_BG, 1);
 	UI_PrintString("RADIO", 4, 66, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Radio(), 4, 78, COLOR_TEXT, COLOR_BG, 1);
 #if DEBUGGING
@@ -3317,7 +3333,7 @@ static void mode_tick(void)
 	if (want && gStock.raw[SET_DUAL_WATCH] && s_dw_said != want && s_screen == SCREEN_MAIN && mode_name(want)) {
 		static char t[22];               /* a mode keeps its side: dual watch waits, and the bottom line says so */
 		char *o = t;
-		for (const char *q = "DW PAUSED: "; *q; ) *o++ = *q++;
+		for (const char *q = "DW PAUSADO: "; *q; ) *o++ = *q++;
 		for (const char *q = mode_name(want); *q && o < t + 21; ) *o++ = *q++;
 		*o = 0;
 		APP_ModeSay(t, COLOR_WARN);
@@ -3396,7 +3412,7 @@ static void app_open(const AppDef_t *a)
 		return;
 	}
 	if (!s_app && !MODULES_HeadOf(a) && MODULES_RowOf(a, &r))
-		UI_PrintPadded("OPENING...", 2, 118, COLOR_INFO, COLOR_BG, 21);
+		UI_PrintPadded("ABRINDO...", 2, 118, COLOR_INFO, COLOR_BG, 21);
 	if (!(a = app_ready(a)))
 		return;
 	s_paused = false;
@@ -4682,7 +4698,7 @@ void APP_Init(void)
 	start_from_stock();
 	{
 		/* "LOAD S1 V1 X1": settings log, VFO log, our extra bytes (channel numbers, volume) found at start-up */
-		static char m[] = "LOAD S0 V0 X0";
+		static char m[] = "LIDO S0 V0 X0";   /* Hacked Edition: LOAD */
 		m[6] = gStock.have_settings ? '1' : '0';
 		m[9] = gStock.have_vfo ? '1' : '0';
 		m[12] = ext_ok() ? '1' : '0';
@@ -4815,13 +4831,13 @@ static void key_action(uint8_t a)
 		break;
 	case KA_SQL_UP:
 	case KA_SQL_DOWN: {                  /* squelch one step, shown on the bottom line (K5 feature 4.19) */
-		static char t[12] = "SQUELCH ";
+		static char t[14] = "SILENCIADOR ";
 		if (a == KA_SQL_UP ? gVfo.squelch < 9 : gVfo.squelch > 0)
 			gVfo.squelch = (uint8_t)(a == KA_SQL_UP ? gVfo.squelch + 1u : gVfo.squelch - 1u);
 		RADIO_Apply();
 		channel_keep();
-		t[8] = (char)('0' + gVfo.squelch);
-		t[9] = 0;
+		t[12] = (char)('0' + gVfo.squelch);
+		t[13] = 0;
 		note(t, COLOR_INFO);
 		break;
 	}
@@ -6240,7 +6256,7 @@ void APP_Tick(void)
 		} else if (s_screen == SCREEN_ABOUT) {
 			s_fkey = false;
 			if (k == KEY_STAR) {             /* rescue mode, every build: the serial (USB) lines let go, then the restart */
-				UI_PrintPadded("RESCUE...", DEBUGGING ? 58 : 76, DEBUGGING ? 105 : 94, COLOR_WARN, COLOR_BG, DEBUGGING ? 11 : 9);
+				UI_PrintPadded("RESGATE...", DEBUGGING ? 58 : 76, DEBUGGING ? 105 : 94, COLOR_WARN, COLOR_BG, DEBUGGING ? 11 : 9);
 				reboot_to_rescue();
 			}
 			if (MODULES_Find(MOD_SYSINFO) && k == KEY_1) {   /* SYSTEM INFO lives here since 1.0.0 (Sean); EXIT comes back */
@@ -6310,8 +6326,8 @@ void APP_Tick(void)
 				if (full) {
 					ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 					UI_TitleBar(s_app->name, "");
-					UI_PrintString("SET AS HOME?", 28, 48, COLOR_TEXT, COLOR_BG, 1);
-					UI_PrintString("MENU YES   EXIT NO", 10, 80, COLOR_DIM, COLOR_BG, 1);
+					UI_PrintString("USAR AO LIGAR?", 22, 48, COLOR_TEXT, COLOR_BG, 1);   /* SET AS HOME? */
+					UI_PrintString(LANG_Pt("MENU YES   EXIT NO"), 7, 80, COLOR_DIM, COLOR_BG, 1);
 				}
 			} else
 				app_result(s_app ? s_app->tick(full) : APPS_EXIT);

@@ -161,6 +161,6 @@ unsigned UI_HelpEnd(void)
 		ST7735S_FillRect(126, ROW_Y, 2, (uint8_t)all, COLOR_FAINT);
 		ST7735S_FillRect(126, (uint8_t)(ROW_Y + all * s_top / s_rows), 2, (uint8_t)h, COLOR_ACCENT);
 	}
-	UI_PrintString(s_rows > UI_HELP_ROWS ? "UP/DN MORE  EXIT BACK" : "EXIT: BACK", 2, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(s_rows > UI_HELP_ROWS ? "UP/DN MAIS EXIT VOLTA" : "EXIT: VOLTAR", 2, 118, COLOR_DIM, COLOR_BG, 1);
 	return s_rows;
 }

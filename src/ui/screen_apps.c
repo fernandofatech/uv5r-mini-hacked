@@ -157,11 +157,28 @@ void UI_InfoDraw(const UiInfo_t *p, bool full)
 	}
 	for (int r = 0; r < UI_INFO_ROWS; r++) {
 		uint8_t y = (uint8_t)(15 + 11 * r);
+		const char *l, *t;
+		unsigned ll = 0, tl = 0, end, x = 56;
 		if (!p->label[r])
 			continue;
+		l = LANG_Pt(p->label[r]);
+		t = p->value[r] ? LANG_Pt(p->value[r]) : "";
+		while (l[ll])
+			ll++;
+		while (t[tl])
+			tl++;
+		/* the value in its column from x 56; a long label or value moves it, keeping a space after the label
+		 * and the whole value on the screen (Hacked Edition: labels touched their values) */
+		end = 2u + 6u * ll + 6u;
+		if (x < end)
+			x = end;
+		if (x + 6u * tl > LCD_WIDTH)
+			x = LCD_WIDTH - 6u * tl < end ? end : LCD_WIDTH - 6u * tl;
 		if (full)
-			UI_PrintString(LANG_Pt(p->label[r]), 2, y, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintPadded(p->value[r] ? LANG_Pt(p->value[r]) : "", 56, y, COLOR_TEXT, COLOR_BG, 12);
+			UI_PrintString(l, 2, y, COLOR_DIM, COLOR_BG, 1);
+		if (x > end - 6u)
+			ST7735S_FillRect((uint8_t)(end - 6u), y, (uint8_t)(x - (end - 6u)), 8, COLOR_BG);
+		UI_PrintPadded(t, (uint8_t)x, y, COLOR_TEXT, COLOR_BG, (uint8_t)((LCD_WIDTH - x) / 6u));
 	}
 	if (full && p->hint)
 		UI_PrintString(LANG_Pt(p->hint), 2, 118, COLOR_DIM, COLOR_BG, 1);

@@ -44,32 +44,6 @@ char *UI_FormatFreq(char *b, uint32_t f)
 	return b;
 }
 
-char *UI_FormatSUnits(char *b, int dbm, bool hf)
-{
-	int s9 = hf ? -73 : -93, over = dbm - s9;
-
-	b[0] = 'S';
-	if (over <= 0) {
-		int s = 9 + (over - 5) / 6;      /* -6 dB a unit below S9, rounded to the nearest */
-		b[1] = (char)('0' + (s < 0 ? 0 : s));
-		b[2] = 0;
-		return b;
-	}
-	over = over / 10 * 10;
-	b[1] = '9';
-	if (!over) {
-		b[2] = 0;
-		return b;
-	}
-	if (over > 60)
-		over = 60;
-	b[2] = '+';
-	b[3] = (char)('0' + over / 10);
-	b[4] = '0';
-	b[5] = 0;
-	return b;
-}
-
 /* ------------------------------------------------------------------------------------------- status bar */
 /* A tag: text in a filled pill, 9 pixels high, the corners rounded off; the value goes inside with its label
  * ("CT 88.5"), so a tag reads as one thing (Sean, 2026-11-24: values outside the bubbles looked odd). Returns the x

@@ -109,7 +109,7 @@ static void say(const char *t, bool warn)
 
 static void hint(void)
 {
-	copy(s_f.bottom, s_seek ? "SEARCHING..." : "=SEEK A/B RDS * F+UP", sizeof s_f.bottom);
+	copy(s_f.bottom, s_seek ? "PROCURANDO..." : "=BUSCA A/B RDS * F+UP", sizeof s_f.bottom);
 	s_f.bottom_warn = false;
 }
 
@@ -254,7 +254,7 @@ static void rds_page(bool full)
 			p = put_str(p, h & 1u ? ".5H" : ".0H");
 		}
 	} else
-		put_str(s_r.line[5], "UTC NOT YET (4A)");
+		put_str(s_r.line[5], "UTC AINDA NAO (4A)");
 	p = put_str(s_r.line[7], "AF");                  /* as many as fit */
 	for (unsigned i = 0; i < r->naf && p - s_r.line[7] <= 15; i++) {
 		*p++ = ' ';
@@ -337,13 +337,13 @@ static void start(uint32_t mode)
 {
 	s_mode = mode;
 	s_started = true;
-	copy(s_f.bottom, "STARTING...", sizeof s_f.bottom);
+	copy(s_f.bottom, "INICIANDO...", sizeof s_f.bottom);
 	draw(false);
 	FMRX_SetVolume(s_vol);
 	s_ok = FMDIAG_Open(s_khz, mode);
 	diag();
 	if (!s_ok)
-		say(FMRX_TooFast() ? "FM CLOCK WRONG: OFF" : "FM DID NOT START", true);
+		say(FMRX_TooFast() ? "RELOGIO FM ERRADO" : "FM NAO INICIOU", true);
 	else if (!(mode & FMRX_RX))
 		copy(s_f.bottom, "1KHZ TONE VOL * F+UP", sizeof s_f.bottom);
 	else
@@ -480,7 +480,7 @@ static void enter(void)
 	s_rds_view = false;
 	freq_text();
 	last_try();
-	copy(s_f.bottom, "STARTING...", sizeof s_f.bottom);
+	copy(s_f.bottom, "INICIANDO...", sizeof s_f.bottom);
 	s_f.bottom_warn = true;
 	draw(true);
 	RADIO_ProbeBegin();                  /* the BK4819 quiet: no squelch, no audio */
@@ -676,5 +676,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   TUNE\n0-9     FREQUENCY\n=       SEEK ON/OFF\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B     RDS PAGE\nEXIT    LEAVE", 0 };
+const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   SINTONIA\n0-9     FREQUENCIA\n=       BUSCA LIG/DESL\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B     PAGINA RDS\nEXIT    SAIR", 0 };
 #endif

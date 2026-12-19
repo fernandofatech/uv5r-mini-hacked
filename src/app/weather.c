@@ -127,5 +127,5 @@ static AppsResult_t tick(bool full)
 }
 
 const AppDef_t APP_WEATHER = { "WEATHER", enter, key, tick, leave, false, false,
-	"NOAA / CANADA WEATHER\n1-7     CHANNEL\nUP/DN   NEXT ONE\n*       STRONGEST\nEXIT    LEAVE", 0 };
+	"METEOROLOGIA NOAA\n1-7     CANAL\nUP/DN   PROXIMO\n*       MAIS FORTE\nEXIT    SAIR", 0 };
 #endif

@@ -94,8 +94,17 @@ def main():
     for n in sections:
         t = pt.get(n, n)
         check(len(t) <= 9, 'section %r -> %r leaves room for the corner (9 characters)' % (n, t))
-    for label in ['VERSION', 'BUILD', 'BATTERY', 'CHANNELS', 'UPTIME', 'TX LOCK', 'FLASH', 'START']:
+    for label in ['VERSION', 'BUILD', 'BATTERY', 'CHANNELS', 'UPTIME', 'LOCK', 'FLASH', 'STARTED']:
         check(len(pt.get(label, label)) <= 9, 'info label %r -> %r fits 9 characters' % (label, pt.get(label, label)))
+    # SYSTEM INFO: the label, a space and the longest value on one line of 21 (a value is never cut or glued on)
+    longest = {'BATTERY': len('7.42V 100%'), 'CHANNELS': len('999 USADOS'), 'LOCK': len('RADIOAMADOR BR'),
+               'UPTIME': len('999:59:59'), 'VERSION': 12, 'BUILD': len('608a956-cbe1fbe'),
+               'STARTED': max(len(pt.get(x, x)) for x in ('SAFE START', 'AFTER RESTART', 'NORMAL'))}
+    for label, n in longest.items():
+        t = pt.get(label, label)
+        check(len(t) + 1 + n <= 21, 'info row %r -> %r and a value of %d fit one line' % (label, t, n))
+    info = open(os.path.join(SRC, 'app', 'sysinfo.c')).read()
+    check('" USED"' not in info, 'SYSTEM INFO: channels in use in Portuguese')
 
     every = ''
     for d, _, fs in os.walk(SRC):

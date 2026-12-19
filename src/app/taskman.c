@@ -109,17 +109,17 @@ static void running(void)
 	o = APPS_PutInt(put(b, "CPU       "), (int)v[5]);
 	put(o, "%");
 	line(r++, b, COLOR_TEXT);
-	o = put(b, "TICK      ");
+	o = put(b, "CICLO     ");
 	o = APPS_PutInt(o, gAppTickMs);
 	put(o, " MS");
 	line(r++, b, COLOR_TEXT);
-	line(r++, RADIO_State() == RADIO_TX ? "RADIO     TRANSMIT" : RADIO_State() == RADIO_RX_OPEN ? "RADIO     RECEIVING" : "RADIO     LISTENING", COLOR_TEXT);
-	line(r++, v[6] & 1u ? "DUAL WATCH ON" : "DUAL WATCH OFF", v[6] & 1u ? COLOR_INFO : COLOR_DIM);
-	line(r++, SCAN_Active() ? "SCAN      ON" : "SCAN      OFF", SCAN_Active() ? COLOR_INFO : COLOR_DIM);
+	line(r++, RADIO_State() == RADIO_TX ? "RADIO     EM TX" : RADIO_State() == RADIO_RX_OPEN ? "RADIO     RECEBENDO" : "RADIO     ESCUTANDO", COLOR_TEXT);
+	line(r++, v[6] & 1u ? "DW        LIG" : "DW        DESL", v[6] & 1u ? COLOR_INFO : COLOR_DIM);
+	line(r++, SCAN_Active() ? "VARREDURA LIG" : "VARREDURA DESL", SCAN_Active() ? COLOR_INFO : COLOR_DIM);
 	if (v[6] & 8u)
-		line(r++, v[6] & 4u ? "FM RADIO  ON" : "FM RADIO  OFF", v[6] & 4u ? COLOR_INFO : COLOR_DIM);
-	line(r++, BT_IsConnected() ? "BLUETOOTH CONNECTED" : BT_IsAvailable() ? "BLUETOOTH READY" : "BLUETOOTH OFF", BT_IsConnected() ? COLOR_INFO : COLOR_DIM);
-	line(r++, v[6] & 2u ? "VOX       ON" : "VOX       OFF", v[6] & 2u ? COLOR_INFO : COLOR_DIM);
+		line(r++, v[6] & 4u ? "RADIO FM  LIG" : "RADIO FM  DESL", v[6] & 4u ? COLOR_INFO : COLOR_DIM);
+	line(r++, BT_IsConnected() ? "BLUETOOTH CONECTADO" : BT_IsAvailable() ? "BLUETOOTH PRONTO" : "BLUETOOTH DESL", BT_IsConnected() ? COLOR_INFO : COLOR_DIM);
+	line(r++, v[6] & 2u ? "VOX       LIG" : "VOX       DESL", v[6] & 2u ? COLOR_INFO : COLOR_DIM);
 }
 
 static char *ver(char *o, const ModRow_t *h)   /* "1.0"; nothing for an app from before there were versions */
@@ -140,7 +140,7 @@ static void apps(void)
 	for (int r = 0; r < 8; r++) {
 		char b[24], *o;
 		if (!MODULES_Row(top + r, &h)) {
-			line(r, r == 0 ? "NO APPS" : "", COLOR_DIM);
+			line(r, r == 0 ? "SEM APPS" : "", COLOR_DIM);
 			continue;
 		}
 		o = put(b, h.name);
@@ -163,27 +163,27 @@ static void draw(bool full)
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 		UI_TitleBar(TITLE[s_page], "");
-		UI_PrintString(s_page == 3 ? "= PAGE   MENU OPEN" : "= PAGE   EXIT BACK", 2, 118, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(s_page == 3 ? "= PAGINA MENU ABRE" : "= PAGINA EXIT VOLTA", 2, 118, COLOR_DIM, COLOR_BG, 1);
 	}
 	if (s_page == 0) {
 		uint32_t v[TASKS_MEM_N];
 		TASKS_Mem(v);
-		bar(0, "VARIABLES", v[0], 0xE000u);
+		bar(0, "VARIAVEIS", v[0], 0xE000u);
 		bar(1, "BUFFERS", v[1], 0x8900u);
 		bar(2, "APPS", mods_ram(), MOD_RAM_END - MOD_RAM);
-		bar(3, "STACK", v[3], v[4]);
+		bar(3, "PILHA", v[3], v[4]);
 		bar(4, "BLUETOOTH", v[2], 0x9000u);
 	} else if (s_page == 1) {
 		const SysHead_t *sys = (const SysHead_t *)(uintptr_t)MAP_SYSTEM;
-		bar(0, "SYSTEM", sys->magic == SYS_MAGIC ? sys->end - MAP_SYSTEM : 0u, MAP_SYSTEM_LEN);
+		bar(0, "SISTEMA", sys->magic == SYS_MAGIC ? sys->end - MAP_SYSTEM : 0u, MAP_SYSTEM_LEN);
 		bar(1, "APPS", mods_flash(), MAP_MODULES_END - MAP_MODULES);
-		bar(2, "CORE", MAP_SYSTEM - MAP_CORE, MAP_SYSTEM - MAP_CORE);
-		bar(3, "FREE", MAP_MODULES_END - MAP_MODULES - mods_flash() + MAP_SYSTEM_END - (sys->magic == SYS_MAGIC ? sys->end : MAP_SYSTEM),
+		bar(2, "NUCLEO", MAP_SYSTEM - MAP_CORE, MAP_SYSTEM - MAP_CORE);
+		bar(3, "LIVRE", MAP_MODULES_END - MAP_MODULES - mods_flash() + MAP_SYSTEM_END - (sys->magic == SYS_MAGIC ? sys->end : MAP_SYSTEM),
 		    MAP_MODULES_END - MAP_SYSTEM);
 		if (gAppsFlashOk)
-			bar(4, "EXTERNAL APPS", (SHELF_SECTORS - SHELF_Free()) * MAP_SECTOR, SHELF_SECTORS * MAP_SECTOR);
+			bar(4, "APPS EXTERN.", (SHELF_SECTORS - SHELF_Free()) * MAP_SECTOR, SHELF_SECTORS * MAP_SECTOR);
 		else
-			UI_PrintPadded("EXT FLASH MISSING", 2, 98, COLOR_WARN, COLOR_BG, 21);
+			UI_PrintPadded("SEM FLASH EXTERNA", 2, 98, COLOR_WARN, COLOR_BG, 21);
 	} else if (s_page == 2)
 		running();
 	else
@@ -235,4 +235,4 @@ static AppsResult_t tick(bool full)
 }
 
 const AppDef_t APP_TASKS = { "TASK MANAGER", enter, key, tick, leave, false, false,
-	"UP/DN   PAGE, OR PICK\n        AN APP\n=       NEXT PAGE\nMENU    OPEN THE APP\nEXIT    LEAVE", 0 };
+	"UP/DN   PAGINA OU\n        UM APP\n=       OUTRA PAGINA\nMENU    ABRE O APP\nEXIT    SAIR", 0 };

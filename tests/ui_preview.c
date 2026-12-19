@@ -11,6 +11,7 @@
 #include "ui/status.h"
 #include "ui/helper.h"
 #include "ui/welcome.h"
+#include "ui/smeter.h"
 #include "app/apps.h"
 #include "app/app.h"
 #include "app/keys.h"
@@ -575,14 +576,16 @@ int main(int argc, char **argv)
 		p.label[0] = "BATTERY";  p.value[0] = "7.42V 63%";
 		p.label[1] = "CALIB";    p.value[1] = "OK";
 		p.label[2] = "FLASH";    p.value[2] = "OK";
-		p.label[3] = "CHANNELS"; p.value[3] = "37 USED";
-		p.label[4] = "TX LOCK";  p.value[4] = "HAM US";
-		p.label[5] = "UPTIME";   p.value[5] = "1:23:45";
-		p.label[6] = "VERSION";  p.value[6] = "1.0.18";
-		p.label[7] = "BUILD";    p.value[7] = "81689c1";
-		p.label[8] = "START";    p.value[8] = "NORMAL";
-		p.hint = "ANY KEY: BACK";
+		p.label[3] = "CHANNELS"; p.value[3] = "972 USADOS";
+		p.label[4] = "LOCK";     p.value[4] = "RADIOAMADOR BR";
+		p.label[5] = "UPTIME";   p.value[5] = "0:00:50";
+		p.label[6] = "VERSION";  p.value[6] = "608a956";
+		p.label[7] = "BUILD";    p.value[7] = "608a956-cbe1fbe";
+		p.label[8] = "STARTED";  p.value[8] = "SAFE START";
+		p.hint = "EXIT: BACK";
 		UI_InfoDraw(&p, true);
+		p.value[5] = "0:00:51";          /* a second later: only the values are drawn again */
+		UI_InfoDraw(&p, false);
 		snprintf(path, sizeof path, "%s/app_sysinfo.ppm", dir);
 		dump(path);
 
@@ -596,7 +599,7 @@ int main(int argc, char **argv)
 		strcpy(fm.diag[0], "S9 CK0200/01C2 H10272");
 		strcpy(fm.diag[1], "IRQ/S 1172 PK 9311");
 		strcpy(fm.diag[2], "OUT/S 48000 DR 0 A0");
-		strcpy(fm.bottom, "=SEEK A/B RDS * F+UP");
+		strcpy(fm.bottom, "=BUSCA A/B RDS * F+UP");
 		gUiStatus.fkey = UI_F_KEY;
 		UI_FmDraw(&fm, true);
 		gUiStatus.fkey = UI_F_NONE;
@@ -840,7 +843,7 @@ int main(int argc, char **argv)
 			{ -73, true, "S9" }, { -79, true, "S8" }, { -53, true, "S9+20" },
 		};
 		for (unsigned i = 0; i < sizeof SU / sizeof SU[0]; i++)
-			if (strcmp(UI_FormatSUnits(b, SU[i].dbm, SU[i].hf), SU[i].want)) {
+			if (strcmp(SMETER_Text(b, SMETER_Unit(SU[i].dbm, SU[i].hf)), SU[i].want)) {
 				printf("FAIL: %d dBm%s is %s, not %s\n", SU[i].dbm, SU[i].hf ? " (HF)" : "", b, SU[i].want);
 				bad++;
 			}
@@ -862,18 +865,33 @@ int main(int argc, char **argv)
 		h.side[1].squelch = 2;
 		strcpy(h.battery_text, "87%");
 		h.battery = 4;
-		strcpy(h.smeter, UI_FormatSUnits(b, -78, false));
+		strcpy(h.smeter, SMETER_Text(b, SMETER_Unit(-78, false)));
 		h.smeter_open = true;
 		h.bottom_color = COLOR_DIM;
 		UI_MainDraw(&h, true);
 		snprintf(path, sizeof path, "%s/hx_main.ppm", dir);
 		dump(path);
+		drawn = 0;                       /* the same view again: nothing is drawn (the S-meter did not flicker) */
+		UI_MainDraw(&h, false);
+		if (drawn) {
+			printf("FAIL: the same main view drew %u pixels again\n", drawn);
+			bad++;
+		}
+		strcpy(h.smeter, "S8");          /* only the S-meter changes: only its 5 characters are drawn */
+		drawn = 0;
+		UI_MainDraw(&h, false);
+		if (drawn != 5u * 6u * 8u && drawn != 5u * 6u * 7u) {
+			printf("FAIL: a new S-meter text drew %u pixels, not its 5 characters\n", drawn);
+			bad++;
+		}
+		strcpy(h.smeter, SMETER_Text(b, SMETER_Unit(-78, false)));
+		UI_MainDraw(&h, false);
 		/* a refusal on the bottom line: PTT on PMR446, receive only here */
 		side(&h.side[0], 44600625u, "", UI_TONE_NONE, "");
 		strcpy(h.side[0].band, "PMR");
 		h.side[0].shift = 0;
 		h.side[0].squelch = 3;
-		strcpy(h.smeter, UI_FormatSUnits(b, -120, false));
+		strcpy(h.smeter, SMETER_Text(b, SMETER_Unit(-120, false)));
 		h.smeter_open = false;
 		strcpy(h.bottom, "SEM TX: FORA DA FAIXA");
 		h.bottom_color = COLOR_TX;

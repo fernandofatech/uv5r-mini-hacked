@@ -13,7 +13,7 @@
 #include "ui/screen_apps.h"
 
 static UiInfo_t s_p;
-static char     s_batt[14], s_chans[10], s_up[12], s_lock[14];
+static char     s_batt[14], s_chans[12], s_up[12], s_lock[16];
 static uint16_t s_ms;
 
 static void fill(void)
@@ -78,16 +78,18 @@ static void enter(void)
 				break;
 		}
 	p = APPS_PutInt(s_chans, used);
-	q = " USED";
+	q = " USADOS";                      /* Hacked Edition: in Portuguese here (ui/lang.h) */
 	while (*q)
 		*p++ = *q++;
 	*p = 0;
 
+	/* Hacked Edition: the lock in Portuguese, "RADIOAMADOR BR" (the module has no LANG_Pt: the words are here) */
 	p = s_lock;
-	for (q = TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region()); *q && p < s_lock + 8; )
+	q = TXLOCK_Mode() == TXL_HAM ? "RADIOAMADOR" : TXLOCK_Mode() == TXL_LOCKED ? "BLOQUEADO" : TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region());
+	for (; *q && p < s_lock + 11; )
 		*p++ = *q++;
 	*p++ = ' ';
-	for (q = TXLOCK_RegionName(TXLOCK_Region()); *q && p < s_lock + 13; )
+	for (q = TXLOCK_RegionName(TXLOCK_Region()); *q && p < s_lock + 15; )
 		*p++ = *q++;
 	*p = 0;
 
@@ -96,12 +98,12 @@ static void enter(void)
 	s_p.label[1] = "CALIB";    s_p.value[1] = CALIB_Present() ? "OK" : "MISSING";
 	s_p.label[2] = "FLASH";    s_p.value[2] = gAppsFlashOk ? "OK" : "NOT FOUND";
 	s_p.label[3] = "CHANNELS"; s_p.value[3] = s_chans;
-	s_p.label[4] = "TX LOCK";  s_p.value[4] = s_lock;
+	s_p.label[4] = "LOCK";     s_p.value[4] = s_lock;
 	s_p.label[5] = "UPTIME";   s_p.value[5] = s_up;
 	s_p.label[6] = "VERSION";  s_p.value[6] = version();
 	s_p.label[7] = "BUILD";    s_p.value[7] = VERSION_Build();
 	/* the radio kind is on the ABOUT screen this opens from; here how this run started (driver/crash.h) */
-	s_p.label[8] = "START";    s_p.value[8] = CRASH_Safe() ? "SAFE START" : CRASH_Restarted() ? "AFTER RESTART" : "NORMAL";
+	s_p.label[8] = "STARTED";    s_p.value[8] = CRASH_Safe() ? "SAFE START" : CRASH_Restarted() ? "AFTER RESTART" : "NORMAL";
 	s_p.hint = "EXIT: BACK";
 	s_ms = 0;
 	fill();
