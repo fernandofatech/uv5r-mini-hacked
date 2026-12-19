@@ -67,3 +67,38 @@ ScanAction_t SCAN_Tick(bool open)
 	}
 	return SCAN_NONE;
 }
+
+/* ---- what the scan found (Hacked Edition 0.5) */
+static ScanHit_t s_hit[SCAN_HITS];
+static uint8_t   s_hits;
+
+void SCAN_HitsClear(void) { s_hits = 0; }
+unsigned SCAN_HitCount(void) { return s_hits; }
+const ScanHit_t *SCAN_HitAt(unsigned i) { return i < s_hits ? &s_hit[i] : 0; }
+
+void SCAN_Hit(uint32_t freq, int ch)
+{
+	ScanHit_t h = { freq, (int16_t)(ch < 0 ? -1 : ch), 1 };
+	unsigned i = 0;
+
+	while (i < s_hits && !(s_hit[i].freq == freq && s_hit[i].ch == h.ch))
+		i++;
+	if (i < s_hits)
+		h.n = (uint8_t)(s_hit[i].n < 255u ? s_hit[i].n + 1u : 255u);
+	else if (s_hits < SCAN_HITS)
+		s_hits++;                        /* a new one: the oldest falls off the end when full */
+	if (i >= s_hits)
+		i = s_hits - 1u;
+	for (; i; i--)
+		s_hit[i] = s_hit[i - 1u];
+	s_hit[0] = h;
+}
+
+bool SCAN_ListWants(uint8_t list, unsigned pass, bool in_zone, bool flagged)
+{
+	switch (list) {
+	case SCAN_LIST_FLAGGED: return !pass && flagged;
+	case SCAN_LIST_ALL:     return !pass;
+	default:                return in_zone && (pass || flagged);
+	}
+}

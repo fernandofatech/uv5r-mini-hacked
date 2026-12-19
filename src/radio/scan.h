@@ -37,4 +37,23 @@ void         SCAN_Carrier(void);          /* any hardware squelch opening preser
  * SCAN_IDLE = not scanning (also right after a SEARCH stop). */
 ScanAction_t SCAN_Tick(bool open);
 
+/* Hacked Edition 0.5: what the scan found, for its screen. Each stop on a signal is a hit: the same frequency again
+ * counts up and moves to the top; a new one takes the place of the oldest. Most recent first. */
+#define SCAN_HITS 4u
+typedef struct {
+	uint32_t freq;                        /* 10 Hz */
+	int16_t  ch;                          /* the channel, 0-based, or -1 in the VFO */
+	uint8_t  n;                           /* how many stops, up to 255 */
+} ScanHit_t;
+void             SCAN_HitsClear(void);
+void             SCAN_Hit(uint32_t freq, int ch);
+unsigned         SCAN_HitCount(void);
+const ScanHit_t *SCAN_HitAt(unsigned i);   /* 0 = the latest; 0 past the end */
+
+/* Which channels a channel scan goes over (SCAN LIST): ZONA the side's zone (its channels with the scan flag, all of
+ * them when none has it: scan_next's second pass), LISTA every channel with the scan flag in any zone, TODOS every
+ * filled channel. pass: scan_next's 0 or 1 (1 only in ZONA). */
+enum { SCAN_LIST_ZONE = 0, SCAN_LIST_FLAGGED, SCAN_LIST_ALL, SCAN_LIST_N };
+bool SCAN_ListWants(uint8_t list, unsigned pass, bool in_zone, bool flagged);
+
 #endif
