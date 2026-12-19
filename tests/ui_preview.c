@@ -7,6 +7,7 @@
 #include "ui/screen_main.h"
 #include "ui/screen_menu.h"
 #include "ui/screen_apps.h"
+#include "ui/screen_help.h"
 #include "ui/theme.h"
 #include "ui/theme_presets.h"
 #include "ui/font4.h"
@@ -170,6 +171,60 @@ static void v03_home(UiMain_t *v)
 	v->bottom_color = COLOR_DIM;
 	v->tot_s = 120;
 	v->txf = 14652000u;
+}
+
+/* Hacked Edition 0.3.1: the help with keys kept together and SETAS in its footer, an app's title bar in Portuguese
+ * with the battery's percentage in its outline, and the APPS page with the shelf's apps in their groups */
+static void v031_scenes(const char *dir)
+{
+	char path[512];
+	UiStatus_t keep = gUiStatus;
+
+	memset(&gUiStatus, 0, sizeof gUiStatus);
+	gUiStatus.battery = 3;
+	strcpy(gUiStatus.battery_text, "84%");
+	UI_HelpBegin("MENU", 0);
+	UI_HelpAdd("SETAS  MOVER\n0-9  NUMERO DO ITEM\nMENU  ABRIR / GRAVAR\nEXIT  VOLTAR\nSEGURE EXIT  APAGA APP\n"
+	           "#  F LIGA/DESL\nSEGURE *  TRAVA TECLAS\nLAMP  LUZ\nSEGURE LAMP  AJUDA");
+	UI_HelpEnd();
+	snprintf(path, sizeof path, "%s/v031_ajuda.ppm", dir);
+	dump(path);
+	UI_HelpBegin("CALC", 0);
+	UI_HelpAdd("0-9  DIGITOS\n#  LIMPA\n");
+	UI_HelpAdd("SEGURE #  F LIGA/DESL\nF SETAS  # E *\nLAMP  LUZ");
+	UI_HelpEnd();
+	snprintf(path, sizeof path, "%s/v031_ajuda_app.ppm", dir);
+	dump(path);
+	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
+	UI_TitleBar("MARINE", "RX ONLY");
+	snprintf(path, sizeof path, "%s/v031_titulo_app.ppm", dir);
+	dump(path);
+	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
+	UI_TitleBar("ENH SPECTRUM", "STILL");
+	snprintf(path, sizeof path, "%s/v031_titulo_espectro.ppm", dir);
+	dump(path);
+	{
+		static const char *const NAME[] = { "CHANNELS", "ZONES", "SPECTRUM", "ENH SPECTRUM", "SAT", "MPT 1327", "MDC ID" };
+		static const char *const TAG[] = { "RAD", "RAD", "VAR", "VAR", "ESC", "ESC", "ESC" };
+		UiMenu_t a;
+		memset(&a, 0, sizeof a);
+		a.title = "APPS";
+		a.count = 7;
+		a.sel = 3;
+		a.cursor = -1;
+		for (int r = 0; r < 7; r++) {
+			a.name[r] = NAME[r];
+			a.right[r] = TAG[r];
+			a.num[r] = (uint8_t)(40 + r);
+		}
+		strcpy(a.corner, "44/62");
+		a.value = "ABRIR";
+		a.note = "VARREDURA  V0.7";
+		UI_MenuDraw(&a, true);
+		snprintf(path, sizeof path, "%s/v031_apps.ppm", dir);
+		dump(path);
+	}
+	gUiStatus = keep;
 }
 
 static int v03_scenes(const char *dir)
@@ -1238,6 +1293,7 @@ m.battery = 3;
 	}
 	if (v03_scenes(dir))
 		return 1;
+	v031_scenes(dir);
 	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);
 		return 1;

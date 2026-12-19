@@ -88,9 +88,32 @@ Version 0.3, "Cara nova", changes only how the screens look; no key does anythin
 The card layout is inspired by the layout of Ferrite (ferritefw.dev); none of its code or assets are used. The plan
 and the mock-ups are in [docs/ferrite-estudo.md](docs/ferrite-estudo.md).
 
+Version 0.3.1 fixes what a test of 0.3 on the radio found; the TX lock is the same:
+
+- **Bluetooth stays as you set it.** NEAR RPTRS turned MENU › BLUETOOTH to LIG and saved it, and the link never went
+  off. An app that turns the link on now gets it for itself: on by itself, off by itself 5 minutes after it is left
+  alone. Only the menu and BT SERIAL's 9 change the setting.
+- **`#` reaches the apps.** Inside an app a tap on `#` is the app's `#` (CALC `# CLEAR`, HAM REF, GLASS, MDC ID);
+  **holding** `#` is F, so F+UP and F+DOWN still send `#` and `*`. RADIO FM's volume is on `*` and `#`, and its hints
+  say so. The updater still asks for the physical MENU key.
+- **SALVO only after a change.** Leaving the menu, the help or A/B with nothing changed no longer says SALVO.
+- **Help:** `SETAS MAIS EXIT VOLTA` at the bottom, and `SEGURE EXIT`, `SEGURE LAMP` kept on one row, with what they do
+  on the next.
+- **Apps in Portuguese:** names and title bars (MARITIMO, ESPECTRO, ESPECTRO+, CASCATA, LISTA FREQ, MEDIDOR, ANTENA,
+  CRONOMETRO, REF RADIOAM, NIVEL, BUSCA BLE, INFO BT, REPETIDORAS, CANAIS, CALCULADORA, METRONOMO, ZONAS and others),
+  and the text at the right of a title bar too (`RX ONLY` is `SO RX`).
+- **APPS groups:** ESPECTRO+ under VAR, ZONAS under RAD with CANAIS, SAT, MPT 1327 and MDC ID under ESC.
+- **The battery's percentage in its outline on every screen**, not only the main one (the volts still go as text).
+  The radio's name stays on the main screen: the other screens have their title there.
+- Apps (local changes to the community apps, not sent upstream): BT INFO 1.4 (`SCAN ADVERTISE` ran into the next
+  line), MPT 1327 0.3 (hint in Portuguese, 21 columns), ENH SPECTRUM 0.7 (its own title, `ESPECTRO+`). RADIO FM 2.2.
+- The S-meter was checked and left as it is: RSSI / 2 - 160 dBm (the BK4819's scale), S9 = -93 dBm, 6 dB a unit. A
+  noise floor read at -88 to -90 dBm is above S9 on that scale, so S9 is the right reading for it; the question is why
+  the receiver sees that much (the PC cable on the K1 plug is the first suspect).
+
 Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). 0.2.1 was gone through screen by screen on it over the
-cable; 0.2.2 and 0.3 are tested on the PC and in the emulator only so far (`python3 tests/ui_preview.py` draws every
-new screen).
+cable; 0.3 was tested on it, and 0.3.1 fixes what that found (tested on the PC so far; `python3 tests/ui_preview.py`
+draws every new screen).
 
 ### Flashing (only with the cable)
 
