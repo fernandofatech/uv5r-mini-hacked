@@ -8,6 +8,7 @@
     python tools/radio_update.py system --port COM5 --image build/fw/firmware.bin --from OLD.bin
     python tools/radio_update.py all   --port COM5 --image build/fw/firmware.bin [--from OLD.bin]
     python tools/radio_update.py remove --port COM5 SNAKE
+    python tools/radio_update.py shelf --port COM5 build/apps/*.bin   # apps for the external flash, built as the Apps page does
 
 The radio asks on its screen first: press MENU on it. --from is the firmware.bin the radio runs now: the patch is then a
 few KB; without it the whole system is sent (about 130 KB). The radio must run a build with patches (1.1 on); the first
@@ -85,6 +86,11 @@ def info(link):
                               'name': ' '.join(w[5:]), 'ver': 0})
         elif w[0] == '@ver' and d['mods']:
             d['mods'][-1]['ver'] = int(w[2], 16)
+        elif w[0] == '@shelf':
+            d['shelf'] = {k: int(v, 16) for k, v in (kv.split('=', 1) for kv in w[1:])}
+        elif w[0] == '@xapp':
+            d.setdefault('ext', []).append({'id': int(w[1], 16), 'ver': int(w[2], 16), 'size': int(w[3], 16),
+                                            'crc': int(w[4], 16), 'sectors': int(w[5], 16), 'name': ' '.join(w[6:])})
     if 'sum' not in d:
         raise Refused('this radio has no patch updates: do a full cable update first')
     return d
@@ -217,9 +223,90 @@ def update(link, image, old_image=None, want_system=True, only=None, out=print, 
     return True
 
 
+# Apps of the external flash (the shelf, src/module/shelf.h), as web/lib/userapp.js forShelf puts them in
+ID_MIN, ID_MAX, ID_MORE = 30, 39, (64, 127)
+MOVED = (9, 10, 22, 25, 26, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 23, 24, 27, 28)
+
+
+def shelf_name(data, base):
+    """The name in a built app's AppDef (its header's word 8 points at it)."""
+    u32 = lambda o: int.from_bytes(data[o:o + 4], 'little')
+    d = u32(8) - base
+    if data[:4] != b'MOD1' or not 0 <= d <= len(data) - 4:
+        raise Refused('not an app built for the external flash')
+    n = u32(d) - base
+    if not 0 <= n < len(data):
+        raise Refused('not an app built for the external flash')
+    return data[n:n + 24].split(b'\0')[0].decode('latin1')
+
+
+def shelf_id(all_, name, own=0):
+    """The id it has in the radio, its own from when it was in a build, or the first free one (userapp.js shelfId)."""
+    ok = lambda i: i in MOVED or ID_MIN <= i <= ID_MAX or ID_MORE[0] <= i <= ID_MORE[1]
+    same = [m for m in all_ if m['name'] == name]
+    old = next((m for m in same if m.get('ext') and ok(m['id'])), None) or next((m for m in same if ok(m['id'])), None)
+    gone = [m for m in same if not m.get('ext')]
+    if old:
+        return old['id'], gone
+    free = lambda i: not any(m['id'] == i and m['name'] != name for m in all_)
+    if own in MOVED and free(own):
+        return own, gone
+    for a, b in ((ID_MIN, ID_MAX), ID_MORE):
+        for i in range(a, b + 1):
+            if free(i):
+                return i, gone
+    raise Refused('the radio has no number left for another app')
+
+
+def shelf_install(link, files, ids=None, out=print, progress=lambda a, b: None):
+    have = info(link)
+    sh = have.get('shelf')
+    if not sh:
+        raise Refused('this radio has no external flash for apps')
+    ext = have.get('ext', [])
+    all_ = [dict(m, ext=False) for m in have['mods']] + [dict(m, ext=True) for m in ext]
+    free, count, mods, gone = sh['free'], len(ext), [], []
+    for f in files:
+        data = bytearray(open(f, 'rb').read())
+        at = int.from_bytes(data[8:12], 'little')
+        big = len(data) > sh['len'] or (sh.get('big', 0) and at >= sh['big'])
+        base = sh['big'] if big else sh['run']
+        if len(data) > (sh['blen'] if big else sh['len']):
+            raise Refused('%s is too big for the external flash' % f)
+        name = shelf_name(data, base)
+        i, g = shelf_id(all_, name, (ids or {}).get(name, 0))
+        data[32] = i
+        back = next((x['sectors'] for x in ext if x['id'] == i), 0)
+        need = -(-(len(data) + 256) // 4096)
+        if need > free + back:
+            raise Refused('no room for %s in the external flash (%d sectors free)' % (name, free))
+        if not back:
+            if count >= sh['max']:
+                raise Refused('the external flash has %d apps already' % sh['max'])
+            count += 1
+        free -= need - back
+        all_ = [m for m in all_ if not (m.get('ext') and m['id'] == i)] + [{'id': i, 'name': name, 'ext': True}]
+        gone += g
+        mods.append({'name': name, 'id': i, 'data': bytes(data), 'size': len(data), 'crc': zlib.crc32(data)})
+    if not mods:
+        out('Nothing to send.')
+        return False
+    ask(link, False, mods, 'APPS' if len(mods) > 1 else mods[0]['name'], out=out)
+    for m in gone:                         # a copy in the main flash: this one is instead of it
+        cmd(link, 'rm %X' % m['at'])
+    for m in mods:
+        out('%s (id %d): %d bytes' % (m['name'], m['id'], m['size']))
+        cmd(link, 'xmod %X %X' % (m['size'], m['crc']), 15.0, 1)
+        send_data(link, m['data'], progress)
+        cmd(link, 'end', 30.0, 1)
+    cmd(link, 'done')
+    out('Done: the radio restarts.')
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=('info', 'look', 'try', 'apps', 'system', 'all', 'remove'))
+    ap.add_argument('what', choices=('info', 'look', 'try', 'apps', 'system', 'all', 'remove', 'shelf'))
     ap.add_argument('names', nargs='*')
     ap.add_argument('--port', required=True)
     ap.add_argument('--image')
@@ -234,6 +321,19 @@ def main():
             for m in h['mods']:
                 print('%08X  id %2d  %5d bytes  %08X  %-12s %s' % (m['at'], m['id'], m['size'], m['crc'], m['name'],
                                                                    'V%d.%d' % (m['ver'] >> 8, m['ver'] & 255) if m['ver'] else ''))
+            return 0
+        if a.what == 'shelf':
+            show = lambda x, n: print('\r  %3d %%' % (100 * x // n), end='\n' if x == n else '', flush=True)
+            ids = {}
+            for f in a.names:                  # an index.json next to them: the ids the apps had in a build
+                try:
+                    import json, os
+                    for e in json.load(open(os.path.join(os.path.dirname(f), 'index.json'))):
+                        if e.get('own'):
+                            ids[e['name']] = e['own']
+                except (OSError, ValueError):
+                    pass
+            shelf_install(link, a.names, ids, progress=show)
             return 0
         if a.what in ('remove', 'try') and info(link)['layout'] < 3:      # layouts 1 and 2 wrote 4 KB too low
             raise Refused('this radio needs one full flash first')
