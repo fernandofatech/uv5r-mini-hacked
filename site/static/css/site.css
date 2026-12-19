@@ -179,3 +179,8 @@ mark { background: color-mix(in srgb, var(--acento) 35%, transparent); color: in
 @media (max-width: 760px) { .rodape-in { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 @media print { .topo, .rodape, .lateral, .indice, .busca { display: none !important; } }
+
+[hidden] { display: none !important; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset:disabled { opacity: .6; }
+.nao-faz h2 { border: 0; padding-top: 0; margin-top: .6em; }

@@ -29,6 +29,10 @@ def pega(url, token, accept='application/vnd.github+json'):
 
 def tipo(nome):
     n = nome.lower()
+    if n.endswith('.json'):
+        return 'studio'
+    if n.endswith('.png'):
+        return 'picture'
     if 'nrfb' in n:
         return 'nrfb'
     if 'nrf' in n:
