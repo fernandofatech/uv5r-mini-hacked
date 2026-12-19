@@ -1,0 +1,117 @@
+# CI da Hacked Edition: em todo push e pull request compila o firmware NRFB com o pi32v2-llvm fixado (o mesmo de
+# release.yml e pages.yml) e roda os testes de PC que não precisam do site em wasm (esses ficam no pages.yml).
+# Sobe só o firmware-nrfb.bin como artefato, nunca um .ufw: o .ufw leva o firmware de fábrica da Baofeng.
+# Não publica nada: versões continuam sendo feitas à mão (tags hx-*).
+name: HX CI
+
+on:
+  push:
+    branches: [hacked-br]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hx-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LLVM_TAG: pi32v2-23.1.6-2
+  LLVM_SHA256: b9aa6878a3e9863d54f7dea96ec5dd2e4f438b02a1503f7b042fa601bb5e4c22
+  JIELI_SDK_COMMIT: fdc018de81629e21e594d677cf05f87d288be0f0
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pi32v2-llvm
+        run: |
+          curl -sSL -o llvm.tar.xz https://github.com/jvitkauskas/pi32v2-llvm/releases/download/$LLVM_TAG/pi32v2-llvm-${LLVM_TAG#pi32v2-}-linux-x64.tar.xz
+          echo "$LLVM_SHA256  llvm.tar.xz" | sha256sum -c -
+          mkdir -p ~/llvm && tar xJf llvm.tar.xz -C ~/llvm --strip-components=1 && rm llvm.tar.xz
+
+      - name: Bibliotecas da JieLi (Apache-2.0)
+        run: |
+          git init -q ~/jieli && cd ~/jieli
+          git remote add origin https://github.com/Jieli-Tech/fw-AC63_BT_SDK.git
+          git sparse-checkout set cpu/br23/liba
+          git fetch -q --depth 1 origin $JIELI_SDK_COMMIT && git checkout -q FETCH_HEAD
+          cd $GITHUB_WORKSPACE && sh tools/sdk/fm_libs.sh ~/jieli
+
+      - name: Arquivos gerados em dia
+        run: |
+          python3 tools/mkassets.py --check
+          python3 tools/mkapi.py --check
+          python3 tools/mkappapi.py --check
+
+      - name: Firmware NRFB
+        run: make -j4 nrfb TOOLCHAIN=$HOME/llvm/bin BUILD=build/fw
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Testes de PC
+        run: |
+          falhas=""
+          while read -r cmd; do
+            [ -n "$cmd" ] || continue
+            echo "::group::$cmd"
+            if sh -c "$cmd"; then echo "ok"; else falhas="$falhas\n  $cmd"; echo "::error::falhou: $cmd"; fi
+            echo "::endgroup::"
+          done <<'LISTA'
+            python3 tests/txguard_host.py
+            python3 tests/battery_full_host.py
+            python3 tests/scan_candidate_host.py
+            python3 tests/scanskip_host.py
+            python3 tests/help_host.py
+            python3 tests/api_baseline_host.py
+            python3 tests/abi_host.py
+            python3 tests/stamp_host.py
+            python3 tests/api_doc_host.py
+            python3 tests/api_scratch_host.py
+            python3 tests/leave_host.py
+            python3 tests/input_host.py
+            python3 tests/feature_host.py
+            python3 tests/launch_host.py
+            python3 tests/appdata_host.py
+            python3 tests/featureoff_host.py
+            python3 tests/serial_session_host.py
+            python3 tests/io_host.py
+            python3 tests/rf_host.py
+            python3 tests/cw_chain_host.py
+            python3 tests/rf_cleanup_host.py
+            python3 tests/serialguard_host.py
+            python3 tests/cw_keyer_host.py
+            python3 tests/cw_app_host.py
+            node tests/rf_example_host.mjs
+            node tests/pin_example_host.mjs
+            node tests/cps_host.mjs
+            node tests/fontpack_host.mjs
+            python3 tests/fontpack_c_host.py
+            python3 tests/pin_host.py
+            python3 tests/analog_host.py
+            python3 tests/adc_host.py
+            python3 tests/version_host.py
+            python3 tests/scan_view_host.py
+            python3 tests/ui_preview.py
+            python3 tests/flasher_guard.py
+            python3 tests/extflash_fence_host.py
+            python3 tests/zones_host.py
+            python3 tests/theme_host.py
+            python3 tests/userfont_host.py
+            python3 tests/trim_wire_host.py
+            python3 tests/nrfb_regs_host.py
+          LISTA
+          if [ -n "$falhas" ]; then printf "Falharam:$falhas\n"; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-nrfb
+          path: build/fw/firmware-nrfb.bin
+          if-no-files-found: error
