@@ -63,11 +63,12 @@ extern uint16_t gMorseToneLevel;
 /* ---- CW ID (Hacked Edition 0.5): the station's callsign in Morse at the end of a voice transmission, once the
  * interval has gone by since the last one (the first transmission after power-on included). Sent as a tone (MCW) on
  * the transmission that is already on the air: app.c keeps the transmitter on through the existing tail and keys the
- * tone generator (RADIO_TxPitch); no new transmit path, and only where both checks below say yes: the band (here,
+ * PTT-ID tone (RADIO_TxTone 17, 1000 Hz, as the PTT-ID code; not RADIO_TxPitch, which only RADIO_EndTx resets); no
+ * new transmit path, and only where both checks below say yes: the band (here,
  * fixed to the Brazilian amateur bands) and the TX lock's own check of the frequency (RADIO_TxRefusal() == 0, that is
  * TXLOCK_Check). Nothing at all with no callsign. tests/cwid_host.py and tests/txguard_host.c check it. */
 #define CWID_WPM     20u
-#define CWID_HZ      800u
+#define CWID_HZ      1000u                /* RADIO_TxTone(17): the PTT-ID tone table's 1000 Hz */
 #define CWID_CALL_MAX 10u
 bool MORSE_IdBandOk(uint32_t freq);         /* 10 Hz units: 144.000-148.000 or 430.000-440.000 MHz */
 /* a callsign it may send: 3 to CWID_CALL_MAX characters, letters, digits and '/', starting with a letter or digit */

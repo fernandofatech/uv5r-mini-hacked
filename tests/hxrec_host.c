@@ -46,8 +46,24 @@ int main(void)
 	h.c_tx = 43450000u;
 	h.c_rxt = 885;
 	h.c_txt = 0x8023;
+	h.lang = 2;
 	hxrec_pack(&h, r);
 	OK(hxrec_unpack(r, &g) && !memcmp(&g, &h, sizeof g), "packed and read back: the same");
+	OK(r[26] == 2, "LANGUAGE in byte 26");
+	{
+		/* a record written by a 0.5 build before LANGUAGE: byte 26 was 0, so Portuguese, and the rest is kept */
+		uint8_t o[HXREC_LEN];
+		HxRec_t k;
+		memcpy(o, r, sizeof o);
+		o[26] = 0;
+		o[31] = hxrec_sum(o);
+		OK(hxrec_unpack(o, &k) && k.lang == 0 && k.prio_ch == 13 && k.c_freq == 43950000u && k.triple,
+		   "a record without LANGUAGE: Portuguese, every other setting kept");
+		o[26] = 7;
+		o[31] = hxrec_sum(o);
+		OK(hxrec_unpack(o, &k) && k.lang == 0 && k.prio_ch == 13, "a language out of range: Portuguese");
+	}
+	OK(d.lang == 0, "the default language: Portuguese, as every radio before 0.5");
 	r[14] ^= 1;
 	OK(!hxrec_unpack(r, &g) && !memcmp(&g, &d, sizeof g), "a changed byte: the check fails, the defaults");
 	hxrec_pack(&h, r);

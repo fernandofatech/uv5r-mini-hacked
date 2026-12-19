@@ -49,6 +49,7 @@ void             SCAN_HitsClear(void);
 void             SCAN_Hit(uint32_t freq, int ch);
 unsigned         SCAN_HitCount(void);
 const ScanHit_t *SCAN_HitAt(unsigned i);   /* 0 = the latest; 0 past the end */
+const ScanHit_t *SCAN_Hits(void);         /* all of them, SCAN_HitCount() in use */
 
 /* Which channels a channel scan goes over (SCAN LIST): ZONA the side's zone (its channels with the scan flag, all of
  * them when none has it: scan_next's second pass), LISTA every channel with the scan flag in any zone, TODOS every

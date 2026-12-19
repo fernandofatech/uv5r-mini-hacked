@@ -59,6 +59,9 @@ static void light_wake(void) { }
 static void changed(void) { }
 static void save_soon(void) { }
 static void note(const char *s, uint16_t color) { (void)color; snprintf(message, sizeof message, "%s", s); }
+/* 0.5: app.c's copy_text, and the texts in Portuguese (ui/lang.h: the language a radio has until it is changed) */
+static void copy_text(char *d, const char *s, unsigned n) { unsigned i = 0; for (; i + 1 < n && s[i]; i++) d[i] = s[i]; d[i] = 0; }
+static const char *LANG_Pt(const char *t) { return t; }
 #include "app_scanskip.inc"
 
 static bool has(unsigned ch) { return !!(s_skip.map[ch >> 3] & (1u << (ch & 7))); }

@@ -29,6 +29,11 @@ static void vfo_retune(uint32_t f) { gVfo.freq = f; }
 static void copy_text(char *d, const char *s, unsigned n) { snprintf(d, n, "%s", s); }
 uint32_t SYSTEM_Ms(void) { return now; }
 RadioState_t RADIO_State(void) { return state; }
+/* 0.5: the scan list (app/hxrec.h) and the low power screen, as app.c has them */
+#include "app/hxrec.h"
+static HxRec_t s_hx;
+static uint8_t s_entry_len;
+static bool lowpow_on(void) { return false; }
 #include "app_scan_view.inc"
 
 /* Independent direct-record reference to the pre-cache scan selection rules. */

@@ -27,6 +27,11 @@ static bool scan_next(void)
 	hops++;
 	return true;
 }
+/* 0.5: the priority channel's look (radio/dualwatch.h) and the hits list's inputs, as app.c has them */
+static bool PRIO_Peeking(void) { return false; }
+static bool s_mr;
+static int s_ch;
+static unsigned s_hits_ver;
 #include "app_scan.inc"
 
 static void start(unsigned mod, bool tone, ScanResume_t mode)

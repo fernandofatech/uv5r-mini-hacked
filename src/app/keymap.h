@@ -20,11 +20,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "app/keys.h"
+#include "ui/lang.h"                     /* 0.5: gLang, for KM_HELP_IN */
 
 /* ------------------------------------------------------------------------------------------- menu ids */
 enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD, M_RXTONE, M_TXTONE, M_SHIFT,
        M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_HOME, M_GONE2 /* M_HOME and this were SCAN FROM and TO: ids over the link stay */, M_NAME, M_ZONE, M_SET0 };
-#define MENU_SET_COUNT 41                /* rows of SET_ITEMS in app.c (checked there) */
+#define MENU_SET_COUNT 50                /* rows of SET_ITEMS in app.c (checked there) */
 #define SI(n)      (M_SET0 + (n))        /* SET_ITEMS row n */
 #define M_SETEND   (M_SET0 + MENU_SET_COUNT)  /* first item after the setting bytes */
 #define M_BATT     (M_SET0 + 17)
@@ -43,7 +44,9 @@ enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD,
 #endif
 #define M_BTNMAP   (M_TASKS + 1)         /* the BUTTON MAP page */
 #define M_ABOUT    (M_BTNMAP + 1)
-#define M_NORMAL   (M_ABOUT + 1)         /* the normal menu: items 1..M_NORMAL */
+#define M_PRIO     (M_ABOUT + 1)         /* 0.5: the priority channel (a channel, or OFF) */
+#define M_CALL     (M_ABOUT + 2)         /* 0.5: CW ID's callsign (typed as RADIO NAME is) */
+#define M_NORMAL   (M_ABOUT + 3)         /* the normal menu: items 1..M_NORMAL */
 /* Hidden items: shown only when the radio was switched on with = held (the update mode's key without PTT-A), which
  * opens the menu at the first of them. They go again when the menu is left. */
 #define M_REGION   M_NORMAL
@@ -57,14 +60,16 @@ enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD,
  * (SETLIST_Sections), the apps' menu feature (app/menu.h) and APP_MenuOpen still list and name settings by them. */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, SI(37), M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34), SI(38), SI(39) };
-static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
+static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34), SI(38), SI(39),
+                                    SI(41), SI(42), SI(43), M_PRIO, SI(44), SI(45) };
+static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32),
+                                  M_CALL, SI(48) };
 static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(36), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, M_BTNMAP, M_TASKS, M_HOME,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   SI(40), M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
+                                   SI(40), SI(46), SI(47), SI(49), M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
 #define HIDDEN_N 4                       /* the hidden items at the end of SEC_SYS (and of the SISTEMA page) */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
@@ -85,6 +90,7 @@ enum {
 	KA0_TONES,     /* opens MENU 4, the tones */
 	KA0_REVERSE, KA0_COPY /* a channel to the VFO; in the VFO, save it as a channel */, KA0_TSCAN, KA0_SCAN, KA0_LOCK,
 	KA0_HELP, KA0_QUICK, KA0_MORE, KA0_AB, KA0_VM, KA0_BW, KA0_LAMP, KA0_TOVFO,
+	KA0_CSET, KA0_CSWAP,   /* 0.5: C = ATIVO, TROCA C (the VIGIA page) */
 	KA0_COUNT
 };
 #define KM_ACT(a) ((uint8_t)(KM_ACT0 + (a)))
@@ -93,6 +99,7 @@ enum {
 	PG_QUICK, PG_MORE,
 	PG_G1, PG_G2, PG_G3, PG_G4, PG_G5, PG_G6, PG_G7, PG_G8, PG_G9,   /* MENU 0 1 .. MENU 0 9 */
 	PG_TONES, PG_SHIFT, PG_SCREEN, PG_SOUND, PG_POWER, PG_VOX, PG_DTMF, PG_TXADV, PG_KEYS, PG_MAP,
+	PG_WATCH, PG_CWID,     /* 0.5: VIGIA (MENU 7), CW ID (MENU 0 8 9) */
 	PG_COUNT
 };
 enum { PK_LIST, PK_APPS /* every radio app, in groups */, PK_LISTEN /* the apps of the ESCUTA group */,
@@ -108,21 +115,22 @@ typedef struct {
 } KmPage_t;
 
 /* MENU: the active side's quick settings, 1-9, and 0 for the rest */
-static const uint8_t KMR_QUICK[] = { M_SQL, M_POWER, M_MOD, KM_PAGE(PG_TONES), KM_PAGE(PG_SHIFT), M_STEP, M_DW, M_CHSAVE,
+static const uint8_t KMR_QUICK[] = { M_SQL, M_POWER, M_MOD, KM_PAGE(PG_TONES), KM_PAGE(PG_SHIFT), M_STEP, KM_PAGE(PG_WATCH), M_CHSAVE,
                                      M_BSAVE, KM_PAGE(PG_MORE) };
 static const uint8_t KMR_MORE[] = { KM_PAGE(PG_G1), KM_PAGE(PG_G2), KM_PAGE(PG_G3), KM_PAGE(PG_G4), KM_PAGE(PG_G5),
                                     KM_PAGE(PG_G6), KM_PAGE(PG_G7), KM_PAGE(PG_G8), KM_PAGE(PG_G9) };
-static const uint8_t KMR_G1[] = { M_DW, M_SCAN, M_SCANMODE, SI(38), SI(39), SI(34), M_SCANADD, M_ZONE };
+static const uint8_t KMR_G1[] = { M_DW, M_SCAN, M_SCANMODE, SI(38), SI(39), SI(34), M_SCANADD, M_ZONE, SI(45) };
 static const uint8_t KMR_G2[] = { M_MEM, M_AB, M_FREQ, M_CHNAME, M_CHSAVE, M_CHDEL, M_BW, SI(15), SI(16) };
 static const uint8_t KMR_G3[] = { KM_ACT(KA0_SPECTRUM), KM_ACT(KA0_FCOPY), KM_ACT(KA0_FMRADIO), M_TSCAN,
                                   KM_ACT(KA0_REVERSE), KM_ACT(KA0_TOVFO), KM_ACT(KA0_MONITOR) };
 static const uint8_t KMR_G7[] = { KM_PAGE(PG_SCREEN), KM_PAGE(PG_SOUND), KM_PAGE(PG_POWER) };
-static const uint8_t KMR_G8[] = { SI(2), KM_PAGE(PG_VOX), SI(31), SI(4), KM_PAGE(PG_DTMF), SI(32), SI(3), KM_PAGE(PG_TXADV) };
-static const uint8_t KMR_G9[] = { KM_PAGE(PG_KEYS), M_NAME, M_HOME, M_TASKS, SI(28), M_ABOUT,
+static const uint8_t KMR_G8[] = { SI(2), KM_PAGE(PG_VOX), SI(31), SI(4), KM_PAGE(PG_DTMF), SI(32), SI(3), KM_PAGE(PG_TXADV),
+                                  KM_PAGE(PG_CWID) };
+static const uint8_t KMR_G9[] = { KM_PAGE(PG_KEYS), M_NAME, M_HOME, M_TASKS, SI(28), M_ABOUT, SI(49),
                                   M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
 static const uint8_t KMR_TONES[] = { M_RXTONE, M_TXTONE, M_TSCAN, M_TSCANSAVE };
 static const uint8_t KMR_SHIFT[] = { M_SHIFT, M_OFFSET, SI(37), KM_ACT(KA0_REVERSE) };
-static const uint8_t KMR_SCREEN[] = { SI(0), SI(35), SI(40), M_BATT, SI(36), SI(14) };
+static const uint8_t KMR_SCREEN[] = { SI(0), SI(35), SI(40), M_BATT, SI(36), SI(14), SI(46), SI(47) };
 static const uint8_t KMR_SOUND[] = { M_VOL, SI(1) };
 static const uint8_t KMR_POWER[] = { M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW };
 static const uint8_t KMR_VOX[] = { SI(9), SI(10), SI(11) };
@@ -133,6 +141,10 @@ static const uint8_t KMR_KEYS[] = { SI(13), M_LOCKPTT, KM_PAGE(PG_MAP),
                                     M_KEYTEST,
 #endif
 };
+
+/* 0.5: VIGIA, the watch and the slots: the mode, each slot ON / MUDO / DESL, C = ATIVO, TROCA C, the priority */
+static const uint8_t KMR_WATCH[] = { M_DW, SI(41), SI(42), SI(43), KM_ACT(KA0_CSET), KM_ACT(KA0_CSWAP), M_PRIO, SI(44) };
+static const uint8_t KMR_CWID[] = { M_CALL, SI(48) };
 
 #define KM_ROWS(a) a, (uint8_t)(sizeof a / sizeof a[0])
 static const KmPage_t KM_PAGES[PG_COUNT] = {
@@ -157,13 +169,15 @@ static const KmPage_t KM_PAGES[PG_COUNT] = {
 	[PG_TXADV]  = { "AVANCADO",   KM_ROWS(KMR_TXADV),  PG_G8,    PK_LIST, 0 },
 	[PG_KEYS]   = { "TECLAS",     KM_ROWS(KMR_KEYS),   PG_G9,    PK_LIST, 0 },
 	[PG_MAP]    = { "BOTOES",     KM_ROWS(SEC_KEYS),   PG_KEYS,  PK_LIST, 0 },
+	[PG_WATCH]  = { "VIGIA",      KM_ROWS(KMR_WATCH),  PG_QUICK, PK_LIST, 0 },
+	[PG_CWID]   = { "CW ID",      KM_ROWS(KMR_CWID),   PG_G8,    PK_LIST, 0 },
 };
 #undef KM_ROWS
 
 /* What an action row is called (its name on the page) */
 static const char *const KM_ACT_NAME[KA0_COUNT] = {
 	[KA0_SPECTRUM] = "ESPECTRO", [KA0_FCOPY] = "COPIA FREQ", [KA0_FMRADIO] = "RADIO FM", [KA0_REVERSE] = "REVERSO",
-	[KA0_TOVFO] = "CANAL P/ VFO", [KA0_MONITOR] = "MONITOR",
+	[KA0_TOVFO] = "CANAL P/ VFO", [KA0_MONITOR] = "MONITOR", [KA0_CSET] = "C = ATIVO", [KA0_CSWAP] = "TROCA C",
 };
 
 /* The digit for row r of a page: 1-9, and 0 for the tenth row of the quick page (MAIS) */
@@ -302,7 +316,7 @@ static const KmOldF_t KM_OLD_F[] = {
 	{ "F 5 / SEGURE 5: ESPECTRO",       KA0_SPECTRUM, "031",  KM_ACT(KA0_SPECTRUM) },
 	{ "F 6 / SEGURE 6: POTENCIA",       KA0_POWER,    "2",    M_POWER },
 	{ "F 7: VOX",                       KA0_VOX,      "0821", SI(9) },
-	{ "F 8 / SEGURE 8: ESCUTA DUPLA",   KA0_DW,       "7",    M_DW },
+	{ "F 8 / SEGURE 8: ESCUTA DUPLA",   KA0_DW,       "71",   M_DW },
 	{ "F 9 / SEGURE 9: MONITOR",        KA0_MONITOR,  "037",  KM_ACT(KA0_MONITOR) },
 	{ "F 0 / SEGURE 0: RADIO FM",       KA0_FMRADIO,  "033",  KM_ACT(KA0_FMRADIO) },
 	{ "F * : BUSCA TOM",                KA0_TSCAN,    "43",   M_TSCAN },
@@ -322,7 +336,7 @@ static const char KM_HELP_MAIN[] =
 	"1  ESPECTRO\n"
 	"2  POTENCIA\n"
 	"3  SILENCIADOR\n"
-	"4  ESCUTA DUPLA\n"
+	"4  ESCUTA DUPLA/TRIPLA\n"
 	"5  TONS\n"
 	"6  PASSO\n"
 	"7  VOX\n"
@@ -368,7 +382,7 @@ static const char KM_HELP_MENU[] =
 	"4  TONS\n"
 	"5  DESVIO\n"
 	"6  PASSO\n"
-	"7  ESCUTA DUPLA\n"
+	"7  VIGIA: ESCUTA, SLOTS A B C\n"
 	"8  SALVA CANAL\n"
 	"9  ECONOMIA\n"
 	"0  MAIS\n"
@@ -389,5 +403,154 @@ static const char KM_HELP_APP[] =
 	"F SETAS  # E *\n"
 	"SEGURE *  TRAVA TECLAS\n"
 	"LAMP  LUZ";
+
+/* Hacked Edition 0.5: the three helps in English and in Spanish (SYSTEM, LANGUAGE): the same lines as above, in the
+ * same order. tests/help_host.py checks they keep step. */
+static const char KM_HELP_MAIN_EN[] =
+	"HOLD:\n"
+	"1  SPECTRUM\n"
+	"2  POWER\n"
+	"3  SQUELCH\n"
+	"4  DUAL/TRIPLE WATCH\n"
+	"5  TONES\n"
+	"6  STEP\n"
+	"7  VOX\n"
+	"8  REVERSE\n"
+	"9  MONITOR\n"
+	"0  FM RADIO\n"
+	"*  TONE SCAN\n"
+	"#  KEY LOCK\n"
+	"=  MONITOR\n"
+	"MENU  MORE\n"
+	"A/B  SETTINGS\n"
+	"V/M  CH TO VFO, IN VFO SAVES A CHANNEL\n"
+	"LAMP  HELP\n"
+	"TAP:\n"
+	"MENU  SETTINGS\n"
+	"=  SCAN\n"
+	"#  HELP\n"
+	"*  BANDWIDTH\n"
+	"A/B  SIDE A/B\n"
+	"V/M  VFO/CHANNEL\n"
+	"0-9  FREQUENCY\n"
+	"LAMP  LIGHT\n"
+	"SCANNING:\n"
+	"ARROWS  GO THAT WAY\n"
+	"0  SKIP\n"
+	"1  CLEAR SKIPS\n"
+	"=  STOP\n"
+	"EXIT  BACK TO START";
+
+static const char KM_HELP_MAIN_ES[] =
+	"MANTENGA:\n"
+	"1  ESPECTRO\n"
+	"2  POTENCIA\n"
+	"3  SQUELCH\n"
+	"4  ESCUCHA DOBLE/TRIPLE\n"
+	"5  TONOS\n"
+	"6  PASO\n"
+	"7  VOX\n"
+	"8  REVERSO\n"
+	"9  MONITOR\n"
+	"0  RADIO FM\n"
+	"*  BUSCA TONO\n"
+	"#  BLOQUEA TECLAS\n"
+	"=  MONITOR\n"
+	"MENU  MAS\n"
+	"A/B  AJUSTES\n"
+	"V/M  CANAL A VFO, EN VFO GUARDA CANAL\n"
+	"LAMP  AYUDA\n"
+	"PULSE:\n"
+	"MENU  AJUSTES\n"
+	"=  BARRIDO\n"
+	"#  AYUDA\n"
+	"*  ANCHO DE BANDA\n"
+	"A/B  LADO A/B\n"
+	"V/M  VFO/CANAL\n"
+	"0-9  FRECUENCIA\n"
+	"LAMP  LUZ\n"
+	"BARRIENDO:\n"
+	"FLECHAS  SIGUE EN ESA DIRECCION\n"
+	"0  SALTAR\n"
+	"1  BORRA SALTOS\n"
+	"=  PARA\n"
+	"EXIT  VUELVE AL INICIO";
+
+static const char KM_HELP_MENU_EN[] =
+	"0-9  PICK AND OPEN\n"
+	"ARROWS  MOVE / CHANGE\n"
+	"MENU  OPEN / SAVE\n"
+	"EXIT  UP ONE LEVEL\n"
+	"HOLD EXIT  DELETE APP\n"
+	"HOLD #  KEY LOCK\n"
+	"LAMP  LIGHT\n"
+	"HOLD LAMP  HELP\n"
+	"SETTINGS (MENU):\n"
+	"1  SQUELCH\n"
+	"2  POWER\n"
+	"3  MODE\n"
+	"4  TONES\n"
+	"5  SHIFT\n"
+	"6  STEP\n"
+	"7  WATCH: LISTEN, SLOTS A B C\n"
+	"8  SAVE CHANNEL\n"
+	"9  BATTERY SAVE\n"
+	"0  MORE\n"
+	"MORE (MENU 0):\n"
+	"1  SCAN\n"
+	"2  CHANNELS\n"
+	"3  UTILITIES\n"
+	"4  LISTEN\n"
+	"5  BLUETOOTH\n"
+	"6  APPS\n"
+	"7  SCREEN AND SOUND\n"
+	"8  TRANSMIT\n"
+	"9  SYSTEM";
+
+static const char KM_HELP_MENU_ES[] =
+	"0-9  ELIGE Y ABRE\n"
+	"FLECHAS  MOVER / CAMBIAR\n"
+	"MENU  ABRIR / GRABAR\n"
+	"EXIT  SUBE UN NIVEL\n"
+	"MANTENGA EXIT  BORRA APP\n"
+	"MANTENGA #  BLOQUEA TECLAS\n"
+	"LAMP  LUZ\n"
+	"MANTENGA LAMP  AYUDA\n"
+	"AJUSTES (MENU):\n"
+	"1  SQUELCH\n"
+	"2  POTENCIA\n"
+	"3  MODO\n"
+	"4  TONOS\n"
+	"5  DUPLEX\n"
+	"6  PASO\n"
+	"7  VIGIA: ESCUCHA, LADOS A B C\n"
+	"8  GUARDA CANAL\n"
+	"9  AHORRO\n"
+	"0  MAS\n"
+	"MAS (MENU 0):\n"
+	"1  BARRIDO\n"
+	"2  CANALES\n"
+	"3  UTILIDADES\n"
+	"4  ESCUCHA\n"
+	"5  BLUETOOTH\n"
+	"6  APPS\n"
+	"7  PANTALLA Y SONIDO\n"
+	"8  TRANSMITIR\n"
+	"9  SISTEMA";
+
+static const char KM_HELP_APP_EN[] =
+	"HOLD #  F ON/OFF\n"
+	"F ARROWS  # AND *\n"
+	"HOLD *  KEY LOCK\n"
+	"LAMP  LIGHT";
+
+static const char KM_HELP_APP_ES[] =
+	"MANTENGA #  F SI/NO\n"
+	"F FLECHAS  # Y *\n"
+	"MANTENGA *  BLOQUEA TECLAS\n"
+	"LAMP  LUZ";
+
+/* the help of the language chosen (ui/lang.h gLang: Portuguese, English, Spanish) */
+#define KM_HELP_IN(name) (gLang == LANG_EN ? name##_EN : gLang == LANG_ES ? name##_ES : name)
 
 #endif

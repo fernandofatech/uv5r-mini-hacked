@@ -51,8 +51,9 @@ def main():
     rc |= ok('APPTX_End();' in body(app, 'void APP_Evicted('), 'app.c: APP_Evicted ends the transmission')
     rc |= ok('APPTX_Tick(APP_TICK_MS, app_tx, gStock.raw[SET_TOT])' in app and 'APPTX_Guard();' in app,
              'app.c: the tick runs the ceiling and the PA guard')
-    rc |= ok('bool app_tx = (s_app != 0 || s_bg != 0) && !s_ptt_down && !s_tail_ms && !s_eot;' in app,
-             "app.c: only an app's own transmission is the ceiling's (not PTT, the tail or the PTT-ID code)")
+    rc |= ok('bool app_tx = (s_app != 0 || s_bg != 0) && !s_ptt_down && !s_tail_ms && !s_eot && !s_cwid_on;' in app,
+             "app.c: only an app's own transmission is the ceiling's (not PTT, the tail, the PTT-ID code or "
+             "0.5's CW ID after PTT)")
     rc |= ok(re.search(r'^\tAPPTX_Guard\(', app, re.M) is not None, 'app.c: the PA guard is called with no condition around it')
 
     if rc:

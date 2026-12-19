@@ -127,10 +127,11 @@ static void running(void)
 	TASKS_Mem(v);
 	/* 0.5: the work only; the time spinning in waits (the chips' settle times) on its own (main.c) */
 	o = APPS_PutInt(label(b, "CPU"), (int)v[5]);
-	o = put(put(o, "% "), LANG_Pt("WAIT"));
-	o = APPS_PutInt(put(o, " "), (int)(v[6] >> 8 & 0xFFu));
 	put(o, "%");
 	line(r++, b, COLOR_TEXT);
+	o = APPS_PutInt(label(b, "WAIT"), (int)(v[6] >> 8 & 0xFFu));
+	put(o, "%");
+	line(r++, b, COLOR_DIM);
 	o = APPS_PutInt(label(b, "CYCLE"), gAppTickMs);
 	put(o, " MS");
 	line(r++, b, COLOR_TEXT);

@@ -75,6 +75,7 @@ static uint8_t   s_hits;
 void SCAN_HitsClear(void) { s_hits = 0; }
 unsigned SCAN_HitCount(void) { return s_hits; }
 const ScanHit_t *SCAN_HitAt(unsigned i) { return i < s_hits ? &s_hit[i] : 0; }
+const ScanHit_t *SCAN_Hits(void) { return s_hit; }
 
 void SCAN_Hit(uint32_t freq, int ch)
 {

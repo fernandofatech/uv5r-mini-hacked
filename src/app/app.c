@@ -87,6 +87,8 @@
 #include "ui/lang.h"
 #include "ui/textentry.h"
 #include "ui/screen_main.h"
+#include "app/hxrec.h"
+#include "radio/morse.h"
 #include "ui/screen_help.h"
 #include "ui/screen_menu.h"
 #include "ui/theme.h"
@@ -274,7 +276,7 @@ static uint8_t  s_active;                /* 0 = A, 1 = B */
  * in the side's zone; a channel entered by number need not be in it. Kept in bytes 14-16 of MODE_REC. */
 static uint8_t  s_zones, s_zone[2];
 
-static unsigned zone_of(unsigned side) { return s_zone[side] <= s_zones ? s_zone[side] : 0u; }
+static unsigned zone_of(unsigned side) { return side < 2u && s_zone[side] <= s_zones ? s_zone[side] : 0u; }
 
 static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side's zone */
 {
@@ -300,6 +302,33 @@ static uint8_t  s_auto_shift = 1;
 static uint8_t  s_band_pick, s_band_scan;
 static const BrBand_t *s_scan_band;
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
+/* Hacked Edition 0.5 (app/hxrec.h): the third slot, triple watch, the priority channel, the scan list, LAYOUT, LOW POWER
+ * and CW ID, in records 11 and 12 of our part of the external flash. Slot C is a whole slot as A and B are (a VFO or a
+ * channel) but only watched: the keys act on A or B, and TROCA C swaps it with the active one to change or use it. */
+static HxRec_t  s_hx;
+static Side_t   s_slotc;
+static char     s_call[HXREC_CALL_MAX + 1u];   /* CW ID's callsign; "" (the default): no CW ID at all */
+static uint8_t  s_peek_slot = DW_OTHER;  /* what the watch has tuned: DW_OTHER (the other of A/B) or DW_THIRD (C) */
+static Vfo_t    s_prio_keep;             /* the active slot's VFO while the priority channel is looked at */
+static uint8_t  s_spec[UI_SPEC_BARS], s_spec_ver, s_spec_i;   /* LAYOUT ESPECTRO: the mini spectrum's bars */
+static bool     s_spec_on;
+static uint16_t s_spec_rest;
+static bool     s_cwid_on, s_cwid_sent;  /* CW ID going out now; sent since power-on */
+static uint32_t s_cwid_at;               /* when it last went out */
+static MorseSend_t s_cwid;
+static uint8_t  s_hits_ver;
+static char     s_prio_name[13];         /* the priority channel's name, for the activity line */
+static char     s_c_heard[12];           /* "C: SINAL" when a muted slot had a signal, for s_c_heard_ms */
+static uint16_t s_c_heard_ms;
+static bool lowpow_on(void);
+static bool spec_shown(void);
+static void hx_load(void);
+static void hx_save(void);
+static void slotc_set(void);
+static void slotc_swap(void);
+static void prio_end(void);
+static bool vfo_of_channel(Vfo_t *v, int n, char name[13]);
+static const char *put_call(const char *v);
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
 static uint16_t s_vfo_mode[2];           /* each side's VFO mode, kept in MODE_REC */
 static uint16_t s_dw_said;               /* the mode "DW PAUSED" was said for */
@@ -648,7 +677,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 {
 	char b[8], t[8];
 	ToneKind_t rk = TONE_Kind(vf->rx_tone), tk = TONE_Kind(vf->tx_tone);
-	uint8_t dm = gStock.raw[n ? SET_DISP_B : SET_DISP_A];   /* stock display mode: 0 name, 1 frequency, 2 number */
+	uint8_t dm = gStock.raw[n ? SET_DISP_B : SET_DISP_A];   /* stock display mode: 0 name, 1 frequency, 2 number; C as B */
 
 	u->freq = vf->freq;
 	u->label[0] = u->big[0] = 0;
@@ -694,7 +723,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	u->narrow = vf->narrow || u->am;
 	u->wfm = bc_mode(vf);
 	{
-		const char *m = mode_name(s_mode[n]);
+		const char *m = n < 2u ? mode_name(s_mode[n]) : 0;
 		copy_text(u->mode, m && !u->wfm ? m : "", sizeof u->mode);
 	}
 	if (u->wfm && !(mr && ch >= 0))      /* the station's RDS name, once heard, where "VFO" would be */
@@ -889,13 +918,19 @@ static void popup_value(char *b)
 static void main_view(UiMain_t *v)
 {
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
-	const Side_t *o = &s_side[other];
+	bool on_c = s_peek && s_peek_slot == DW_THIRD;   /* 0.5: the watch is on slot C: the compact card shows C */
+	const Side_t *o = on_c && s_peek_held ? &s_slotc : &s_side[other];
 	RadioState_t st = RADIO_State();
 	char b[12];
 
-	/* while dual watch looks at the other side, gVfo is that side's; the active side is in s_side[] */
-	side_view(&v->side[s_active], s_active, s_peek ? &s_side[s_active].vfo : &gVfo, s_mr, s_ch, s_ch_name);
-	side_view(&v->side[other], other, &o->vfo, o->mr, o->ch, o->name);
+	/* while dual watch looks at the other side, gVfo is that side's; the active side is in s_side[]. While the priority
+	 * channel is looked at, the active side's is in s_prio_keep. */
+	side_view(&v->side[s_active], s_active, s_peek ? &s_side[s_active].vfo : PRIO_Peeking() ? &s_prio_keep : &gVfo,
+	          s_mr, s_ch, s_ch_name);
+	side_view(&v->side[other], o == &s_slotc ? 2u : other, &o->vfo, o->mr, o->ch, o->name);
+	v->other_slot = o == &s_slotc ? 2u : other;
+	if (on_c && !s_peek_held)
+		tuned = s_active;                /* a look at C: nothing of it on the cards until it has a signal */
 	v->active = s_active;
 	if (!s_peek || s_peek_held) {
 		UiSide_t *u = &v->side[tuned];
@@ -950,6 +985,14 @@ static void main_view(UiMain_t *v)
 	}
 
 	v->dual_watch = s_dw_runs;           /* gone while it is paused (Sean, 2026-11-28) */
+	v->triple = s_dw_runs && (DW_Watch() & DW_THIRD) != 0;
+	v->lowpow = lowpow_on();
+	v->layout = s_hx.layout;
+	v->spec = s_hx.layout == HX_LAYOUT_SPECTRUM && spec_shown() ? s_spec : 0;
+	v->spec_ver = s_spec_ver;
+	v->hits = SCAN_Active() || SCAN_Holding() ? SCAN_Hits() : 0;
+	v->hit_n = (uint8_t)SCAN_HitCount();
+	v->hits_ver = s_hits_ver;
 	v->single = s_one && !gStock.raw[SET_DUAL_WATCH];
 	v->scan = SCAN_Active() || SCAN_Holding();
 	v->scan_hold = SCAN_Holding();
@@ -1002,6 +1045,15 @@ static void main_view(UiMain_t *v)
 	} else if (RADIO_MonitorOn()) {
 		copy_text(v->bottom, "MONITOR", sizeof v->bottom);
 		v->bottom_color = COLOR_RX;
+	} else if (PRIO_Held()) {           /* 0.5: the priority channel has a signal: "PRIO 012 NOME" */
+		char *p = v->bottom;
+		const char *q = "PRIO ";
+		while (*q)
+			*p++ = *q++;
+		p = put_num(p, s_hx.prio_ch);
+		*p++ = ' ';
+		copy_text(p, s_prio_name, 12);
+		v->bottom_color = COLOR_RX;
 	} else if (gVfo.rx_tone && !s_tscan && RADIO_Carrier()) {
 		/* a signal on a channel with a receive tone: say whether its tone matches (open) or not (stays muted) */
 		bool ok = RADIO_ToneHeard();
@@ -1009,7 +1061,7 @@ static void main_view(UiMain_t *v)
 		v->bottom_color = ok ? COLOR_ACCENT : COLOR_WARN;
 	} else if (s_tscan) {
 		char *p = v->bottom;
-		const char *q = "BUSCA TOM ";
+		const char *q = LANG_Pt("BUSCA TOM ");
 		while (*q)
 			*p++ = *q++;
 		copy_text(p, s_tscan_last ? TONE_Format(b, s_tscan_last) : "...", 8);
@@ -1043,6 +1095,21 @@ static void main_view(UiMain_t *v)
 		/* VOX keys the radio on any sound (a key beep, a breath): always in sight while on (Sean, 2026-11-27) */
 		copy_text(v->bottom, "VOX ON", sizeof v->bottom);
 		v->bottom_color = COLOR_WARN;
+	} else if (s_c_heard_ms) {          /* 0.5: a muted slot had a signal (not held, only told) */
+		copy_text(v->bottom, s_c_heard, sizeof v->bottom);
+		v->bottom_color = COLOR_VIOLET;
+	} else if ((DW_Watch() & DW_THIRD) && s_dw_runs && !on_c) {
+		/* 0.5, triple watch: slot C on the activity line, "C 439.95000" or "C 012 RPT CLUBE" */
+		char *p = v->bottom;
+		*p++ = 'C';
+		*p++ = ' ';
+		if (s_slotc.mr && s_slotc.ch >= 0) {
+			p = put_num(p, (unsigned)s_slotc.ch + 1u);
+			*p++ = ' ';
+			copy_text(p, s_slotc.name, 13);
+		} else
+			UI_FormatFreq(p, s_slotc.vfo.freq);
+		v->bottom_color = s_hx.slot[2] == HX_SLOT_MUTE ? COLOR_FAINT : COLOR_VIOLET;
 	} else
 		v->bottom[0] = 0;
 	if (v->kind == UI_LINE_ACTIVITY || v->kind == UI_LINE_TOAST) {   /* a whole message in Portuguese (ui/lang.h) */
@@ -1083,6 +1150,14 @@ static bool main_draw_due(void)
 	bool was = s_view.scan && !s_view.scan_hold && s_view.side[s_view.active].state == UI_STATE_IDLE;
 	if (scanning && was && !s_redraw && (uint16_t)(now - drawn_at) < 100u)
 		return false;
+	{
+		/* 0.5, LOW POWER: twice a second at most while the radio state stays as drawn (a signal or a key shows at once) */
+		static uint8_t drawn_state;
+		uint8_t st = (uint8_t)RADIO_State();
+		if (lowpow_on() && !s_redraw && st == drawn_state && !s_entry_len && (uint16_t)(now - drawn_at) < 500u)
+			return false;
+		drawn_state = st;
+	}
 	drawn_at = now;
 	return true;
 }
@@ -1121,8 +1196,17 @@ static unsigned watch_mode(void);
 static const char *const L_ONOFF[] = { "OFF", "ON" };
 /* WATCH MODE: the stock setting says whether both sides are watched, s_one whether only one is shown. A system or a
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
-static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH" };
+static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH", "TRIPLE WATCH" };   /* 0.5: TRIPLE */
 static const char *const L_SKIP_TIME[] = { "SESSION", "5 MIN", "10 MIN", "15 MIN" };
+/* Hacked Edition 0.5 (app/hxrec.h) */
+static const char *const L_SLOT[HX_SLOT_N] = { "ON", "MUTE", "OFF" };
+static const char *const L_PRIO_S[HX_PRIO_N] = { "2S", "3S", "5S", "10S", "15S" };
+static const char *const L_SCANL[HX_SCANL_N] = { "ZONE", "LIST", "ALL CH" };
+static const char *const L_LAYOUT[HX_LAYOUT_N] = { "CARDS", "SPECTRUM" };
+static const char *const L_LOWPOW[HX_LOWPOW_N] = { "AUTO 20%", "ON", "OFF" };
+/* 0.5: each language in its own words, never translated (not in ui/lang.c) */
+static const char *const L_LANG[HX_LANG_N] = { "PORTUGUES", "ENGLISH", "ESPA\321OL" };
+static const char *const L_CWID[HX_CWID_N] = { "OFF", "5 MIN", "10 MIN", "15 MIN", "20 MIN", "30 MIN" };
 static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S" };
 static const char *const L_BRIGHT[] = { "100%", "50%", "25%", "10%" };
 static const char *const L_PTTID[] = { "OFF", "BOT", "EOT", "BOTH" };
@@ -1219,6 +1303,16 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("BAND",       &s_band_pick,       BRBAND_N, gBrBandNames), /* row 38: Hacked Edition, tunes the VFO to a band */
 	CHOICES("BAND SCAN",  &s_band_scan,       2, L_ONOFF),           /* row 39: a VFO scan stays in its band */
 	CHOICES("THEME",      &s_theme_sel,       THEME_PRESETS + 1u, L_THEME),   /* row 40: Hacked Edition 0.3, ui/theme.h */
+	/* rows 41-48: Hacked Edition 0.5, kept in app/hxrec.h's record (hx_save), not in the stock bytes */
+	CHOICES("SLOT A",     &s_hx.slot[0],      HX_SLOT_N, L_SLOT),    /* row 41: watched when B is the active one */
+	CHOICES("SLOT B",     &s_hx.slot[1],      HX_SLOT_N, L_SLOT),    /* row 42 */
+	CHOICES("SLOT C",     &s_hx.slot[2],      HX_SLOT_N, L_SLOT),    /* row 43: in TRIPLE WATCH */
+	CHOICES("PRIO EVERY", &s_hx.prio_every,   HX_PRIO_N, L_PRIO_S),  /* row 44: how often the priority channel is looked at */
+	CHOICES("SCAN LIST",  &s_hx.scan_list,    HX_SCANL_N, L_SCANL),  /* row 45: which channels a channel scan goes over */
+	CHOICES("LAYOUT",     &s_hx.layout,       HX_LAYOUT_N, L_LAYOUT),/* row 46: the cards, or the mini spectrum */
+	CHOICES("LOW POWER",  &s_hx.lowpow,       HX_LOWPOW_N, L_LOWPOW),/* row 47: the low power screen */
+	CHOICES("CW ID EVERY", &s_hx.cwid_every,   HX_CWID_N, L_CWID),    /* row 48: the callsign in Morse, how often */
+	CHOICES("LANGUAGE",   &s_hx.lang,         HX_LANG_N, L_LANG),    /* row 49: the screens' language (ui/lang.h) */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1413,6 +1507,8 @@ static const char *menu_name(int i)
 #endif
 	case M_SLEEPNOW: return "SLEEP NOW";
 	case M_ABOUT:   return "ABOUT";
+	case M_PRIO:    return "PRIO CH";
+	case M_CALL:    return "CALLSIGN";
 	case M_TASKS:   return "TASK MANAGER";
 	case M_BTNMAP:  return "BUTTON MAP";
 	case M_REGION:  return "REGION";
@@ -1621,6 +1717,10 @@ static void set_changed(const SetItem_t *it)
 		s_theme_sel = (uint8_t)THEME_PresetNow();
 		s_redraw = true;                 /* every color has changed */
 	}
+	if (it->var == &s_hx.lang) {         /* 0.5: every text is drawn again in the language chosen */
+		gLang = s_hx.lang;
+		s_redraw = true;
+	}
 }
 
 /* Repeater shift: the TX frequency follows the RX one at a fixed offset. s_offset keeps the offset while the shift
@@ -1730,7 +1830,7 @@ static uint8_t bw_index(void) { return bc_mode(&gVfo) ? 2 : gVfo.narrow ? 1 : 0;
 /* WIDE, NARROW, and BROADCAST where the FM receiver reaches (64-108 MHz) */
 static uint8_t bw_count(void) { return APP_FM_ENABLE && gVfo.freq >= BCAST_MIN && gVfo.freq <= BCAST_MAX ? 3 : 2; }
 
-static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_menu_sel == M_NAME); }
+static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_menu_sel == M_NAME || s_menu_sel == M_CALL); }
 
 static bool home_open(void);
 static const char *menu_value(int i, char *b)
@@ -1788,7 +1888,7 @@ static const char *menu_value(int i, char *b)
 			return s_xf_ok ? "PICK" : "NO FLASH";
 		p = put_num(b, (unsigned)n + 1u);
 		if (s_menu_edit)
-			copy_text(p, CHANNEL_Load((uint16_t)n, &c) ? " USADO" : " NOVO", 7);   /* Hacked Edition: a number and a word, not in ui/lang.c */
+			copy_text(p, LANG_Pt(CHANNEL_Load((uint16_t)n, &c) ? " USADO" : " NOVO"), 7);   /* Hacked Edition: a number and a word, not in ui/lang.c */
 		else
 			*p = 0;
 		return b;
@@ -1799,7 +1899,7 @@ static const char *menu_value(int i, char *b)
 			return "-";
 		p = put_num(b, (unsigned)s_ch + 1u);
 		if (s_menu_edit)
-			copy_text(p, " CERTO?", 8);
+			copy_text(p, LANG_Pt(" CERTO?"), 8);
 		else
 			*p = 0;
 		return b;
@@ -1816,6 +1916,22 @@ static const char *menu_value(int i, char *b)
 	case M_SLEEPNOW: case M_BTNMAP: case M_TASKS: return "PRESS MENU";   /* TASKS: blank before (seen on the radio 2026-12-19) */
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
+	case M_CALL:                          /* 0.5: CW ID's callsign; none: no CW ID */
+		return s_menu_edit ? s_name_buf : s_call[0] ? s_call : "NONE";
+	case M_PRIO: {                        /* 0.5: "012 NOME" or OFF */
+		static char t[18];
+		char nm[13];
+		Vfo_t v = gVfo;
+		char *p;
+		if (!s_hx.prio_ch)
+			return "OFF";
+		p = put_num(t, s_hx.prio_ch);
+		*p++ = ' ';
+		*p = 0;
+		if (vfo_of_channel(&v, s_hx.prio_ch - 1, nm))
+			copy_text(p, nm, 13);
+		return t;
+	}
 	case M_HOME:
 		return HOME_NameAt(HOME_Index());
 	case M_ZONE:
@@ -1853,9 +1969,14 @@ static const char *menu_value(int i, char *b)
 	case M_BATRST: {                     /* the voltage that reads 100 % now: "FULL 8.2V" */
 		uint8_t t = (uint8_t)((uint32_t)BATTERY_Full() * 435u / 1000u);
 
-		copy_text(b, "CHEIA 0.0V", 11);           /* Hacked Edition: FULL */
-		b[6] = (char)('0' + t / 10u);
-		b[8] = (char)('0' + t % 10u);
+		char *d = b;
+		copy_text(b, LANG_Pt("CHEIA 0.0V"), 11);   /* Hacked Edition: FULL; 0.5: the digits around the point */
+		while (*d && *d != '.')
+			d++;
+		if (*d && d > b) {
+			d[-1] = (char)('0' + t / 10u);
+			d[1] = (char)('0' + t % 10u);
+		}
 		return b;
 	}
 	default:        return "";
@@ -1936,6 +2057,8 @@ static const char *put_name(int id, const char *v)
 		n--;
 	if (id == M_NAME)
 		return NAME_Set(v) ? "the flash did not take it" : 0;
+	if (id == M_CALL)
+		return put_call(v);
 	if (!CHANNEL_Load((uint16_t)s_ch, &c))
 		return "no channel there";
 	for (int j = 0; j < 13; j++)
@@ -1953,7 +2076,7 @@ static int first_free_channel(void)
 }
 #endif
 
-static unsigned watch_mode(void) { return gStock.raw[SET_DUAL_WATCH] ? 2u : s_one ? 0u : 1u; }
+static unsigned watch_mode(void) { return gStock.raw[SET_DUAL_WATCH] ? (s_hx.triple ? 3u : 2u) : s_one ? 0u : 1u; }
 
 /* MENU, SCAN, ZONE after it has chosen z (0 is all channels): the selected side, and its channel when that
  * channel is not in the zone. */
@@ -1993,7 +2116,16 @@ static void menu_change(int i, int dir)
 		zone_apply(z);
 		break;
 	}
-	case M_NAME: case M_CHNAME:          /* the last character, through what a name may have (ui/textentry.c) */
+	case M_PRIO: {                       /* 0.5: the filled channels in turn, OFF between the last and the first */
+		int cur = (int)s_hx.prio_ch - 1, n = cur < 0 ? CHANNEL_Next(dir > 0 ? -1 : 0, dir > 0 ? 1 : -1)
+		                                             : CHANNEL_Next(cur, dir > 0 ? 1 : -1);
+		if (cur >= 0 && (n < 0 || (dir > 0 ? n <= cur : n >= cur)))
+			n = -1;                      /* past the end: OFF */
+		s_hx.prio_ch = (uint16_t)(n + 1);
+		PRIO_Reset();
+		break;
+	}
+	case M_NAME: case M_CHNAME: case M_CALL:   /* the last character, through what a name may have (ui/textentry.c) */
 		TEXT_Key(&s_name_te, dir > 0 ? KEY_UP : KEY_DOWN, SYSTEM_Ms());
 		s_name_cur = (int8_t)(s_name_te.len < 12 ? s_name_te.len : 11);
 		return;
@@ -2054,8 +2186,10 @@ static void menu_change(int i, int dir)
 		side_switch();
 		return;
 	case M_DW: {
-		unsigned m = (watch_mode() + 3u + (unsigned)(dir ? dir : 1)) % 3u;
-		gStock.raw[SET_DUAL_WATCH] = m == 2u;
+		/* 0.5: SINGLE VFO, SINGLE WATCH, DUAL WATCH, TRIPLE WATCH (the stock byte on, and C watched too) */
+		unsigned m = (watch_mode() + 4u + (unsigned)(dir ? dir : 1)) % 4u;
+		gStock.raw[SET_DUAL_WATCH] = m >= 2u;
+		s_hx.triple = m == 3u;
 		s_one = m == 0u;
 		mode_save();
 		s_redraw = true;
@@ -2178,7 +2312,7 @@ static void draw_menu(void)
 		if (KM_IS_PAGE(id))
 			m.right[r] = ">";
 		else if (KM_PAGES[pg].kind == PK_APPS)   /* Hacked Edition: each app's group at the right */
-			m.right[r] = HXG_TAG[app_group(menu_app(id))];
+			m.right[r] = LANG_Pt(HXG_TAG[app_group(menu_app(id))]);
 	}
 	if (KM_IS_PAGE(s_menu_sel) || KM_IS_ACT(s_menu_sel))
 		m.value = "OPEN";
@@ -2199,7 +2333,7 @@ static void draw_menu(void)
 			m.note = VERSION_Show();
 		if (KM_PAGES[pg].kind == PK_APPS) {   /* Hacked Edition: "ESCUTA  V1.1" */
 			unsigned k = 0;
-			for (const char *q = HXG_NAME[app_group(menu_app(s_menu_sel))]; *q; q++)
+			for (const char *q = LANG_Pt(HXG_NAME[app_group(menu_app(s_menu_sel))]); *q; q++)
 				gnote[k++] = *q;
 			gnote[k++] = ' ';
 			gnote[k++] = ' ';
@@ -2221,7 +2355,7 @@ static void draw_menu(void)
 	}
 	/* Hacked Edition: the value in Portuguese, except a name being typed or kept (ui/lang.h) */
 	{                                    /* a name is not translated; "VFO: NONE", "NO NAME", "ALL" are */
-		bool own = naming() || s_menu_sel == M_NAME
+		bool own = naming() || s_menu_sel == M_NAME || (s_menu_sel == M_CALL && s_call[0]) || (s_menu_sel == M_PRIO && s_hx.prio_ch)
 		           || (s_menu_sel == M_CHNAME && (m.value == s_ch_name || m.value == s_name_buf))
 		           || (s_menu_sel == M_ZONE && s_zones && s_mr && zone_of(s_active));
 		if (s_menu_rst || s_menu_del || s_menu_say || !own)
@@ -2513,21 +2647,23 @@ static void sweep_end(void)
 		RADIO_ProbeEnd();                /* on gVfo */
 }
 
+/* 0.5, SCAN LIST (radio/scan.h SCAN_ListWants): ZONE as before (the zone's SCAN ADD channels, all of the zone's when
+ * none has it), LIST every SCAN ADD channel in any zone, ALL CH every filled channel */
 static void scan_map(void)
 {
 	unsigned z = zone_of(s_active);
+	uint8_t list = s_hx.scan_list < SCAN_LIST_N ? s_hx.scan_list : SCAN_LIST_ZONE;
 	s_scan_fallback = false;
 	for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
 		Channel_t ch;
 		uint8_t bit = (uint8_t)(1u << (n & 7u));
-		bool filled = CHANNEL_Load((uint16_t)n, &ch) && (!z || ZONES_Has(z - 1u, n));
+		bool filled = CHANNEL_Load((uint16_t)n, &ch), in_zone = filled && (!z || ZONES_Has(z - 1u, n));
 		s_scan_map[n >> 3] &= (uint8_t)~bit;
 		s_scan_zone[n >> 3] &= (uint8_t)~bit;
-		if (filled) {
+		if (filled && SCAN_ListWants(list, 1, in_zone, ch.scan))
 			s_scan_zone[n >> 3] |= bit;
-			if (ch.scan)
-				s_scan_map[n >> 3] |= bit;
-		}
+		if (filled && SCAN_ListWants(list, 0, in_zone, ch.scan))
+			s_scan_map[n >> 3] |= bit;
 	}
 }
 
@@ -2560,7 +2696,7 @@ static bool scan_next(void)
 	if (s_mr) {
 		unsigned z = zone_of(s_active);
 		/* in a zone: its SCAN ADD channels, or, when it has none, all of its channels */
-		for (unsigned pass = 0; pass < (z ? 2u : 1u); pass++) {
+		for (unsigned pass = 0; pass < (z && s_hx.scan_list == SCAN_LIST_ZONE ? 2u : 1u); pass++) {
 			int n = s_ch;
 			for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
 				n = (n + (int)CHANNEL_COUNT + SCAN_Dir()) % (int)CHANNEL_COUNT;
@@ -2625,8 +2761,19 @@ static void scan_hop(void)
  * appears, retain the full check and the existing tone allowance. Quiet fast probes never enter here. */
 static void scan_tick(void)
 {
-	if (RADIO_OverlayOn() || !SCAN_Active())
+	static bool held;                    /* 0.5: a stop on a signal is a hit (radio/scan.h SCAN_Hit) */
+
+	if (RADIO_OverlayOn() || !SCAN_Active() || PRIO_Peeking()) {
+		held = false;
 		return;
+	}
+	if (SCAN_Holding() != held) {
+		held = SCAN_Holding();
+		if (held) {
+			SCAN_Hit(gVfo.freq, s_mr ? s_ch : -1);
+			s_hits_ver++;
+		}
+	}
 	if (s_sweep) {
 		scan_hop();
 		return;
@@ -2668,6 +2815,8 @@ static void scan_start(int dir)
 
 	SCANSKIP_Tick(&s_skip, SYSTEM_Ms()); /* catch up after sleep/TX, before the first candidate */
 	if (!SCAN_Active()) {
+		SCAN_HitsClear();                /* 0.5: a new scan, a new list of hits */
+		s_hits_ver++;
 		if (s_mr)
 			scan_map();
 		s_scan_from = gVfo.freq;
@@ -2789,10 +2938,14 @@ static void km_do(uint8_t a)
 {
 	switch (a) {
 	case KA0_STEP: {                     /* the next tuning step */
-		static char t[16] = "PASSO ";
+		static char t[16];
 		char b[12];
+		unsigned n = 0;
 		menu_change(M_STEP, +1);
-		copy_text(t + 6, fmt_step(b, RADIO_Step()), sizeof t - 6u);
+		copy_text(t, LANG_Pt("PASSO "), 7);   /* 0.5: in the language chosen */
+		while (t[n])
+			n++;
+		copy_text(t + n, fmt_step(b, RADIO_Step()), sizeof t - n);
 		note(t, COLOR_INFO);
 		popup(6);                        /* in the shortcut's box (ui/screen_main.h) */
 		changed();
@@ -2816,6 +2969,8 @@ static void km_do(uint8_t a)
 #endif
 		return;
 	case KA0_DW: key_action(KA_DW); popup(4); return;
+	case KA0_CSET: slotc_set(); return;  /* 0.5: MENU 7 5 */
+	case KA0_CSWAP: slotc_swap(); return; /* 0.5: MENU 7 6 */
 	case KA0_MONITOR:
 		key_action(KA_MONITOR);
 		note(RADIO_MonitorOn() ? "MONITOR ON" : "MONITOR OFF", COLOR_INFO);
@@ -3023,7 +3178,7 @@ static void draw_about(void)
 		UI_PrintString("INFO SISTEMA", 4, 105, COLOR_DIM, COLOR_BG, 1);
 		UI_PrintString("1", 82, 105, COLOR_TEXT, COLOR_BG, 1);
 	}
-	UI_PrintString("OUTRA TECLA: VOLTA", 0, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(LANG_Pt("OUTRA TECLA: VOLTA"), 0, 118, COLOR_DIM, COLOR_BG, 1);
 #endif
 }
 
@@ -3099,7 +3254,7 @@ bool APP_TuneFreq(uint32_t f)            /* VFO mode; false outside the receiver
 }
 
 char         APP_Side(void) { return s_active ? 'B' : 'A'; }
-const Vfo_t *APP_Vfo(void) { return s_peek ? &s_side[s_active].vfo : &gVfo; }
+const Vfo_t *APP_Vfo(void) { return s_peek ? &s_side[s_active].vfo : PRIO_Peeking() ? &s_prio_keep : &gVfo; }
 void         APP_OwnSide(void) { dw_end(); }
 
 /* FREQ COPY's save, as the UV-K5's: the tone on receive and transmit, no shift, and (VFO) a step that fits. Called
@@ -3439,7 +3594,7 @@ static void mode_tick(void)
 	if (want && gStock.raw[SET_DUAL_WATCH] && s_dw_said != want && s_screen == SCREEN_MAIN && mode_name(want)) {
 		static char t[22];               /* a mode keeps its side: dual watch waits, and the bottom line says so */
 		char *o = t;
-		for (const char *q = "DW PAUSADO: "; *q; ) *o++ = *q++;
+		for (const char *q = LANG_Pt("DW PAUSADO: "); *q; ) *o++ = *q++;
 		for (const char *q = mode_name(want); *q && o < t + 21; ) *o++ = *q++;
 		*o = 0;
 		APP_ModeSay(t, COLOR_WARN);
@@ -3518,7 +3673,7 @@ static void app_open(const AppDef_t *a)
 		return;
 	}
 	if (!s_app && !MODULES_HeadOf(a) && MODULES_RowOf(a, &r))
-		UI_PrintPadded("ABRINDO...", 2, 118, COLOR_INFO, COLOR_BG, 21);
+		UI_PrintPadded(LANG_Pt("ABRINDO..."), 2, 118, COLOR_INFO, COLOR_BG, 21);
 	if (!(a = app_ready(a)))
 		return;
 	s_paused = false;
@@ -3756,6 +3911,41 @@ static void menu_enter(void)
 	case M_SLEEPNOW:
 		s_sleep_now = true;              /* sleep_tick sleeps once MENU is let go */
 		go(SCREEN_MAIN);
+		return;
+	case M_PRIO:                         /* 0.5: MENU makes the channel on the active slot the priority one */
+		if (!s_mr || s_ch < 0) {
+			RADIO_Beep(400, 120);
+			return;
+		}
+		s_hx.prio_ch = (uint16_t)(s_ch + 1);
+		PRIO_Reset();
+		hx_save();
+		return;
+	case M_CALL:                         /* 0.5: CW ID's callsign, typed as a name is; empty: no CW ID */
+#if SETTINGS_ENABLE_SAVE
+		if (!s_xf_ok) {
+			RADIO_Beep(400, 120);
+			return;
+		}
+		if (!s_menu_edit) {
+			int k = 0;
+			for (; k < (int)HXREC_CALL_MAX && s_call[k]; k++)
+				s_name_buf[k] = s_call[k];
+			s_name_buf[k] = 0;
+			TEXT_Start(&s_name_te, s_name_buf, HXREC_CALL_MAX, TEXT_CALL);
+			s_name_cur = (int8_t)(k < (int)HXREC_CALL_MAX ? k : (int)HXREC_CALL_MAX - 1);
+			s_menu_edit = 1;
+			return;
+		}
+		TEXT_End();
+		s_menu_edit = 0;
+		{
+			const char *why = put_call(s_name_buf);
+			note(why ? why : s_call[0] ? "CW ID SALVO" : "CW ID DESLIGADO", why ? COLOR_TX : COLOR_ACCENT);
+		}
+#else
+		RADIO_Beep(400, 120);
+#endif
 		return;
 	case M_NAME: case M_CHNAME:
 #if SETTINGS_ENABLE_SAVE
@@ -4242,9 +4432,9 @@ static void help_close(void)
 }
 
 /* Hacked Edition 0.4: the help texts are in app/keymap.h with the keys they describe (KM_HELP_*) */
-#define HELP_MAIN KM_HELP_MAIN
-#define HELP_MENU KM_HELP_MENU
-#define HELP_APP  KM_HELP_APP
+#define HELP_MAIN KM_HELP_IN(KM_HELP_MAIN)      /* 0.5: in the language chosen */
+#define HELP_MENU KM_HELP_IN(KM_HELP_MENU)
+#define HELP_APP  KM_HELP_IN(KM_HELP_APP)
 
 /* BUTTON MAP's buttons as rows of the help. app 0: every one that does something, as on the main screen; else only
  * those that open this app, which work from the main screen. */
@@ -4268,7 +4458,7 @@ static void help_buttons(const AppDef_t *app)
 		if (!head)
 			UI_HelpAdd(app ? "DA TELA PRINCIPAL:" : "SUAS TECLAS:");
 		head = true;
-		copy_text(line, KEY[k], 16);
+		copy_text(line, LANG_Pt(KEY[k]), 16);
 		unsigned n = 0;
 		while (line[n])
 			n++;
@@ -4584,18 +4774,34 @@ static void side_switch(void)
 	side_load(s_active ^ 1u);
 }
 
-/* Tune the other side for a moment. Only the radio settings are swapped in; the screen keeps the active side
- * until the other side opens. */
-static void dw_begin(void)
+/* Tune the other side (or, 0.5, slot C) for a moment. Only the radio settings are swapped in; the screen keeps the
+ * active side until the other side opens. slot: DW_OTHER or DW_THIRD. */
+static void dw_begin(uint8_t slot)
 {
 	Vfo_t keep = gVfo;
 
 	side_save();
-	gVfo = s_side[s_active ^ 1u].vfo;
+	s_peek_slot = slot;
+	gVfo = slot == DW_THIRD ? s_slotc.vfo : s_side[s_active ^ 1u].vfo;
 	gVfo.volume = keep.volume;            /* one volume for both, as stock; the squelch is the other side's own */
 	RADIO_Apply();
 	s_peek = true;
 	s_peek_held = false;
+}
+
+/* 0.5: the slots the watch looks at besides the active one (DW_SetWatch). Not one set OFF, at squelch 0 (noise every
+ * time: Sean, 2026-12-16, as before for the other side) or on broadcast FM; C only in TRIPLE WATCH and once it has
+ * been set (C = ATIVO). */
+static uint8_t watch_mask(void)
+{
+	const Side_t *o = &s_side[s_active ^ 1u];
+	uint8_t m = 0;
+
+	if (s_hx.slot[s_active ^ 1u] != HX_SLOT_OFF && o->vfo.squelch && !bc_mode(&o->vfo))
+		m |= DW_OTHER;
+	if (s_hx.triple && s_hx.slot[2] != HX_SLOT_OFF && s_slotc.vfo.freq && s_slotc.vfo.squelch && !bc_mode(&s_slotc.vfo))
+		m |= DW_THIRD;
+	return m;
 }
 
 static void dw_end(void)
@@ -4612,16 +4818,28 @@ static void dw_tick(bool busy)
 {
 	if (RADIO_State() == RADIO_TX)
 		DW_Pause();                      /* a reply comes on the same side */
-	switch (DW_Tick(gStock.raw[SET_DUAL_WATCH] != 0, busy, RADIO_Carrier(), APP_TICK_MS)) {
+	if (!s_peek)
+		DW_SetWatch(watch_mask());       /* 0.5: which slots, decided between looks */
+	switch (DW_Tick(gStock.raw[SET_DUAL_WATCH] != 0, busy || PRIO_Peeking(), RADIO_Carrier(), APP_TICK_MS)) {
 	case DW_BEGIN:
-		dw_begin();
+		dw_begin(DW_Target());
 		break;
 	case DW_END:
 		dw_end();
 		break;
-	case DW_HELD:
-		s_peek_held = true;
+	case DW_HELD: {
+		/* 0.5: a muted slot is watched but not held: its signal is only told on the activity line */
+		uint8_t n = s_peek_slot == DW_THIRD ? 2u : (uint8_t)(s_active ^ 1u);
+		if (s_hx.slot[n] == HX_SLOT_MUTE) {
+			char *p = s_c_heard;
+			*p++ = (char)('A' + n);
+			copy_text(p, LANG_Pt(": SINAL"), sizeof s_c_heard - 1u);
+			s_c_heard_ms = 3000u;
+			dw_end();
+		} else
+			s_peek_held = true;
 		break;
+	}
 	default:
 		break;
 	}
@@ -4638,7 +4856,9 @@ static bool     s_save_due;
 static void save_now(void)
 {
 	s_save_due = false;
+	prio_end();                          /* 0.5: gVfo is the active slot's again before it is kept */
 	mode_save();                         /* BUTTON MAP's whole bytes (and the modes) in MODE_REC */
+	hx_save();                           /* 0.5: its own two records, when they changed */
 	side_save();
 	gStock.ext[EXT_MAGIC] = EXT_MAGIC_VALUE;
 	gStock.ext[EXT_VOLUME] = gVfo.volume;
@@ -4792,6 +5012,10 @@ void APP_Init(void)
 	BATTERY_Set(ADC_Read(ADC_CH_BATTERY, 8));
 	RADIO_Init();
 	start_from_stock();
+	if (gAppsFlashOk)
+		hx_load();                       /* 0.5: after the sides, which slot C takes its defaults from */
+	else
+		hxrec_defaults(&s_hx);
 	{
 		/* "LOAD S1 V1 X1": settings log, VFO log, our extra bytes (channel numbers, volume) found at start-up */
 		static char m[] = "LIDO S0 V0 X0";   /* Hacked Edition: LOAD */
@@ -4927,13 +5151,17 @@ static void key_action(uint8_t a)
 		break;
 	case KA_SQL_UP:
 	case KA_SQL_DOWN: {                  /* squelch one step, shown on the bottom line (K5 feature 4.19) */
-		static char t[14] = "SILENCIADOR ";
+		static char t[14];
+		unsigned n = 0;
 		if (a == KA_SQL_UP ? gVfo.squelch < 9 : gVfo.squelch > 0)
 			gVfo.squelch = (uint8_t)(a == KA_SQL_UP ? gVfo.squelch + 1u : gVfo.squelch - 1u);
 		RADIO_Apply();
 		channel_keep();
-		t[12] = (char)('0' + gVfo.squelch);
-		t[13] = 0;
+		copy_text(t, LANG_Pt("SILENCIADOR "), 13);   /* 0.5: in the language chosen */
+		while (t[n])
+			n++;
+		t[n] = (char)('0' + gVfo.squelch);
+		t[n + 1u] = 0;
 		note(t, COLOR_INFO);
 		break;
 	}
@@ -5168,9 +5396,9 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 		if (s_phase_ms >= off_ms) {          /* listen: the next side in turn with dual watch on, else this one */
 			s_phase_ms = 0;
 			s_listening = true;
-			s_listen_other = gStock.raw[SET_DUAL_WATCH] && s_side[s_active ^ 1u].vfo.squelch && !s_listen_other;
+			s_listen_other = gStock.raw[SET_DUAL_WATCH] && (watch_mask() & DW_OTHER) && !s_listen_other;
 			if (s_listen_other)
-				dw_begin();              /* the other side's settings, receiver awake (RADIO_Apply) */
+				dw_begin(DW_OTHER);      /* the other side's settings, receiver awake (RADIO_Apply); C not here */
 			else
 				RADIO_Apply();
 		}
@@ -5805,6 +6033,317 @@ static void app_result(AppsResult_t r)
 	}
 }
 
+/* ------------------------------------------------------------------------------------------- Hacked Edition 0.5 */
+/* channel n into a VFO, nothing tuned (the priority channel, slot C on a channel); name gets its name */
+static bool vfo_of_channel(Vfo_t *v, int n, char name[13])
+{
+	Channel_t ch;
+
+	if (n < 0 || n >= (int)CHANNEL_COUNT || !CHANNEL_Load((uint16_t)n, &ch))
+		return false;
+	for (int i = 0; i < 13; i++)
+		name[i] = ch.name[i];
+	v->freq = ch.rx;
+	v->tx_freq = ch.tx;
+	v->rx_only = ch.tx == 0;
+	v->rx_tone = ch.rx_tone;
+	v->tx_tone = ch.tx_tone;
+	v->power = ch.low_power ? POWER_LOW : POWER_HIGH;
+	v->ptt_id = ch.ptt_id;
+	v->narrow = ch.narrow;
+	v->wfm = false;
+	v->mod = ch.has_ext ? (Modulation_t)ch.mod : MOD_AUTO;
+	if (ch.has_ext && ch.step < RADIO_StepCount)
+		v->step = ch.step;
+	if (ch.has_ext && ch.squelch <= 9u)
+		v->squelch = ch.squelch;
+	return true;
+}
+
+/* ---- the records (app/hxrec.h): read at power-on, written by save_now when they changed */
+static void hx_load(void)
+{
+	uint8_t r[HXREC_LEN];
+
+	EXTFLASH_Read(HXREC_AT, r, sizeof r);
+	(void)hxrec_unpack(r, &s_hx);        /* blank (from 0.4) or damaged: the defaults, as 0.4 behaved */
+	gLang = s_hx.lang;                   /* Portuguese unless it was chosen otherwise */
+	EXTFLASH_Read(HXREC_CALL, r, sizeof r);
+	(void)hxrec_unpack_call(r, s_call);
+	if (!MORSE_IdCallOk(s_call))
+		s_call[0] = 0;
+	s_slotc = s_side[1];                 /* the rest of a VFO (volume, step...) as B's */
+	s_slotc.mr = false;
+	s_slotc.ch = -1;
+	s_slotc.name[0] = 0;
+	s_slotc.vfo.freq = 0;                /* never set: not watched until C = ATIVO */
+	if (s_hx.c_freq && FREQ_OK(s_hx.c_freq)) {
+		Vfo_t *v = &s_slotc.vfo;
+		v->freq = s_hx.c_freq;
+		v->tx_freq = s_hx.c_tx && FREQ_OK(s_hx.c_tx) ? s_hx.c_tx : 0;
+		v->rx_tone = s_hx.c_rxt;
+		v->tx_tone = s_hx.c_txt;
+		v->narrow = s_hx.c_narrow;
+		v->power = s_hx.c_low ? POWER_LOW : POWER_HIGH;
+		v->mod = (Modulation_t)(s_hx.c_mod <= MOD_USB ? s_hx.c_mod : MOD_AUTO);
+		v->step = s_hx.c_step < RADIO_StepCount ? s_hx.c_step : v->step;
+		v->squelch = s_hx.c_squelch;
+		v->rx_only = false;
+		v->wfm = false;
+	}
+	if (s_hx.c_mr && s_hx.c_ch >= 0 && vfo_of_channel(&s_slotc.vfo, s_hx.c_ch, s_slotc.name)) {
+		s_slotc.mr = true;
+		s_slotc.ch = s_hx.c_ch;
+	}
+}
+
+static void hx_save(void)
+{
+#if SETTINGS_ENABLE_SAVE
+	uint8_t r[HXREC_LEN], was[HXREC_LEN];
+	HxRec_t h = s_hx;
+	const Vfo_t *v = &s_slotc.vfo;
+	bool same = true;
+
+	h.active_c = false;
+	h.c_mr = s_slotc.mr && s_slotc.ch >= 0;
+	h.c_ch = (int16_t)(h.c_mr ? s_slotc.ch : -1);
+	h.c_freq = v->freq;
+	h.c_tx = v->tx_freq;
+	h.c_rxt = v->rx_tone;
+	h.c_txt = v->tx_tone;
+	h.c_narrow = v->narrow;
+	h.c_low = v->power != POWER_HIGH;
+	h.c_mod = (uint8_t)v->mod;
+	h.c_step = v->step;
+	h.c_squelch = v->squelch;
+	hxrec_pack(&h, r);
+	EXTFLASH_Read(HXREC_AT, was, sizeof was);
+	for (unsigned i = 0; i < HXREC_LEN; i++)
+		same = same && was[i] == r[i];
+	if (gAppsFlashOk && !same)
+		(void)STORE_Put(HXREC_AT, r);
+	hxrec_pack_call(s_call, r);
+	EXTFLASH_Read(HXREC_CALL, was, sizeof was);
+	same = true;
+	for (unsigned i = 0; i < HXREC_LEN; i++)
+		same = same && was[i] == r[i];
+	if (gAppsFlashOk && !same)
+		(void)STORE_Put(HXREC_CALL, r);
+#endif
+}
+
+/* ---- slot C: C = ATIVO copies the active slot there; TROCA C swaps the two (to change C with the usual keys, or to
+ * transmit on it: the keys and PTT act on A or B only) */
+static void slotc_set(void)
+{
+	dw_end();
+	side_save();
+	s_slotc = s_side[s_active];
+	note("C = ATIVO", COLOR_VIOLET);
+	hx_save();
+}
+
+static void slotc_swap(void)
+{
+	Side_t t;
+
+	if (!s_slotc.vfo.freq) {
+		note("C VAZIO: C = ATIVO", COLOR_WARN);
+		RADIO_Beep(400, 120);
+		return;
+	}
+	dw_end();
+	side_save();
+	t = s_side[s_active];
+	s_side[s_active] = s_slotc;
+	s_slotc = t;
+	side_load(s_active);
+	note("TROCOU COM C", COLOR_VIOLET);
+#if SETTINGS_ENABLE_SAVE
+	save_soon();
+#endif
+	hx_save();
+}
+
+/* ---- CW ID's callsign (CALLSIGN, the menu or the link): "" turns CW ID off; else 3 to 10 letters, digits and '/'
+ * (MORSE_IdCallOk). Spaces at the ends are dropped, small letters made capitals. 0, or why not. */
+static const char *put_call(const char *v)
+{
+	char c[HXREC_CALL_MAX + 1u];
+	unsigned n = 0;
+
+	while (*v == ' ')
+		v++;
+	while (v[n] && n <= HXREC_CALL_MAX)
+		n++;
+	while (n && v[n - 1u] == ' ')
+		n--;
+	if (n > HXREC_CALL_MAX)
+		return "10 LETRAS NO MAXIMO";
+	for (unsigned i = 0; i < n; i++)
+		c[i] = v[i] >= 'a' && v[i] <= 'z' ? (char)(v[i] - 32) : v[i];
+	c[n] = 0;
+	if (n && !MORSE_IdCallOk(c))
+		return "INDICATIVO INVALIDO";
+	for (unsigned i = 0; i <= n; i++)
+		s_call[i] = c[i];
+	s_cwid_sent = false;                 /* a new callsign: identify on the next transmission */
+	hx_save();
+	return 0;
+}
+
+/* ---- the priority channel: every PRIO EVERY seconds a 120 ms look (radio/dualwatch.h PRIO_*), while listening or
+ * scanning on the main screen; a signal there holds the radio on it until it has been gone for 2 s */
+static void prio_end(void)
+{
+	if (!PRIO_Peeking())
+		return;
+	PRIO_Reset();
+	gVfo = s_prio_keep;
+	RADIO_Apply();
+	s_redraw = true;
+}
+
+static void prio_tick(bool busy)
+{
+	uint32_t every = s_hx.prio_ch ? (uint32_t)HX_PRIO_S[s_hx.prio_every] * 1000u : 0u;
+
+	switch (PRIO_Tick(every, busy, RADIO_Carrier(), APP_TICK_MS)) {
+	case PRIO_BEGIN: {
+		Vfo_t v = gVfo;
+		if (!vfo_of_channel(&v, s_hx.prio_ch - 1, s_prio_name) || v.freq == gVfo.freq || bc_mode(&v)) {
+			PRIO_Reset();                /* not there, or the radio is on it already */
+			break;
+		}
+		sweep_end();                     /* a scan's fast look gives the receiver back */
+		s_prio_keep = gVfo;
+		v.volume = gVfo.volume;
+		gVfo = v;
+		RADIO_Apply();
+		break;
+	}
+	case PRIO_END:
+		gVfo = s_prio_keep;
+		RADIO_Apply();
+		s_redraw = true;
+		break;
+	case PRIO_HELD:
+		light_wake();
+		s_redraw = true;
+		break;
+	default:
+		break;
+	}
+}
+
+/* ---- LOW POWER: forced, or under 20 % off the charger: the amber frame and the main screen drawn at most twice a
+ * second while nothing changes (main_draw_due); the mini spectrum stops */
+static bool lowpow_on(void)
+{
+	return s_hx.lowpow == HX_LOWPOW_ON
+	       || (s_hx.lowpow == HX_LOWPOW_AUTO && BATTERY_Raw() && BATTERY_Percent() < 20u && !BATTERY_Charging());
+}
+
+/* ---- LAYOUT ESPECTRO: the mini spectrum under the active card, with no watch on (it would need the same receiver).
+ * It sweeps only while the radio is idle on the main screen: no signal, no scan, no transmission, nothing typed, the
+ * screen lit; 4 bars at a time (about 3 ms each, RADIO_ProbeRssi as the SPECTRUM app does), then 500 ms back on the
+ * working frequency, so each bar is new about every 4 s and a call there is missed for at most some 20 ms. */
+static bool spec_shown(void)
+{
+	return s_hx.layout == HX_LAYOUT_SPECTRUM && !gStock.raw[SET_DUAL_WATCH] && !SCAN_Active() && !SCAN_Holding();
+}
+
+static bool spec_idle(void)
+{
+	return spec_shown() && s_screen == SCREEN_MAIN && !s_peek && !PRIO_Peeking() && RADIO_State() == RADIO_RX
+	       && !RADIO_Carrier() && !s_entry_len && !RADIO_MonitorOn() && !s_tscan && !RADIO_OverlayOn() && !s_duty_on
+	       && !s_tail_ms && !s_eot && !s_cwid_on && !bc_mode(&gVfo) && !s_mode[s_active] && s_light_on && !s_asleep
+	       && !lowpow_on() && !RADIO_RxAsleep() && !RADIO_Probing();
+}
+
+static void spec_tick(void)
+{
+	if (!spec_idle()) {
+		if (s_spec_on) {
+			RADIO_ProbeEnd();            /* back on gVfo */
+			s_spec_on = false;
+		}
+		s_spec_rest = 0;
+		return;
+	}
+	if (!s_spec_on) {
+		if ((s_spec_rest = (uint16_t)(s_spec_rest + APP_TICK_MS)) < 500u)
+			return;
+		s_spec_rest = 0;
+		RADIO_ProbeBegin();
+		s_spec_on = true;
+	}
+	for (int i = 0; i < 4; i++) {
+		uint32_t st = RADIO_Steps[gVfo.step], f = gVfo.freq + (uint32_t)((int)s_spec_i - (int)(UI_SPEC_BARS / 2u)) * st;
+		int dbm = FREQ_OK(f) ? (int)RADIO_ProbeRssi(f, 3200) / 2 - 160 : -160;
+		int h = (dbm + 125) / 3;
+		s_spec[s_spec_i] = (uint8_t)(h < 0 ? 0 : h > (int)UI_SPEC_H ? UI_SPEC_H : h);
+		s_spec_i = (uint8_t)((s_spec_i + 1u) % UI_SPEC_BARS);
+	}
+	s_spec_ver++;
+	RADIO_ProbeEnd();
+	s_spec_on = false;
+}
+
+/* ---- CW ID: the callsign in Morse (1000 Hz, 20 WPM) as the voice transmission ends, once every CW ID minutes. It goes
+ * out on the transmission already on the air, through the same tone path as the PTT-ID codes (RADIO_TxTone), before
+ * the down code and the roger; only inside 144-148 and 430-440 MHz and only where the TX lock allows transmitting
+ * (MORSE_IdMay, tests/cwid_host.py and tests/txguard_host.c). Pressing PTT again cuts it. */
+static bool cwid_start(void)
+{
+	uint32_t tf = gVfo.tx_freq ? gVfo.tx_freq : gVfo.freq;   /* radio.c's tx_freq(): where the transmitter is */
+
+	if (!MORSE_IdMay(s_call, tf, RADIO_TxRefusal(), RADIO_State() == RADIO_TX, SYSTEM_Ms(), s_cwid_at, s_cwid_sent,
+	                 HX_CWID_MIN[s_hx.cwid_every < HX_CWID_N ? s_hx.cwid_every : 0]))
+		return false;
+	MORSE_SendStart(&s_cwid, s_call, CWID_WPM, 300);
+	s_cwid_on = true;
+	return true;
+}
+
+static void cwid_stop(void)
+{
+	if (!s_cwid_on)
+		return;
+	s_cwid_on = false;
+	RADIO_TxToneOff();
+}
+
+static void cwid_tick(void)
+{
+	if (!s_cwid_on)
+		return;
+	if (RADIO_State() != RADIO_TX) {     /* the time-out or anything else ended it */
+		s_cwid_on = false;
+		return;
+	}
+	switch (MORSE_SendTick(&s_cwid, APP_TICK_MS)) {
+	case MORSE_ON:
+		(void)RADIO_TxTone(17, (gStock.raw[SET_DTMF_MON] & 2u) != 0);   /* 1000 Hz; heard here with SIDETONE ID */
+		break;
+	case MORSE_OFF:
+		RADIO_TxToneSilence();
+		break;
+	case MORSE_DONE:
+		RADIO_TxToneOff();
+		s_cwid_on = false;
+		s_cwid_sent = true;
+		s_cwid_at = SYSTEM_Ms();
+		s_eot = ptt_id_start(2);         /* then as ever: the down code, the roger and the tail */
+		if (!s_eot)
+			tx_release();
+		break;
+	default:
+		break;
+	}
+}
+
 void APP_Tick(void)
 {
 	KEY_Code_t k;
@@ -5990,9 +6529,11 @@ void APP_Tick(void)
 	}
 	if (ptt) {
 		dw_end();
+		prio_end();                      /* 0.5: PTT transmits on the active slot, never on the priority channel */
 		tscan_stop();
 	}
-	if (ptt && !s_ptt_down && (s_tail_ms || s_eot)) {   /* pressed again during the tail: start over */
+	if (ptt && !s_ptt_down && (s_tail_ms || s_eot || s_cwid_on)) {   /* pressed again during the tail: start over */
+		cwid_stop();                     /* 0.5: and a CW ID going out is cut */
 		s_tail_ms = 0;
 		s_eot = false;
 		DTMFSEQ_Stop();
@@ -6022,9 +6563,11 @@ void APP_Tick(void)
 		if (RADIO_State() == RADIO_TX) {
 			DTMFSEQ_Stop();                /* an up code still going is cut short */
 			RADIO_TxToneOff();
-			s_eot = ptt_id_start(2);
-			if (!s_eot)
-				tx_release();
+			if (!cwid_start()) {           /* 0.5: CW ID first when it is due (cwid_tick goes on as below after it) */
+				s_eot = ptt_id_start(2);
+				if (!s_eot)
+					tx_release();
+			}
 		}
 		gTotTx.tx_refused = gTotTx.tot_hit = false;
 	}
@@ -6037,6 +6580,7 @@ void APP_Tick(void)
 		s_eot = false;
 	} else
 		ptt_id_tick();
+	cwid_tick();
 	if (s_tail_ms && (s_tail_ms = s_tail_ms > APP_TICK_MS ? (uint16_t)(s_tail_ms - APP_TICK_MS) : 0) == 0) {
 		RADIO_EndTx();
 		/* stock 0x01E4FF94: setting 0x15 x 100 ms with the receive audio held off */
@@ -6046,7 +6590,7 @@ void APP_Tick(void)
 		side_switch();                     /* the transmission on the other side is over: back to the selected one */
 		s_tx_swapped = false;
 		if (gStock.raw[SET_DUAL_WATCH] && (s_screen == SCREEN_MAIN || s_ptt_call)) {   /* the reply comes there: listen a moment more */
-			dw_begin();
+			dw_begin(DW_OTHER);
 			s_peek_held = true;
 			DW_HoldOther();
 		}
@@ -6081,7 +6625,7 @@ void APP_Tick(void)
 	/* What is keyed because an app asked for it: not while PTT is held (voice, even under a ptt_stays app) and not
 	 * through the tail or the PTT-ID code after it. That is what the ceiling counts, so the radio's own
 	 * transmissions keep the TX TIMEOUT rule and nothing else (app/apptx.c). */
-	bool app_tx = (s_app != 0 || s_bg != 0) && !s_ptt_down && !s_tail_ms && !s_eot;
+	bool app_tx = (s_app != 0 || s_bg != 0) && !s_ptt_down && !s_tail_ms && !s_eot && !s_cwid_on;
 	if (APPTX_Tick(APP_TICK_MS, app_tx, gStock.raw[SET_TOT])) {
 		gTotTx.tot_hit = gTotTx.tx_refused = true;
 		gTotTx.tx_why = "TX TIME OUT";
@@ -6132,12 +6676,19 @@ void APP_Tick(void)
 	/* Squelch 0 on the active side is a signal that never ends, so dual watch stays on it, as stock does (issue 89).
 	 * A side at squelch 0 that isn't the active one is not jumped to either: it would be noise every time (Sean,
 	 * 2026-12-16). The active side's own squelch: during a peek gVfo holds the other side's. */
-	bool sq_open = !(s_peek ? s_side[s_active].vfo.squelch : gVfo.squelch) || !s_side[s_active ^ 1u].vfo.squelch;
+	bool sq_open = !(s_peek ? s_side[s_active].vfo.squelch : PRIO_Peeking() ? s_prio_keep.squelch : gVfo.squelch)
+	               || !watch_mask();      /* 0.5: no slot left to watch (OFF, squelch 0, broadcast) is the same */
 	/* shown on the main screen: paused by a key entry, a scan, a signal, the 2 s after one... (battery save looks at both
 	 * sides in turn by itself) */
 		s_dw_runs = gStock.raw[SET_DUAL_WATCH] && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
 	            || sq_open || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
+	/* 0.5: the priority channel, while listening or scanning on the main screen with nothing else going on */
+	prio_tick(ptt || RADIO_State() == RADIO_TX || s_tail_ms || s_eot || s_cwid_on || s_peek || s_duty_on
+	          || RADIO_OverlayOn() || RADIO_MonitorOn() || s_tscan || s_entry_len || s_mode[s_active] || cw_shown()
+	          || s_screen != SCREEN_MAIN || SCAN_Holding() || (!PRIO_Peeking() && RADIO_Carrier()) || bc_mode(&gVfo));
+	if (s_c_heard_ms)
+		s_c_heard_ms = s_c_heard_ms > APP_TICK_MS ? (uint16_t)(s_c_heard_ms - APP_TICK_MS) : 0u;
 	if (!s_duty_on && !RADIO_OverlayOn()) /* not while broadcast FM or the APP_RF overlay owns receive */
 		dw_tick(ptt || RADIO_MonitorOn() || sq_open || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]   /* a mode keeps its side */
 		        || !(s_screen == SCREEN_MAIN || (s_screen == SCREEN_APP && dw_in_app()))
@@ -6155,6 +6706,7 @@ void APP_Tick(void)
 		scan_tick();
 	if (!SCAN_Active())
 		sweep_end();
+	spec_tick();                         /* 0.5: LAYOUT ESPECTRO */
 
 	/* battery about once a second, never while transmitting (the voltage sags) */
 	if (RADIO_State() == RADIO_TX) {
@@ -6194,6 +6746,8 @@ void APP_Tick(void)
 	}
 
 	k = key_event();
+	if (k != KEY_INVALID)
+		prio_end();                      /* 0.5: a key acts on the active slot: off the priority channel first */
 #if INPUT_ENABLE
 	INPUT_Tick(gAppsUptimeMs, s_key_held, app_ptt, raw_ptt | s_ptt_filtered);
 	/* a key an app claimed is that app's: it is read through the feature's down() and edges() and goes no further here
@@ -6388,7 +6942,7 @@ void APP_Tick(void)
 #endif
 		/* every screen sleeps the same way (Sean, 2026-11-27); an app keeps running with its screen off */
 		sleep_tick(RF_SessionActive() || UPD_KeepsLight() || ptt || s_key_held != KEY_INVALID || RADIO_State() != RADIO_RX || SCAN_Active() || s_tscan
-		           || s_entry_len || s_eot || s_tail_ms || saving);
+		           || s_entry_len || s_eot || s_tail_ms || s_cwid_on || saving);
 	}
 	if (s_news_ms) {
 		s_news_ms = s_news_ms > APP_TICK_MS ? (uint16_t)(s_news_ms - APP_TICK_MS) : 0;
@@ -6429,7 +6983,7 @@ void APP_Tick(void)
 				if (full) {
 					ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 					UI_TitleBar(s_app->name, "");
-					UI_PrintString("USAR AO LIGAR?", 22, 48, COLOR_TEXT, COLOR_BG, 1);   /* SET AS HOME? */
+					UI_PrintString(LANG_Pt("USAR AO LIGAR?"), 22, 48, COLOR_TEXT, COLOR_BG, 1);   /* SET AS HOME? */
 					UI_PrintString(LANG_Pt("MENU YES   EXIT NO"), 7, 80, COLOR_DIM, COLOR_BG, 1);
 				}
 			} else
@@ -6612,7 +7166,7 @@ static int list_info(int id, int *at)
 	switch (id) {
 	case M_AB:       *at = s_active; return 2;
 	case M_HOME:     *at = HOME_Index(); return HOME_Choices();
-	case M_DW:       *at = (int)watch_mode(); return 3;
+	case M_DW:       *at = (int)watch_mode(); return 4;
 	case M_MEM:      *at = s_mr; return 2;
 	case M_SCANMODE: *at = scanmode_index(); return 3;
 	case M_TSCANSAVE: *at = tsave_index(); return 3;
@@ -6702,6 +7256,11 @@ bool SETLIST_Get(int id, SetRow_t *o)
 		o->kind = SETK_TEXT;
 		o->a = 12;
 		o->value = id == M_NAME ? gRadioName : s_ch_name;
+		return true;
+	case M_CALL:
+		o->kind = SETK_TEXT;
+		o->a = (int)HXREC_CALL_MAX;
+		o->value = s_call;
 		return true;
 	case X_FM:
 		o->a = 64;
@@ -6808,6 +7367,8 @@ static const char *put_other(int id, const char *v)
 #else
 		return "built without saving";
 #endif
+	case M_CALL:
+		return put_call(v);
 	case X_FM:
 		if (!get_dec(v, &d) || d < 6400000 || d > 10800000)
 			return "64 to 108 MHz";

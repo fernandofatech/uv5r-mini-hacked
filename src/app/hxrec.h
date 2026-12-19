@@ -25,7 +25,8 @@ enum { HX_LAYOUT_CARDS = 0, HX_LAYOUT_SPECTRUM, HX_LAYOUT_N };        /* the mai
 enum { HX_LOWPOW_AUTO = 0, HX_LOWPOW_ON, HX_LOWPOW_OFF, HX_LOWPOW_N }; /* AUTO: under 20 % */
 #define HX_PRIO_N  5u                    /* PRIO EVERY: 2, 3, 5, 10, 15 s */
 #define HX_CWID_N  6u                    /* CW ID: off, 5, 10, 15, 20, 30 min */
-#define HX_SCANL_N 3u                    /* radio/scan.h SCAN_LIST_N */
+#define HX_SCANL_N 3u
+#define HX_LANG_N  3u                    /* ui/lang.h LANG_N */                    /* radio/scan.h SCAN_LIST_N */
 
 static const uint8_t HX_PRIO_S[HX_PRIO_N] = { 2, 3, 5, 10, 15 };
 static const uint8_t HX_CWID_MIN[HX_CWID_N] = { 0, 5, 10, 15, 20, 30 };
@@ -43,6 +44,7 @@ typedef struct {
 	int16_t  c_ch;                        /* -1: none */
 	uint32_t c_freq, c_tx;                /* 10 Hz; c_freq 0 = never set (the app copies a side there) */
 	uint16_t c_rxt, c_txt;
+	uint8_t  lang;                        /* ui/lang.h LANG_PT, LANG_EN, LANG_ES; 0 (Portuguese) in a record without it */
 } HxRec_t;
 
 static inline uint8_t hxrec_sum(const uint8_t r[HXREC_LEN])
@@ -94,6 +96,7 @@ static inline void hxrec_pack(const HxRec_t *h, uint8_t r[HXREC_LEN])
 	r[23] = (uint8_t)(h->c_rxt >> 8);
 	r[24] = (uint8_t)h->c_txt;
 	r[25] = (uint8_t)(h->c_txt >> 8);
+	r[26] = h->lang;                     /* byte 26 was 0 in every record written before LANGUAGE: Portuguese */
 	r[31] = hxrec_sum(r);
 }
 
@@ -128,6 +131,7 @@ static inline bool hxrec_unpack(const uint8_t r[HXREC_LEN], HxRec_t *h)
 	v.c_tx = hxrec_u32(r + 18);
 	v.c_rxt = (uint16_t)(r[22] | r[23] << 8);
 	v.c_txt = (uint16_t)(r[24] | r[25] << 8);
+	v.lang = r[26];
 	/* a value out of its range is the default, one by one */
 	for (unsigned i = 0; i < 3u; i++)
 		if (v.slot[i] >= HX_SLOT_N)
@@ -139,6 +143,7 @@ static inline bool hxrec_unpack(const uint8_t r[HXREC_LEN], HxRec_t *h)
 	if (v.cwid_every >= HX_CWID_N) v.cwid_every = h->cwid_every;
 	if (v.c_squelch > 9u) v.c_squelch = h->c_squelch;
 	if (v.c_ch < -1) v.c_ch = -1;
+	if (v.lang >= HX_LANG_N) v.lang = h->lang;
 	*h = v;
 	return true;
 }
