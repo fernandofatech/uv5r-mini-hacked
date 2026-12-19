@@ -11,6 +11,36 @@ void SMETER_Reset(SMeter_t *m)
 	m->n = 0;
 	m->unit = 0xFF;
 	m->open = false;
+	m->peak = 0;
+	m->peak_ms = 0;
+}
+
+uint8_t SMETER_Segs(uint8_t unit)
+{
+	if (unit == 0xFF)
+		return 0;
+	if (unit <= 9u)
+		return (uint8_t)(2u * unit);
+	return unit == 10u ? 19u : (uint8_t)SMETER_SEGS;
+}
+
+/* the peak mark: up at once with the level, down to it SMETER_PEAK_MS after the last rise */
+static void peak_step(SMeter_t *m, uint16_t ms)
+{
+	uint8_t seg = SMETER_Segs(m->unit);
+
+	if (m->unit == 0xFF) {
+		m->peak = 0;
+		m->peak_ms = 0;
+	} else if (seg > m->peak || (seg == m->peak && m->peak_ms)) {
+		m->peak = seg;                   /* a new peak, or the level still at it: held from now */
+		m->peak_ms = SMETER_PEAK_MS;
+	} else if (m->peak_ms > ms) {
+		m->peak_ms = (uint16_t)(m->peak_ms - ms);
+	} else {
+		m->peak = seg;
+		m->peak_ms = 0;
+	}
 }
 
 uint8_t SMETER_Unit(int dbm, bool hf)
@@ -95,6 +125,7 @@ bool SMETER_Step(SMeter_t *m, char *text, int dbm, bool valid, bool open, bool q
 			}
 		}
 	}
+	peak_step(m, ms);
 	SMETER_Text(text, m->unit);
 	return m->unit != was;
 }

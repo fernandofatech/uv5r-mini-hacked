@@ -145,6 +145,43 @@ int main(void)
 	SMETER_Step(&r.m, r.text, -100, 0, 0, 0, 0, 10);
 	CHECK(r.text[0] == 0, "after a reset: nothing (%s)", r.text);
 
+	/* 10. Hacked Edition 0.3: the card's 20 segments follow the steady unit, the peak mark holds 2 s */
+	CHECK(SMETER_Segs(0xFF) == 0 && SMETER_Segs(0) == 0 && SMETER_Segs(5) == 10 && SMETER_Segs(9) == 18
+	      && SMETER_Segs(10) == 19 && SMETER_Segs(11) == 20 && SMETER_Segs(15) == 20, "segments of each unit");
+	start(&r);
+	for (int t = 0; t < 50; t++)
+		step(&r, -73, 1, 1, 1);           /* S9+20: all 20 */
+	CHECK(SMETER_Segs(r.m.unit) == 20 && r.m.peak == 20, "a strong signal: 20 segments and the mark at 20 (%u)", r.m.peak);
+	for (int t = 0; t < 120; t++)
+		step(&r, -121, 1, 1, 1);          /* S5 now, still open: the level falls 3 dB a window */
+	CHECK(r.m.peak == 20, "1.2 s after the fall: the mark is still at 20 (%u)", r.m.peak);
+	for (int t = 0; t < 250; t++)
+		step(&r, -121, 1, 1, 1);
+	CHECK(r.m.peak == SMETER_Segs(r.m.unit) && r.m.peak < 20, "later: the mark has come down to the level (%u, unit %u)",
+	      r.m.peak, r.m.unit);
+	for (int t = 0; t < 30; t++)
+		step(&r, -115, 1, 0, 1);
+	for (unsigned t = 0; t < SMETER_HOLD_MS / 10u + 60u; t++)
+		step(&r, -115, 1, 0, 1);
+	CHECK(r.text[0] == 0 && r.m.peak == 0, "dual watch, squelch closed: no text, no segments, no mark (%u)", r.m.peak);
+	{
+		/* a level on the edge of two units keeps its segments as it keeps its text: no flicker */
+		unsigned seg_changes = 0;
+		uint8_t was;
+		start(&r);
+		for (int t = 0; t < 50; t++)
+			step(&r, -102, 1, 1, 0);
+		was = SMETER_Segs(r.m.unit);
+		for (int t = 0; t < 1000; t++) {
+			step(&r, -102 + (int)(rnd() % 5u) - 2, 1, 1, 0);
+			if (SMETER_Segs(r.m.unit) != was) {
+				seg_changes++;
+				was = SMETER_Segs(r.m.unit);
+			}
+		}
+		CHECK(seg_changes <= 4, "on an edge: the segments changed %u times in 10 s", seg_changes);
+	}
+
 	printf(bad ? "smeter_host: %d FAILED\n" : "smeter_host: all passed\n", bad);
 	return bad != 0;
 }
