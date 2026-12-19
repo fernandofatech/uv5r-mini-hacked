@@ -63,8 +63,34 @@ Version 0.2.2 fixes texts found by going through every screen of 0.2.1 on the ra
 - Smaller: a gap between DW and the S-meter, `ST`/`MONO` in RADIO FM, METEOROLOGIA hints in Portuguese, `EXTERNA` in
   TAREFAS. `tests/hx_text_emu.mjs` reads these texts back from the built image in the emulator.
 
+Version 0.3, "Cara nova", changes only how the screens look; no key does anything new and the TX lock is the same:
+
+- **The main screen in cards.** The side the keys act on is a large card: its badge, `VFO · 2M` or the channel and
+  its zone, RX and the S-units at the right, the frequency in smooth 20-pixel digits with the last two smaller
+  (`146.520 00`), and chips in fixed places for mode, tone, shift and power. The other side is a compact card on one
+  line. **SEM TX** in amber takes the power chip's place on any frequency outside 144-148 and 430-440 MHz.
+- **A 20-segment S-meter** on the card, with a peak mark that stays 2 s. It follows the same steady reading as 0.2.1:
+  held 1.5 s, blank under DW or scan with the squelch closed (`tests/smeter_host.py`).
+- **Top bar:** the radio's name in the middle and the battery's percentage in its outline, green from 80 %, amber
+  from 31 %, red below.
+- **A hints bar** at the bottom of the main screen and the menu, with the keys that work now (`MENU  0-9 Freq  # F`);
+  a message covers it for 3 s.
+- **Transmitting** shows its own screen: the time, the microphone meter and the TOT bar (`de 2:00`, the last seconds
+  in red). **A refused PTT** says why in full, for as long as PTT is held and 3 s after: `450,000 MHz está fora das
+  faixas de radioamador do Brasil (144-148 e 430-440 MHz).`
+- **A box for the held-digit shortcuts** (1 step, 2 A/B, 3 VFO/MR, 6 power, 7 VOX, 8 dual watch, 9 monitor) with the
+  new value.
+- **Lowercase and accents** in the 5 x 7 font, and the frequency in **HX Digitos**, a tightened rendering of
+  JetBrains Mono Bold made by `tools/mkfont4.py` (SIL Open Font License 1.1, [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md)).
+- **Themes:** MENU › SISTEMA › TEMA picks Escuro, Dia, Noite vermelha, Cyber or one of ten single-colour tints. The
+  palette has 14 colours now (theme record version 4; the 10-colour record of 0.2 is still read).
+
+The card layout is inspired by the layout of Ferrite (ferritefw.dev); none of its code or assets are used. The plan
+and the mock-ups are in [docs/ferrite-estudo.md](docs/ferrite-estudo.md).
+
 Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). 0.2.1 was gone through screen by screen on it over the
-cable; 0.2.2 is tested on the PC and in the emulator only so far.
+cable; 0.2.2 and 0.3 are tested on the PC and in the emulator only so far (`python3 tests/ui_preview.py` draws every
+new screen).
 
 ### Flashing (only with the cable)
 
