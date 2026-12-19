@@ -60,4 +60,23 @@ enum { MORSE_SRC_CARRIER = 0, MORSE_SRC_TONE };
 extern uint8_t  gMorseSource;
 extern uint16_t gMorseToneLevel;
 
+/* ---- CW ID (Hacked Edition 0.5): the station's callsign in Morse at the end of a voice transmission, once the
+ * interval has gone by since the last one (the first transmission after power-on included). Sent as a tone (MCW) on
+ * the transmission that is already on the air: app.c keeps the transmitter on through the existing tail and keys the
+ * tone generator (RADIO_TxPitch); no new transmit path, and only where both checks below say yes: the band (here,
+ * fixed to the Brazilian amateur bands) and the TX lock's own check of the frequency (RADIO_TxRefusal() == 0, that is
+ * TXLOCK_Check). Nothing at all with no callsign. tests/cwid_host.py and tests/txguard_host.c check it. */
+#define CWID_WPM     20u
+#define CWID_HZ      800u
+#define CWID_CALL_MAX 10u
+bool MORSE_IdBandOk(uint32_t freq);         /* 10 Hz units: 144.000-148.000 or 430.000-440.000 MHz */
+/* a callsign it may send: 3 to CWID_CALL_MAX characters, letters, digits and '/', starting with a letter or digit */
+bool MORSE_IdCallOk(const char *call);
+/* the interval (minutes, 0 = off) has gone by since last_ms, or nothing was sent since power-on */
+bool MORSE_IdDue(uint32_t now_ms, uint32_t last_ms, bool sent, uint8_t every_min);
+/* All of it: may the ID go out now at the end of this transmission on tx_freq? refusal is the TX lock's answer for
+ * tx_freq (0 = allowed); transmitting: the radio is on the air now (the voice transmission, before its tail). */
+bool MORSE_IdMay(const char *call, uint32_t tx_freq, const char *refusal, bool transmitting, uint32_t now_ms,
+                 uint32_t last_ms, bool sent, uint8_t every_min);
+
 #endif

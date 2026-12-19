@@ -243,3 +243,38 @@ uint8_t MORSE_DecWpm(const MorseDec_t *d)
 {
 	return (uint8_t)(1200u / (d->dot ? d->dot : 1u));
 }
+
+/* ---- CW ID (Hacked Edition 0.5) */
+bool MORSE_IdBandOk(uint32_t f)
+{
+	return (f >= 14400000u && f <= 14800000u) || (f >= 43000000u && f <= 44000000u);
+}
+
+bool MORSE_IdCallOk(const char *c)
+{
+	unsigned n = 0;
+
+	if (!c)
+		return false;
+	for (; c[n]; n++) {
+		char x = c[n];
+		bool ok = (x >= 'A' && x <= 'Z') || (x >= '0' && x <= '9') || (x == '/' && n);
+		if (!ok || n >= CWID_CALL_MAX)
+			return false;
+	}
+	return n >= 3u;
+}
+
+bool MORSE_IdDue(uint32_t now_ms, uint32_t last_ms, bool sent, uint8_t every_min)
+{
+	if (!every_min)
+		return false;
+	return !sent || now_ms - last_ms >= (uint32_t)every_min * 60000u;
+}
+
+bool MORSE_IdMay(const char *call, uint32_t tx_freq, const char *refusal, bool transmitting, uint32_t now_ms,
+                 uint32_t last_ms, bool sent, uint8_t every_min)
+{
+	return transmitting && !refusal && MORSE_IdCallOk(call) && MORSE_IdBandOk(tx_freq)
+	       && MORSE_IdDue(now_ms, last_ms, sent, every_min);
+}

@@ -10,6 +10,7 @@
 
 #include "radio/txguard.h"
 #include "radio/brband.h"
+#include "radio/morse.h"
 
 #if TXLOCK_REGION != 4 || TXLOCK_UNLOCK != 0
 #error "build this test as the Hacked Edition: TXLOCK_REGION=4, TXLOCK_UNLOCK=0"
@@ -273,6 +274,26 @@ int main(void)
 		RADIO_EndTx();
 		OK(ptt(43910000u, 43410000u), "PTT on 439.100 with -5 MHz keys");
 		RADIO_EndTx();
+	}
+
+	/* Hacked Edition 0.5, CW ID: it goes out only on a transmission the lock allowed, and only inside 144-148 and
+	 * 430-440 MHz, whatever the lock would allow (it is one more check, never one less) */
+	{
+		unsigned bad = 0, sent = 0;
+		for (unsigned i = 0; i < N(ALLOWED); i++)
+			OK(MORSE_IdMay("PY2ABC", ALLOWED[i], RADIO_TxRefusalAt(ALLOWED[i]), true, 1000u, 0u, false, 10u),
+			   "CW ID at %u: sent", ALLOWED[i]);
+		for (unsigned i = 0; i < N(REFUSED); i++)
+			OK(!MORSE_IdMay("PY2ABC", REFUSED[i], RADIO_TxRefusalAt(REFUSED[i]), true, 1000u, 0u, false, 10u),
+			   "CW ID at %u: not sent", REFUSED[i]);
+		for (uint32_t f = 2600000u; f <= 130000000u; f += 1250u) {
+			bool may = MORSE_IdMay("PY2ABC", f, RADIO_TxRefusalAt(f), true, 1000u, 0u, false, 10u);
+			sent += may;
+			bad += may && (RADIO_TxRefusalAt(f) || !((f >= 14400000u && f <= 14800000u) || (f >= 43000000u && f <= 44000000u)));
+		}
+		OK(sent && !bad, "CW ID swept 26-1300 MHz: only where the lock allows and inside the bands (%u wrong)", bad);
+		OK(!MORSE_IdMay("", 14552000u, RADIO_TxRefusalAt(14552000u), true, 1000u, 0u, false, 10u),
+		   "CW ID with no callsign: nothing");
 	}
 
 	printf("%d checks passed, %d failed\n", passed, fails);
