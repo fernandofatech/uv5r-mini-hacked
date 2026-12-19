@@ -1,0 +1,34 @@
+{
+  "name": "UV-5R Mini Hacked Edition",
+  "short": "UV-5R Mini HX",
+  "home_label": "Página inicial do UV-5R Mini Hacked Edition",
+  "description": "Firmware aberto em português para o Baofeng UV-5R Mini, com transmissão só nas faixas de radioamador do Brasil (144-148 e 430-440 MHz). Manual, instalação, versões e vídeos.",
+  "url": "https://fernandofatech.github.io/uv5r-mini-hacked/",
+  "repo": "fernandofatech/uv5r-mini-hacked",
+  "accent": "#4da3ff",
+  "theme_color": "#0b0e13",
+  "year": "2026",
+  "credit": "Hacked Edition por Fernando Moretes, PU2TQF, sobre o <a href=\"https://github.com/MegaTheLEGEND/Open-UV5R-Mini\" rel=\"noopener\" target=\"_blank\">Open UV-5R Mini</a> de MegaTheLEGEND e colaboradores (MIT com Commons Clause). Sem relação com a Baofeng.",
+  "footer_note": "Layout das telas e esquema de teclas inspirados no Ferrite (ferritefw.dev); nenhum código, arte ou texto dele é usado. Use por sua conta e risco: gravar firmware pode deixar o rádio sem funcionar.",
+  "nav": [
+    {"key": "inicio", "label": "Início", "href": "index.html"},
+    {"key": "instalar", "label": "Instalar", "href": "instalar.html"},
+    {"key": "manual", "label": "Manual", "href": "manual/index.html"},
+    {"key": "versoes", "label": "Versões", "href": "versoes.html"},
+    {"key": "videos", "label": "Vídeos", "href": "videos.html"},
+    {"key": "creditos", "label": "Créditos", "href": "creditos.html"}
+  ],
+  "projects": [
+    {"name": "UV-32 Hacked Edition", "url": "https://fernandofatech.github.io/wavex-uv32-hacked/"},
+    {"name": "ESP32 MMDVM Hotspot CE", "url": "https://hotspot.moretes.com"},
+    {"name": "QRV Radio (DM-1701)", "url": "https://qrv-radio.moretes.com/"},
+    {"name": "Escuta Aberta", "url": "https://escuta.moretes.com"},
+    {"name": "Atalaia", "url": "https://atalaia.moretes.com"}
+  ],
+  "social": [
+    {"name": "fernando.moretes.com", "url": "https://fernando.moretes.com"},
+    {"name": "QRZ: PU2TQF", "url": "https://www.qrz.com/db/PU2TQF"},
+    {"name": "GitHub", "url": "https://github.com/fernandofatech"},
+    {"name": "LinkedIn", "url": "https://www.linkedin.com/in/fernando-francisco-azevedo/"}
+  ]
+}
