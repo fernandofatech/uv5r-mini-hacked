@@ -1,5 +1,6 @@
 # CI da Hacked Edition: em todo push e pull request compila o firmware NRFB com o pi32v2-llvm fixado (o mesmo de
 # release.yml e pages.yml) e roda os testes de PC que não precisam do site em wasm (esses ficam no pages.yml).
+# rf_example_host.mjs e pin_example_host.mjs precisam do compilador da página (build/site): rodam no pages.yml.
 # Sobe só o firmware-nrfb.bin como artefato, nunca um .ufw: o .ufw leva o firmware de fábrica da Baofeng.
 # Não publica nada: versões continuam sendo feitas à mão (tags hx-*).
 name: HX CI
@@ -89,8 +90,6 @@ jobs:
             python3 tests/serialguard_host.py
             python3 tests/cw_keyer_host.py
             python3 tests/cw_app_host.py
-            node tests/rf_example_host.mjs
-            node tests/pin_example_host.mjs
             node tests/cps_host.mjs
             node tests/fontpack_host.mjs
             python3 tests/fontpack_c_host.py
@@ -108,7 +107,7 @@ jobs:
             python3 tests/trim_wire_host.py
             python3 tests/nrfb_regs_host.py
           LISTA
-          if [ -n "$falhas" ]; then printf "Falharam:$falhas\n"; exit 1; fi
+          if [ -n "$falhas" ]; then printf 'Falharam:%b\n' "$falhas"; exit 1; fi
 
       - uses: actions/upload-artifact@v4
         with:
