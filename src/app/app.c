@@ -3632,8 +3632,21 @@ static void bg_tick(void)
 			gMonBt = 0;
 		BT_Init(gMonBt ? MON_BtReceive : 0);
 	}
-	if (gMonBt < 2 && gMonBt != s_bt_on && !CRASH_Safe())   /* BT SERIAL's 9 */
-		s_bt_on = gMonBt;
+	{
+		/* Hacked Edition 0.3.1: only BT SERIAL's 9 (and the menu, bt_switch) changes BLUETOOTH. Another app that turns
+		 * the link on (NEAR RPTRS: gMonBt = 1) gets it as 2, on by itself and off by itself 5 min after it is left
+		 * alone, and the setting stays as it was (seen on the radio: NEAR RPTRS turned BLUETOOTH to LIG, saved).
+		 * One tick after BT SERIAL closes still counts as its own, for a 9 just before EXIT. */
+		static bool ser;
+		bool ser_now = s_app && s_app == MODULES_Find(MOD_BTSERIAL);
+
+		if (ser_now || ser) {
+			if (gMonBt < 2 && gMonBt != s_bt_on && !CRASH_Safe())   /* BT SERIAL's 9 */
+				s_bt_on = gMonBt;
+		} else if (gMonBt == 1 && !s_bt_on)
+			gMonBt = 2;
+		ser = ser_now;
+	}
 	bt_pair_tick();
 #endif
 	if (s_bg)
