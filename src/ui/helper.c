@@ -6,20 +6,38 @@
 #include "ui/font.h"
 #if !CORE_BUILD
 #include "ui/userfont.h"          /* the system font: the core image has the built-in one only */
+#include "ui/font_ext.h"          /* Hacked Edition 0.3: lowercase and accents, the system's only */
 #endif
 #include "app/monitor.h"
 
 static void draw_char(char c, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
 {
+#if CORE_BUILD
 	if (c >= 'a' && c <= 'z')
 		c -= 'a' - 'A';
 	if (c < FONT_FIRST || c > FONT_LAST)
 		c = '?';
-#if !CORE_BUILD
+#else
+	/* Hacked Edition 0.3: a small letter, an accent or a sign of ui/font_ext.h has a glyph of its own. A system font
+	 * from a slot has capitals only: a small letter goes through it as its capital, as before; an accent does not. */
+	const uint8_t *ext = FONT_ExtGlyph((uint8_t)c), *sg = 0;
 	uint8_t  sw, sh;
-	const uint8_t *sg = UFONT_SysGlyph(c, &sw, &sh);   /* a slot used as the system font, if any */
+	if (!ext || (c >= 'a' && c <= 'z')) {
+		char up = c >= 'a' && c <= 'z' ? (char)(c - ('a' - 'A')) : c;
+		if (up < FONT_FIRST || up > FONT_LAST)
+			up = '?';
+		sg = UFONT_SysGlyph(up, &sw, &sh);   /* a slot used as the system font, if any */
+		if (sg || !ext) {
+			c = up;
+			ext = 0;
+		}
+	}
 #endif
-	const uint8_t *glyph = gFont5x7[c - FONT_FIRST];
+	const uint8_t *glyph =
+#if !CORE_BUILD
+		ext ? ext :
+#endif
+		gFont5x7[c - FONT_FIRST];
 #if MON_ENABLE
 	MON_Char(c, x, y, scale);            /* what the screen says, for the PC (!screen) */
 #endif

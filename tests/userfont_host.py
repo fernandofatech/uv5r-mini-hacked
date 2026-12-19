@@ -27,7 +27,7 @@ def build():
                         '-DPROGRAM_HOST_TEST', '-I', SRC,
                         os.path.join(ROOT, 'tests', 'userfont_host.c'),
                         os.path.join(SRC, 'ui', 'theme.c'), os.path.join(SRC, 'ui', 'userfont.c'),
-                        os.path.join(SRC, 'ui', 'helper.c'), os.path.join(SRC, 'ui', 'font.c'),
+                        os.path.join(SRC, 'ui', 'helper.c'), os.path.join(SRC, 'ui', 'font.c'), os.path.join(SRC, 'ui', 'font_ext.c'),
                         os.path.join(SRC, 'app', 'remset.c'), os.path.join(SRC, 'app', 'program.c'),
                         os.path.join(SRC, 'app', 'serial.c'), os.path.join(SRC, 'app', 'serialguard.c'),
                         os.path.join(SRC, 'store', 'settings.c'), os.path.join(SRC, 'radio', 'tones.c'),
