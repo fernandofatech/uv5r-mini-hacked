@@ -4112,6 +4112,8 @@ static bool key_holds(KEY_Code_t k)
 {
 	if (k == KEY_STAR || k == KEY_ACT_LAMP)
 		return true;
+	if (s_screen == SCREEN_APP && k == KEY_HASH && !gTextActive)
+		return true;                     /* Hacked Edition 0.3.1: tapped, the app's #; held, F */
 	if (s_screen == SCREEN_MENU && k == KEY_ACT_EXIT)
 		return menu_on_app() && !s_menu_del && !s_menu_num_len;
 	return s_screen == SCREEN_MAIN && (KEY_Digit(k) >= 0 || k == KEY_HASH || (k == KEY_ACT_AB && s_key_act[K_AB])
@@ -4248,7 +4250,8 @@ static const char HELP_MENU[] =
 
 /* added under every app's own */
 static const char HELP_APP[] =
-	"#  F LIGA/DESL\n"
+	"SEGURE #  F LIGA/DESL\n"
+	"F SETAS  # E *\n"
 	"LAMP  LUZ";
 
 /* BUTTON MAP's buttons as rows of the help. app 0: every one that does something, as on the main screen; else only
@@ -6325,8 +6328,11 @@ void APP_Tick(void)
 				s_help_top++;
 				s_redraw = true;
 			}
-		} else if (k == KEY_HASH && !gTextActive)
+		} else if (k == KEY_HASH && !gTextActive && s_screen != SCREEN_APP)
 			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
+		else if (k == KEY_LONG(KEY_HASH) && !gTextActive && s_screen == SCREEN_APP)
+			s_fkey = !s_fkey;                    /* Hacked Edition 0.3.1: in an app # held is F, # tapped the app's # (CALC
+			                                      * "# CLEAR" and the others said # and got F, seen on the radio) */
 		else if (s_screen == SCREEN_MAIN)
 			key_main(k);
 		else if (s_screen == SCREEN_APP) {

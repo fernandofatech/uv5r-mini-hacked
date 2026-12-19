@@ -109,7 +109,7 @@ static void say(const char *t, bool warn)
 
 static void hint(void)
 {
-	copy(s_f.bottom, s_seek ? "PROCURANDO..." : "=BUSCA A/B RDS * F+UP", sizeof s_f.bottom);
+	copy(s_f.bottom, s_seek ? "PROCURANDO..." : "=BUSCA A/B RDS *# VOL", sizeof s_f.bottom);
 	s_f.bottom_warn = false;
 }
 
@@ -345,7 +345,7 @@ static void start(uint32_t mode)
 	if (!s_ok)
 		say(FMRX_TooFast() ? "RELOGIO FM ERRADO" : "FM NAO INICIOU", true);
 	else if (!(mode & FMRX_RX))
-		copy(s_f.bottom, "1KHZ TONE VOL * F+UP", sizeof s_f.bottom);
+		copy(s_f.bottom, "TOM 1KHZ  *# VOLUME", sizeof s_f.bottom);
 	else
 		hint();
 	draw(false);
@@ -676,5 +676,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   SINTONIA\n0-9     FREQUENCIA\n=       BUSCA LIG/DESL\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B     PAGINA RDS\nEXIT    SAIR", 0 };
+const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   SINTONIA\n0-9     FREQUENCIA\n=       BUSCA LIG/DESL\n" APP_FMTX_HELP "*       VOLUME -\n#       VOLUME +\nA/B     PAGINA RDS\nEXIT    SAIR", 0 };
 #endif
