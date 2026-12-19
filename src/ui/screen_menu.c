@@ -14,7 +14,11 @@
 #define MENU_GAP_Y(r)  (MENU_ROW_Y(r) + 9) /* the 1-pixel gap under row r: 24, 36, ... */
 #define MENU_RULE_Y    98                  /* the line under the list */
 #define MENU_VALUE_Y   99                  /* the value, with the note's line under it */
-#define MENU_VALUE_H   29                  /* down to the bottom of the panel */
+#define MENU_VALUE_H   19                  /* down to the hints bar (Hacked Edition 0.3, UI_HINT_LINE) */
+
+/* Hacked Edition 0.3: the hints bar under the value, browsing and changing a value */
+static const char HINT_MOVE[] = "\200\201  MENU Abre  EXIT Sai";
+static const char HINT_EDIT[] = "\200\201 Muda  MENU Grava";
 
 static unsigned text_len(const char *s)
 {
@@ -74,7 +78,7 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 	if (all) {
 		/* The screen is not cleared first: the bar, the seven rows with their gaps, the rule and the value area between
 		 * them cover every row of the panel (0-10 the bar, 11-12 under it, 13-95 the rows and their gaps, 96-97 above
-		 * the rule, 99-127 the value), so a new page is drawn over the old one. Clearing first made the screen flicker
+		 * the rule, 99-117 the value, 118-127 the hints), so a new page is drawn over the old one. Clearing first made the screen flicker
 		 * (2026-12-05). */
 		UI_TitleBar(title, 0);
 		ST7735S_FillRect(0, (uint8_t)UI_BAR_H, 128, 2, COLOR_BG);            /* under the bar */
@@ -90,7 +94,7 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 		for (int r = 0; r < UI_MENU_ROWS; r++) {
 			uint8_t y = (uint8_t)MENU_ROW_Y(r);
 			bool sel = m->top + r == m->sel;
-			uint16_t bg = sel ? COLOR_ACCENT : COLOR_BG;
+			uint16_t bg = sel ? COLOR_ACCENT : COLOR_BG, fg = sel ? COLOR_BG : COLOR_TEXT;   /* 0.3: dark on the accent */
 
 			if (!all && m->top == s_menu_drawn.top && !sel && s_menu_drawn.top + r != s_menu_drawn.sel)
 				continue;                  /* not a row that changed: neither the one selected now nor the one before */
@@ -99,11 +103,11 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 				continue;                  /* past the last item: only its background, so the rows of a longer page before it are cleared */
 			if (m->num[r])
 				UI_PrintString(UI_FormatDec(n, m->num[r], 2), 3, y,
-				               sel ? COLOR_TEXT : m->hidden[r] ? COLOR_WARN : COLOR_DIM, bg, 1);
-			UI_PrintString(m->name[r] ? LANG_Pt(m->name[r]) : "", m->num[r] ? 22 : 6, y, COLOR_TEXT, bg, 1);   /* no number: from the left */
+				               sel ? fg : m->hidden[r] ? COLOR_WARN : COLOR_DIM, bg, 1);
+			UI_PrintString(m->name[r] ? LANG_Pt(m->name[r]) : "", m->num[r] ? 22 : 6, y, fg, bg, 1);   /* no number: from the left */
 			if (m->right[r])
 				UI_PrintString(m->right[r], (uint8_t)(125 - 6 * text_len(m->right[r])), y,
-				               sel ? COLOR_TEXT : COLOR_DIM, bg, 1);
+				               sel ? fg : COLOR_DIM, bg, 1);
 		}
 	}
 
@@ -114,21 +118,23 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 		uint8_t up = *note ? 5 : 0;
 
 		ST7735S_FillRect(0, (uint8_t)MENU_VALUE_Y, 128, MENU_VALUE_H, COLOR_BG);   /* everything below the rule */
-		if (len <= 10) {
+		/* Hacked Edition 0.3: the value in 99-117 (large when it fits and there is no note), the hints bar under it */
+		if (len <= 10 && !up) {
 			uint8_t x = (uint8_t)((128 - 12 * len) / 2);
-			UI_PrintString(value, x, (uint8_t)(107 - up), fg, COLOR_BG, 2);
+			UI_PrintString(value, x, 100, fg, COLOR_BG, 2);
 			if (m->cursor >= 0)
-				ST7735S_FillRect((uint8_t)(x + 12 * m->cursor), 123, 10, 2, COLOR_TEXT);
+				ST7735S_FillRect((uint8_t)(x + 12 * m->cursor), 115, 10, 2, COLOR_TEXT);
 		} else {
 			uint8_t x = (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0);
-			UI_PrintString(value, x, (uint8_t)(110 - up), fg, COLOR_BG, 1);
+			UI_PrintString(value, x, (uint8_t)(up ? 100 : 105), fg, COLOR_BG, 1);
 			if (m->cursor >= 0)
-				ST7735S_FillRect((uint8_t)(x + 6 * m->cursor), 119, 5, 1, COLOR_TEXT);
+				ST7735S_FillRect((uint8_t)(x + 6 * m->cursor), (uint8_t)(up ? 108 : 113), 5, 1, COLOR_TEXT);
 		}
 		if (up) {
 			len = text_len(note);
-			UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 119, COLOR_DIM, COLOR_BG, 1);
+			UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 109, COLOR_DIM, COLOR_BG, 1);
 		}
+		UI_HintBar(m->edit ? HINT_EDIT : HINT_MOVE);
 	}
 
 	s_menu_drawn.ok = true;

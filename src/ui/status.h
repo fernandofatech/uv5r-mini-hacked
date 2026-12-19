@@ -46,6 +46,12 @@ void UI_StatusRefresh(void);
 void UI_StatusHide(void);
 
 void UI_DrawFKey(uint8_t what);
+
+/* Hacked Edition 0.3: the hints bar at the bottom of the main screen and the menu, a line at y 118 and the keys that
+ * work now under it: pairs split by two spaces, each a key (up to its first space) in the text's colour and what it
+ * does dimmer ("MENU Ok  EXIT Volta"); ui/font_ext.h's arrows (0x80-0x83) for the arrow keys. */
+#define UI_HINT_LINE 118u
+void UI_HintBar(const char *text);
 void UI_DrawBattery(const UiStatus_t *s);
 
 #endif

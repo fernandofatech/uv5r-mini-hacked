@@ -39,10 +39,11 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     exe = os.path.join(OUT, 'ui_preview.exe')
     subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror',
-                    '-Wno-attributes', '-I', os.path.join(ROOT, 'tests', 'stubs'), '-I', SRC,
+                    '-Wno-attributes', '-DTHEME_DYNAMIC', '-I', os.path.join(ROOT, 'tests', 'stubs'), '-I', SRC,
                     os.path.join(ROOT, 'tests', 'ui_preview.c'), os.path.join(SRC, 'ui', 'screen_main.c'), os.path.join(SRC, 'ui', 'screen_menu.c'),
                     os.path.join(SRC, 'ui', 'screen_apps.c'), os.path.join(SRC, 'ui', 'status.c'),
                     os.path.join(SRC, 'ui', 'helper.c'), os.path.join(SRC, 'ui', 'font.c'),
+                    os.path.join(SRC, 'ui', 'font_ext.c'), os.path.join(SRC, 'ui', 'font4.c'), os.path.join(SRC, 'ui', 'digits.c'),
                     os.path.join(SRC, 'ui', 'userfont.c'),
                     os.path.join(SRC, 'ui', 'icons.c'), os.path.join(SRC, 'ui', 'lang.c'), os.path.join(SRC, 'ui', 'welcome.c'), os.path.join(SRC, 'ui', 'smeter.c'),
                     os.path.join(SRC, 'app', 'weather.c'), os.path.join(SRC, 'app', 'heard.c'),

@@ -3,10 +3,11 @@
  *   y 0-10    title bar: the page ("MENU", "CHANNEL", ...) and, at the right, the selected item's number out of the
  *             total ("05/43") or the number being typed
  *   y 13-96   UI_MENU_ROWS rows: item number, name, and small text at the right (a section's number range); the
- *             selected row highlighted; hidden items' numbers in yellow
+ *             selected row highlighted (dark text on the accent); hidden items' numbers in yellow
  *   y 98      rule
- *   y 100-127 the selected item's value, large if it fits (green while it is being changed), with a cursor under one
+ *   y 99-117  the selected item's value, large if it fits (green while it is being changed), with a cursor under one
  *             character while a name is edited
+ *   y 118-127 Hacked Edition 0.3: the hints bar (ui/status.h): the keys that work now
  *
  * The app fills a UiMenu_t and calls UI_MenuDraw; nothing here reads the radio, so the screen can be drawn on the
  * PC (tests/ui_preview.py). */

@@ -44,7 +44,7 @@ void UI_WelcomeDraw(const char *version)
 	UI_PrintString("PU2TQF", 10, 8, COLOR_TEXT, COLOR_BG, 3);
 	/* the edition: a blue tag and the words */
 	rounded(10, 36, 17, 11, COLOR_ACCENT, COLOR_BG);
-	UI_PrintString("HX", 13, 38, COLOR_TEXT, COLOR_ACCENT, 1);
+	UI_PrintString("HX", 13, 38, COLOR_BG, COLOR_ACCENT, 1);   /* 0.3: dark on the accent, as a selected row */
 	UI_PrintString("HACKED EDITION", 32, 38, COLOR_DIM, COLOR_BG, 1);
 	/* the tune as Morse: dit dit dit dah, then V large */
 	rounded(6, 54, 116, 33, COLOR_BAR, COLOR_BG);

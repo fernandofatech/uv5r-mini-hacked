@@ -216,3 +216,26 @@ void UI_StatusHide(void)
 {
 	s_bar = false;
 }
+
+/* Hacked Edition 0.3: the hints bar (ui/status.h) */
+void UI_HintBar(const char *t)
+{
+	char c[2] = { 0, 0 };
+	uint8_t x = 1;
+	bool key = true;
+
+	ST7735S_FillRect(0, UI_HINT_LINE, LCD_WIDTH, 1, COLOR_BAR);
+	ST7735S_FillRect(0, (uint8_t)(UI_HINT_LINE + 1u), LCD_WIDTH, (uint8_t)(LCD_HEIGHT - UI_HINT_LINE - 1u), COLOR_BG);
+	for (; t && *t && x + 6u <= LCD_WIDTH; t++) {
+		if (*t == ' ') {
+			bool pair = t[1] == ' ';     /* two spaces: the next pair, its key first */
+			key = pair;
+			x = (uint8_t)(x + (pair ? 3u : 6u));
+			if (pair)
+				t++;
+			continue;
+		}
+		c[0] = *t;
+		x = UI_PrintString(c, x, (uint8_t)(UI_HINT_LINE + 2u), key ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 1);
+	}
+}

@@ -36,7 +36,7 @@ static const Lang_t T[] = {
 	{ "SLEEP NOW", "DORMIR AGORA" }, { "TASK MANAGER", "TAREFAS" }, { "REGION", "REGIAO" }, { "TX LOCK", "TRAVA TX" },
 	{ "PC INSTALL", "INSTALAR PC" }, { "BATT RESET", "ZERAR BAT" }, { "WELCOME", "ABERTURA" },
 	{ "AUTO SHIFT", "DESVIO AUTO" }, { "SCREEN+TUNE", "TELA E SOM" }, { "SCREEN ONLY", "SO TELA" },
-	{ "BAND", "FAIXA" }, { "BAND SCAN", "VARRE FAIXA" },
+	{ "BAND", "FAIXA" }, { "BAND SCAN", "VARRE FAIXA" }, { "THEME", "TEMA" },
 	/* the system's own apps */
 	{ "FM RADIO", "RADIO FM" }, { "WEATHER", "METEOROLOGIA" }, { "HEARD", "OUVIDOS" },
 	{ "SYSTEM INFO", "INFO SISTEMA" },

@@ -8,6 +8,9 @@
 #include "ui/screen_menu.h"
 #include "ui/screen_apps.h"
 #include "ui/theme.h"
+#include "ui/theme_presets.h"
+#include "ui/font4.h"
+#include "store/name.h"
 #include "ui/status.h"
 #include "ui/helper.h"
 #include "ui/welcome.h"
@@ -23,6 +26,10 @@
 void EXTFLASH_Read(uint32_t addr, uint8_t *b, uint32_t n) { (void)addr; memset(b, 0xFF, n); }
 unsigned THEME_FontGet(void) { return 0; }
 unsigned THEME_SysFontGet(void) { return 0; }
+/* built with THEME_DYNAMIC: the colors come from here, a preset at a time (ui/theme_presets.h) */
+uint16_t gTheme[THEME_COUNT];
+static void theme(unsigned p) { for (unsigned i = 0; i < THEME_COUNT; i++) gTheme[i] = THEME_PresetColor(p, i); }
+char gRadioName[16] = "PY2ABC";          /* a made-up callsign in the middle of the bar */
 
 bool test_pins[128];
 static uint16_t fb[LCD_HEIGHT][LCD_WIDTH];
@@ -130,20 +137,274 @@ static void side(UiSide_t *s, uint32_t f, const char *label, int tone_kind, cons
 	s->meter = -1;
 }
 
+/* ---------------------------------------------------------------- Hacked Edition 0.3: the card layout's screens */
+static int same_as_full(const UiMain_t *v, const char *what)
+{
+	static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
+
+	memcpy(keep, fb, sizeof fb);
+	memset(fb, 0xAA, sizeof fb);
+	UI_MainDraw(v, true);
+	if (memcmp(keep, fb, sizeof fb)) {
+		printf("FAIL: %s: drawn by changes, not the same as drawn whole\n", what);
+		return 1;
+	}
+	return 0;
+}
+
+static void v03_home(UiMain_t *v)
+{
+	memset(v, 0, sizeof *v);
+	side(&v->side[0], 14652000u, "", UI_TONE_CTCSS, "88.5");
+	strcpy(v->side[0].band, "2M");
+	v->side[0].high_power = true;
+	side(&v->side[1], 43950000u, "012 \xB7 RPT", UI_TONE_NONE, "");
+	strcpy(v->side[1].big, "RPT SBC");
+	v->side[1].shift = -1;
+	v->side[1].shift_khz = 5000;
+	v->dual_watch = true;
+	v->pct = 84;
+	v->battery = 4;
+	v->sunit = 0xFF;
+	v->hint = UI_HINT_VFO;
+	v->bottom_color = COLOR_DIM;
+	v->tot_s = 120;
+	v->txf = 14652000u;
+}
+
+static int v03_scenes(const char *dir)
+{
+	static const char *const THEMES[] = { "escuro", "dia", "noite", "cyber", "fosforo" };
+	char path[512];
+	int fails = 0;
+	UiMain_t v, w;
+
+	for (unsigned t = 0; t < 5; t++) {
+		theme(t < 4 ? t : THEME_PRESET_MONO0);
+		/* 1. home: A receiving S7 with the peak mark, B a repeater channel by name */
+		v03_home(&v);
+		v.side[0].state = UI_STATE_RX;
+		v.sunit = 7;
+		v.seg = SMETER_Segs(7);
+		v.peak = 17;
+		v.smeter_open = true;
+		strcpy(v.bottom, "RX 0:12");
+		v.kind = UI_LINE_ACTIVITY;
+		v.bottom_color = COLOR_RX;
+		UI_MainDraw(&v, true);
+		snprintf(path, sizeof path, "%s/v03_home_%s.ppm", dir, THEMES[t]);
+		dump(path);
+		if (t)
+			continue;
+		/* by changes: the level falls, the mark stays; then quiet */
+		w = v;
+		w.sunit = 4;
+		w.seg = SMETER_Segs(4);
+		UI_MainDraw(&w, false);
+		fails += same_as_full(&w, "the S-meter falling");
+		w.side[0].state = UI_STATE_IDLE;
+		w.sunit = 0xFF;
+		w.seg = w.peak = 0;
+		w.kind = UI_LINE_NONE;
+		w.bottom[0] = 0;
+		strcpy(w.side[0].since, "3S");
+		w.side[0].since_new = true;
+		UI_MainDraw(&w, false);
+		fails += same_as_full(&w, "quiet again");
+	}
+	theme(THEME_PRESET_DARK);
+
+	/* 2. outside 144-148 and 430-440: "SEM TX" in amber, the shift only its sign beside it */
+	v03_home(&v);
+	side(&v.side[0], 45000000u, "", UI_TONE_DCS, "D023N");
+	v.side[0].notx = true;
+	v.side[0].shift = 1;
+	v.side[0].shift_khz = 5000;
+	v.side[0].narrow = true;
+	UI_MainDraw(&v, true);
+	snprintf(path, sizeof path, "%s/v03_semtx.ppm", dir);
+	dump(path);
+
+	/* 3. single side, a channel by name: the name large with the frequency small under it */
+	v03_home(&v);
+	v.single = true;
+	v.dual_watch = false;
+	side(&v.side[0], 14673000u, "005 \xB7 RPT", UI_TONE_CTCSS, "88.5");
+	strcpy(v.side[0].big, "PY2KJP");
+	v.side[0].shift = -1;
+	v.side[0].shift_khz = 600;
+	v.side[0].high_power = true;
+	v.hint = UI_HINT_MR;
+	UI_MainDraw(&v, true);
+	snprintf(path, sizeof path, "%s/v03_single_name.ppm", dir);
+	dump(path);
+
+	/* 4. a toast over the hints bar, then the hints again */
+	v03_home(&v);
+	UI_MainDraw(&v, true);
+	w = v;
+	w.kind = UI_LINE_TOAST;
+	strcpy(w.bottom, "Canal salvo");
+	w.bottom_color = COLOR_ACCENT;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "a toast");
+	snprintf(path, sizeof path, "%s/v03_toast.ppm", dir);
+	dump(path);
+	UI_MainDraw(&v, false);
+	fails += same_as_full(&v, "the toast gone");
+
+	/* 5. the shortcut box: 1 held, the step */
+	w = v;
+	w.kind = UI_LINE_POPUP;
+	w.popup = 1;
+	strcpy(w.bottom, "12.5K");
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "the shortcut box");
+	snprintf(path, sizeof path, "%s/v03_atalho.ppm", dir);
+	dump(path);
+	w.sunit = 5;                         /* something under it changes: the box stays on top */
+	w.seg = SMETER_Segs(5);
+	w.side[1].state = UI_STATE_RX;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "under the shortcut box");
+	w.popup = 8;
+	strcpy(w.bottom, "Desligada");
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "another shortcut");
+	snprintf(path, sizeof path, "%s/v03_atalho_dw.ppm", dir);
+	dump(path);
+	UI_MainDraw(&v, false);
+	fails += same_as_full(&v, "the box gone");
+
+	/* 6. typing a frequency, and F on */
+	w = v;
+	strcpy(w.entry, "145.5--  ");
+	w.hint = UI_HINT_ENTRY;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "typing");
+	snprintf(path, sizeof path, "%s/v03_digitando.ppm", dir);
+	dump(path);
+	w = v;
+	w.fkey = UI_F_KEY;
+	w.hint = UI_HINT_F;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "F on");
+	snprintf(path, sizeof path, "%s/v03_funcao.ppm", dir);
+	dump(path);
+
+	/* 7. transmitting: the time, the microphone, the time-out of 2:00; then its last seconds */
+	v03_home(&v);
+	UI_MainDraw(&v, true);
+	w = v;
+	w.side[0].state = UI_STATE_TX;
+	w.txf = 14652000u;
+	w.tx_s = 2;
+	w.mic = 1 + 8;
+	w.hint = UI_HINT_TX;
+	w.kind = UI_LINE_NONE;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "transmitting");
+	snprintf(path, sizeof path, "%s/v03_tx.ppm", dir);
+	dump(path);
+	w.tx_s = 3;
+	w.mic = 1 + 3;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "transmitting, a second later");
+	w.tx_s = 112;
+	w.tot_left = 8;
+	w.mic = 1 + 11;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "the time-out's last seconds");
+	snprintf(path, sizeof path, "%s/v03_tx_tot.ppm", dir);
+	dump(path);
+	w.tx_s = 5;
+	w.tot_left = 0;
+	strcpy(w.bottom, "1750 HZ");
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "the 1750 Hz tone");
+	snprintf(path, sizeof path, "%s/v03_tx_1750.ppm", dir);
+	dump(path);
+	UI_MainDraw(&v, false);
+	fails += same_as_full(&v, "back from transmitting");
+
+	/* 8. refused: why, spelled out, while PTT is held and 3 s after */
+	w = v;
+	side(&w.side[0], 45000000u, "", UI_TONE_NONE, "");
+	w.side[0].notx = true;
+	w.txf = 45000000u;
+	w.kind = UI_LINE_REFUSED;
+	strcpy(w.bottom, "SEM TX: FORA DA FAIXA");
+	w.bottom_color = COLOR_TX;
+	w.hint = UI_HINT_PTT_HELD;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "refused");
+	snprintf(path, sizeof path, "%s/v03_recusado.ppm", dir);
+	dump(path);
+	w.hint = UI_HINT_CLOSES;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "refused, PTT let go");
+	strcpy(w.bottom, "SEM TX: BATERIA FRACA");
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "another refusal");
+	snprintf(path, sizeof path, "%s/v03_recusado_bateria.ppm", dir);
+	dump(path);
+	strcpy(w.bottom, "TX TIME OUT");
+	w.txf = 14652000u;
+	UI_MainDraw(&w, false);
+	snprintf(path, sizeof path, "%s/v03_recusado_tot.ppm", dir);
+	dump(path);
+	UI_MainDraw(&v, false);
+	fails += same_as_full(&v, "back from a refusal");
+
+	/* 9. scanning, B active and the activity line */
+	v03_home(&v);
+	v.active = 1;
+	v.scan = true;
+	v.scan_pos = 37;
+	v.scan_total = 71;
+	v.hint = UI_HINT_SCAN;
+	strcpy(v.side[1].label, "PY2 REPET");
+	UI_MainDraw(&v, true);
+	snprintf(path, sizeof path, "%s/v03_varredura.ppm", dir);
+	dump(path);
+	w = v;
+	w.scan_pos = 38;
+	UI_MainDraw(&w, false);
+	fails += same_as_full(&w, "the scan moving on");
+
+	/* 10. the battery: full, half, low, unknown, charging, volts */
+	{
+		static const int8_t PCT[] = { 100, 55, 18, -1 };
+		v03_home(&v);
+		for (unsigned i = 0; i < 4; i++) {
+			w = v;
+			w.pct = PCT[i];
+			UI_MainDraw(&w, i == 0);
+			fails += same_as_full(&w, "the battery");
+			snprintf(path, sizeof path, "%s/v03_bateria_%u.ppm", dir, i);
+			dump(path);
+		}
+	}
+	return fails;
+}
+
 int main(int argc, char **argv)
 {
+	theme(THEME_PRESET_DARK);
 	gUiStatus.battery = 3;                   /* the apps' bars: battery icon, F on in the FM radio */
 	const char *dir = argc > 1 ? argv[1] : ".";
 	char path[512];
 	UiMain_t v;
 
 	memset(&v, 0, sizeof v);
+	v.sunit = 0xFF;
+	v.pct = 84;
 	side(&v.side[0], 14652000u, "", UI_TONE_NONE, "");
 	side(&v.side[1], 44600625u, "CH-003 PMR3", UI_TONE_CTCSS, "88.5");
 	v.side[0].high_power = true;
 	v.side[1].narrow = true;
 	v.side[0].meter = 1;
-	v.side[0].squelch = 3; v.side[1].squelch = 5; v.battery = 3;
+v.battery = 3;
 	v.bottom[0] = 0;
 	v.bottom_color = COLOR_DIM;
 	UI_MainDraw(&v, true);
@@ -154,6 +415,8 @@ int main(int argc, char **argv)
 		UiMain_t n;
 
 		memset(&n, 0, sizeof n);
+		n.sunit = 0xFF;
+		n.pct = 84;
 		side(&n.side[0], 14655000u, "005 146.550", UI_TONE_NONE, "");
 		strcpy(n.side[0].big, "SIMPLEX");
 		n.side[0].high_power = true;
@@ -162,7 +425,7 @@ int main(int argc, char **argv)
 		strcpy(n.side[1].big, "RPT 70CM");
 		n.side[1].shift = 1;
 		n.side[1].high_power = true;
-		n.side[0].squelch = 3; n.side[1].squelch = 9; n.battery = 4;
+n.battery = 4;
 		n.bottom_color = COLOR_DIM;
 		UI_MainDraw(&n, true);
 		snprintf(path, sizeof path, "%s/main_names.ppm", dir);
@@ -178,7 +441,7 @@ int main(int argc, char **argv)
 		n.side[1].tone_kind = UI_TONE_CTCSS;
 		n.side[1].shift = -1;
 		strcpy(n.side[1].tone, "254.1/D023N");   /* a long pair: the squelch is only its digit */
-		n.side[1].squelch = 4;
+
 		UI_MainDraw(&n, true);
 		snprintf(path, sizeof path, "%s/main_names_rx.ppm", dir);
 		dump(path);
@@ -201,7 +464,7 @@ int main(int argc, char **argv)
 	v.side[0].meter = 6;
 	v.dual_watch = v.lamp = v.locked = v.scan = v.warning = true;
 	v.fkey = UI_F_KEY;
-	strcpy(v.battery_text, "100%");               /* MENU -> BATTERY: PERCENT; every status icon on */
+	v.pct = 100;                             /* every status icon on */
 	side(&v.side[1], 43950000u, "012 439.500", UI_TONE_DCS, "D023N");
 	v.side[1].shift = -1;
 	strcpy(v.side[1].big, "CITY RPTR 70");   /* too long for large: two small lines */
@@ -798,11 +1061,13 @@ int main(int argc, char **argv)
 		{
 			static UiMain_t m;
 			memset(&m, 0, sizeof m);
+			m.sunit = 0xFF;
+			m.pct = 84;
 			side(&m.side[0], 14405000u, "", UI_TONE_NONE, "");
 			side(&m.side[1], 44600625u, "CH-003 PMR3", UI_TONE_CTCSS, "88.5");
 			m.side[0].state = UI_STATE_RX;
 			m.side[0].meter = 5;
-			m.side[0].squelch = 3; m.side[1].squelch = 3; m.battery = 3;
+m.battery = 3;
 			strcpy(m.bottom, "CW CQ DE W1AW K");
 			m.bottom_color = COLOR_ACCENT;
 			UI_MainDraw(&m, true);
@@ -815,6 +1080,8 @@ int main(int argc, char **argv)
 	 * Every incremental transition must exactly match a clean render, including RX/hold/stop/typing. */
 	{
 		UiMain_t n = {0};
+		n.sunit = 0xFF;
+		n.pct = 84;
 		static uint16_t keep[128][128];
 		side(&n.side[0], 44287500u, "LOCAL", UI_TONE_CTCSS, "107.2");
 		side(&n.side[1], 14652000u, "001 LOCAL", UI_TONE_NONE, "");
@@ -850,8 +1117,8 @@ int main(int argc, char **argv)
 					UI_MainDraw(&n, true); UI_MainDraw(&next, false); memcpy(keep, fb, sizeof fb);
 					UI_MainDraw(&next, true);
 					if (change == 2) { /* verify the rendered digits, not just incremental/full agreement */
-						unsigned cy = single ? 92 : 52 + active * 51;
-						UI_PrintString("999/999", 84, cy, COLOR_INFO, COLOR_BG, 1);
+						unsigned cy = single || !active ? 17 : 47;
+						UI_PrintString("999/999", 82, cy, COLOR_INFO, COLOR_SURFACE, 1);
 
 					}
 					if (memcmp(keep, fb, sizeof fb)) {printf("scan transition %u mode %u single %u active %u\n", change, mode, single, active);bad++;}
@@ -889,21 +1156,25 @@ int main(int argc, char **argv)
 		snprintf(path, sizeof path, "%s/hx_welcome.ppm", dir);
 		dump(path);
 		memset(&h, 0, sizeof h);
+		h.sunit = 0xFF;
+		h.pct = 84;
 		side(&h.side[0], 14673000u, "", UI_TONE_CTCSS, "88.5");
 		strcpy(h.side[0].band, "2M");
 		h.side[0].shift = -1;
 		h.side[0].high_power = true;
 		h.side[0].state = UI_STATE_RX;
 		h.side[0].meter = 6;
-		h.side[0].squelch = 3;
+
 		side(&h.side[1], 12145000u, "", UI_TONE_NONE, "");
 		strcpy(h.side[1].band, "AER");
 		h.side[1].am = 1;
 		h.side[1].narrow = true;
-		h.side[1].squelch = 2;
-		strcpy(h.battery_text, "87%");
+
+		h.pct = 87;
 		h.battery = 4;
-		strcpy(h.smeter, SMETER_Text(b, SMETER_Unit(-78, false)));
+		h.sunit = SMETER_Unit(-78, false);
+		h.seg = SMETER_Segs(h.sunit);
+		h.peak = (uint8_t)(h.seg + 2u);
 		h.smeter_open = true;
 		h.bottom_color = COLOR_DIM;
 		UI_MainDraw(&h, true);
@@ -915,22 +1186,27 @@ int main(int argc, char **argv)
 			printf("FAIL: the same main view drew %u pixels again\n", drawn);
 			bad++;
 		}
-		strcpy(h.smeter, "S8");          /* only the S-meter changes: only its 5 characters are drawn */
+		h.sunit = 8;                     /* only the S-meter changes: the header's right end and the segments */
+		h.seg = SMETER_Segs(8);
 		drawn = 0;
 		UI_MainDraw(&h, false);
-		if (drawn != 5u * 6u * 8u && drawn != 5u * 6u * 7u) {
-			printf("FAIL: a new S-meter text drew %u pixels, not its 5 characters\n", drawn);
+		if (!drawn || drawn > 1100u) {
+			printf("FAIL: a new S-meter reading drew %u pixels, more than its text and segments\n", drawn);
 			bad++;
 		}
-		strcpy(h.smeter, SMETER_Text(b, SMETER_Unit(-78, false)));
+		h.sunit = SMETER_Unit(-78, false);
+		h.seg = SMETER_Segs(h.sunit);
 		UI_MainDraw(&h, false);
 		/* a refusal on the bottom line: PTT on PMR446, receive only here */
 		side(&h.side[0], 44600625u, "", UI_TONE_NONE, "");
 		strcpy(h.side[0].band, "PMR");
 		h.side[0].shift = 0;
-		h.side[0].squelch = 3;
-		strcpy(h.smeter, SMETER_Text(b, SMETER_Unit(-120, false)));
+
+		h.sunit = SMETER_Unit(-120, false);
+		h.seg = SMETER_Segs(h.sunit);
 		h.smeter_open = false;
+		h.txf = 44600625u;
+		h.kind = UI_LINE_REFUSED;
 		strcpy(h.bottom, "SEM TX: FORA DA FAIXA");
 		h.bottom_color = COLOR_TX;
 		UI_MainDraw(&h, true);
@@ -960,6 +1236,8 @@ int main(int argc, char **argv)
 			dump(path);
 		}
 	}
+	if (v03_scenes(dir))
+		return 1;
 	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);
 		return 1;

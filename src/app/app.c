@@ -163,12 +163,27 @@ static uint8_t  s_batt_show;             /* 0 icon, 1 percent, 2 volts; saved in
 static const char *s_note;              /* a message on the bottom line for a few seconds (saving, loading) */
 static uint16_t s_note_color;
 static uint32_t s_note_ms;
+/* Hacked Edition 0.3: the shortcut's box (a digit held, or F then it) and the refusal kept 3 s after PTT is let go */
+#define POPUP_MS   1200u
+#define REFUSED_MS 3000u
+static uint8_t     s_popup;              /* the digit whose box is up while s_note_ms runs (10 for 0), 0 = none */
+static uint16_t    s_refused_ms;
+static const char *s_refused;
+static uint32_t    s_refused_f;          /* the frequency it was refused on */
 
+/* a message over the hints bar for 3 s (the toast) */
 static void note(const char *text, uint16_t color)
 {
 	s_note = text;
 	s_note_color = color;
-	s_note_ms = 4000u;
+	s_note_ms = 3000u;
+	s_popup = 0;
+}
+
+static void popup(uint8_t digit)
+{
+	s_popup = digit;
+	s_note_ms = POPUP_MS;
 }
 
 /* apps.h: what a mode heard, on the main screen's bottom line for 8 s (as other radios show an APRS station or a talkgroup) */
@@ -640,46 +655,32 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	if (mr && ch >= 0) {
 		char *p = u->label;
 		const char *d = UI_FormatDec(b, (uint32_t)ch + 1, 3);
-		*p++ = 'C'; *p++ = 'H'; *p++ = '-';
-		while (*d)
+		while (*d)                       /* Hacked Edition 0.3: "005 \xB7 NAME" on the card's header */
 			*p++ = *d++;
-		*p++ = ' ';
+		if (name[0]) {
+			*p++ = ' ';
+			*p++ = (char)0xB7;
+			*p++ = ' ';
+		}
 		copy_text(p, name, (unsigned)(sizeof u->label - (unsigned)(p - u->label)));
-		if (dm == 2)
-			copy_text(u->big, u->label, 7);
-		else if (dm == 0 && name[0]) {
-			/* the name is the big text, so the small line gives the number and frequency: "005 145.520" (MHz,
-			 * trailing zeros dropped down to 3 decimals; 12 characters at most) */
-			uint32_t f = vf->freq, frac = f % 100000u;
-			char *q = u->label;
-			const char *d2 = UI_FormatDec(b, (uint32_t)ch + 1, 3);
-			int dec = 5;
-			while (*d2)
-				*q++ = *d2++;
-			*q++ = ' ';
-			for (const char *m = put_num(t, (unsigned)(f / 100000u)), *s = t; s < m; s++)
-				*q++ = *s;
-			*q++ = '.';
-			while (dec > 3 && frac % 10u == 0) {
-				frac /= 10u;
-				dec--;
-			}
-			for (int i = dec - 1; i >= 0; i--) {
-				uint32_t p10 = 1;
-				for (int j = 0; j < i; j++)
-					p10 *= 10u;
-				if (q < u->label + sizeof u->label - 1)
-					*q++ = (char)('0' + frac / p10 % 10u);
-			}
-			*q = 0;
+		if (dm == 2) {                   /* the number large: "CH-005" */
+			char *q = u->big;
+			*q++ = 'C'; *q++ = 'H'; *q++ = '-';
+			copy_text(q, UI_FormatDec(b, (uint32_t)ch + 1, 3), 4);
+		} else if (dm == 0 && name[0]) {
+			/* Hacked Edition 0.3: the name is the big text and the card has the frequency under it, so the header
+			 * is the channel's number only: "005" */
+			copy_text(u->label, UI_FormatDec(b, (uint32_t)ch + 1, 3), sizeof u->label);
 			copy_text(u->big, name, sizeof u->big);
 		}
-		if (zone_of(n)) {                /* in a zone: the number and the zone's name, "005 REPEATER" */
+		if (zone_of(n)) {                /* in a zone: the number and the zone's name, "005 \xB7 REPEATER" */
 			char z[ZONES_NAME_LEN + 1u];
 			const char *d3 = UI_FormatDec(b, (uint32_t)ch + 1, 3);
 			char *q = u->label;
 			while (*d3)
 				*q++ = *d3++;
+			*q++ = ' ';
+			*q++ = (char)0xB7;
 			*q++ = ' ';
 			ZONES_Name(zone_of(n) - 1u, z);
 			if (n == s_active && SCAN_Active() && !SCAN_Holding() && RADIO_State() != RADIO_RX_OPEN
@@ -704,8 +705,12 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 	}
 	u->high_power = vf->power == POWER_HIGH;
 	u->rx_only = vf->rx_only;
-	u->squelch = vf->squelch;
 	u->shift = (int8_t)(!vf->tx_freq || vf->tx_freq == vf->freq ? 0 : vf->tx_freq > vf->freq ? 1 : -1);
+	{                                    /* Hacked Edition 0.3: the shift's size, and "SEM TX" where the TX lock refuses */
+		uint32_t tf = vf->tx_freq ? vf->tx_freq : vf->freq;
+		u->shift_khz = (uint16_t)((tf > vf->freq ? tf - vf->freq : vf->freq - tf) / 100u);
+		u->notx = !u->wfm && TXLOCK_Check(tf, vf->power == POWER_LOW, vf->narrow) != 0;
+	}
 	u->tone_kind = UI_TONE_NONE;
 	u->tone[0] = 0;
 	if (rk != TONE_NONE || tk != TONE_NONE) {
@@ -863,6 +868,24 @@ static void status_fill(void)
 static void scan_progress(UiMain_t *v);
 static void scan_map(void);
 
+/* the shortcut box's value: what the digit has just changed to */
+static void popup_value(char *b)
+{
+	const char *t = "";
+
+	switch (s_popup) {
+	case 1: fmt_step(b, RADIO_Step()); return;
+	case 2: t = s_active ? "B" : "A"; break;
+	case 3: t = s_mr ? "Mem\363ria" : "VFO"; break;
+	case 6: t = gVfo.power == POWER_LOW ? "Baixa" : "Alta"; break;
+	case 7: t = gStock.raw[0x3A] == 1u ? "Ligado" : "Desligado"; break;
+	case 8: t = gStock.raw[SET_DUAL_WATCH] ? "Ligada" : "Desligada"; break;
+	case 9: t = RADIO_MonitorOn() ? "Ligado" : "Desligado"; break;
+	default: break;
+	}
+	copy_text(b, t, 12);
+}
+
 static void main_view(UiMain_t *v)
 {
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
@@ -887,20 +910,24 @@ static void main_view(UiMain_t *v)
 	} else
 		v->side[s_active].meter = s_meter_kept;   /* a 100 ms look at the other side: keep the meter still */
 	{
-		/* Hacked Edition: S-units on the top bar, of the side that is receiving, steadied (ui/smeter.h); not the
+		/* Hacked Edition: S-units on the card, of the side that is receiving, steadied (ui/smeter.h); not the
 		 * reading of a dual watch look at the other side, nothing while transmitting or on WFM */
-		static SMeter_t sm = { 0, SMETER_NONE, 0, 0, 0, 0xFF, false };
+		static SMeter_t sm = { 0, SMETER_NONE, 0, 0, 0, 0xFF, false, 0, 0 };
 		static uint16_t sm_at;
 		uint16_t now = (uint16_t)SYSTEM_Ms(), dt = (uint16_t)(now - sm_at);
+		char su[6];
 
 		sm_at = now;
-		if (st == RADIO_TX || BCAST_On()) {
+		if (st == RADIO_TX || BCAST_On())
 			SMETER_Reset(&sm);
-			v->smeter[0] = 0;
-		} else
-			SMETER_Step(&sm, v->smeter, (int)RADIO_Rssi() / 2 - 160, !s_peek || s_peek_held, st == RADIO_RX_OPEN,
+		else
+			SMETER_Step(&sm, su, (int)RADIO_Rssi() / 2 - 160, !s_peek || s_peek_held, st == RADIO_RX_OPEN,
 			            gStock.raw[SET_DUAL_WATCH] != 0 || (SCAN_Active() && !SCAN_Holding()), gVfo.freq < 3000000u,
 			            dt > 1000u ? 1000u : dt);
+		/* Hacked Edition 0.3: the same steady unit on the card's 20 segments, with its peak mark */
+		v->sunit = sm.unit;
+		v->seg = SMETER_Segs(sm.unit);
+		v->peak = sm.peak;
 		v->smeter_open = sm.open;
 	}
 
@@ -937,20 +964,45 @@ static void main_view(UiMain_t *v)
 	v->battery_hide = gUiStatus.battery_hide;
 	v->timer = gUiStatus.timer;
 	copy_text(v->battery_text, gUiStatus.battery_text, sizeof v->battery_text);
+	/* Hacked Edition 0.3: the main screen always has the percentage in the battery's outline; the volts or a timer's
+	 * time still go as text */
+	v->pct = (int8_t)(BATTERY_Raw() ? BATTERY_Percent() : -1);
+	if (!v->timer && s_batt_show == 1)
+		v->battery_text[0] = 0;
 
-	/* bottom line, most important first */
+	/* Hacked Edition 0.3: the line under the cards, the hints bar and what covers them, most important first */
 	v->bottom_color = COLOR_DIM;
+	v->kind = UI_LINE_ACTIVITY;
+	v->popup = 0;
+	v->txf = gVfo.tx_freq ? gVfo.tx_freq : gVfo.freq;
+	v->tx_s = (uint16_t)(st == RADIO_TX ? s_trx_ms / 1000u : 0u);
+	v->tot_s = (uint16_t)(gStock.raw[SET_TOT] && gStock.raw[SET_TOT] <= 12u ? 15u * gStock.raw[SET_TOT] : 0u);
+	v->tot_left = st == RADIO_TX ? s_tot_left_s : 0u;
 	if (TOT_BottomLine(v->bottom, sizeof v->bottom, &v->bottom_color)) {
+		v->kind = UI_LINE_REFUSED;      /* while PTT is held (ui/screen_main.c spells it out) */
+		s_refused = TOT_Refusal();
+		s_refused_f = v->txf;
+		s_refused_ms = REFUSED_MS;
+	} else if (st == RADIO_TX) {
+		s_refused_ms = 0;
+		/* the transmit screen: the time, the microphone and the time-out are its own; here only the 1750 Hz tone */
+		copy_text(v->bottom, RADIO_TxToneOn() && s_key_held == KEY_EQUALS ? "1750 HZ" : "", sizeof v->bottom);
+	} else if (s_refused_ms && s_refused) {
+		copy_text(v->bottom, s_refused, sizeof v->bottom);   /* and 3 s after it was let go */
+		v->kind = UI_LINE_REFUSED;
+		v->txf = s_refused_f;
+	} else if (s_popup && s_note_ms) {
+		v->kind = UI_LINE_POPUP;        /* a shortcut's box: the new value */
+		v->popup = s_popup;
+		popup_value(v->bottom);
 	} else if (s_note_ms && s_note) {
 		copy_text(v->bottom, s_note, sizeof v->bottom);
 		v->bottom_color = s_note_color;
-	} else if (RADIO_State() == RADIO_TX && RADIO_TxToneOn() && s_key_held == KEY_EQUALS) {
-		copy_text(v->bottom, "1750 HZ", sizeof v->bottom);
-		v->bottom_color = COLOR_WARN;
-	} else if (RADIO_MonitorOn() && RADIO_State() != RADIO_TX) {
+		v->kind = UI_LINE_TOAST;
+	} else if (RADIO_MonitorOn()) {
 		copy_text(v->bottom, "MONITOR", sizeof v->bottom);
 		v->bottom_color = COLOR_RX;
-	} else if (gVfo.rx_tone && !s_tscan && RADIO_State() != RADIO_TX && RADIO_Carrier()) {
+	} else if (gVfo.rx_tone && !s_tscan && RADIO_Carrier()) {
 		/* a signal on a channel with a receive tone: say whether its tone matches (open) or not (stays muted) */
 		bool ok = RADIO_ToneHeard();
 		copy_text(v->bottom, ok ? "TONE OK" : "NO TONE MATCH", sizeof v->bottom);
@@ -962,20 +1014,11 @@ static void main_view(UiMain_t *v)
 			*p++ = *q++;
 		copy_text(p, s_tscan_last ? TONE_Format(b, s_tscan_last) : "...", 8);
 		v->bottom_color = COLOR_WARN;
-	} else if (RADIO_State() == RADIO_TX && s_tot_left_s) {
-		char *p = v->bottom;
-		const char *q = "TX FIM EM ";
-		while (*q)
-			*p++ = *q++;
-		p = put_num(p, s_tot_left_s);
-		*p++ = 'S';
-		*p = 0;
-		v->bottom_color = COLOR_TX;
-	} else if ((RADIO_State() == RADIO_TX || RADIO_State() == RADIO_RX_OPEN) && s_trx_ms >= 1000u && !s_dtmf_len && !cw_shown()) {
-		/* how long this transmission or reception has gone on: "TX 0:42" */
+	} else if (st == RADIO_RX_OPEN && s_trx_ms >= 1000u && !s_dtmf_len && !cw_shown()) {
+		/* how long this reception has gone on: "RX 0:42" */
 		uint32_t t = s_trx_ms / 1000u;
 		char *p = v->bottom;
-		*p++ = RADIO_State() == RADIO_TX ? 'T' : 'R';
+		*p++ = 'R';
 		*p++ = 'X';
 		*p++ = ' ';
 		p = put_num(p, (unsigned)(t / 60u));
@@ -983,7 +1026,7 @@ static void main_view(UiMain_t *v)
 		*p++ = (char)('0' + t % 60u / 10u);
 		*p++ = (char)('0' + t % 10u);
 		*p = 0;
-		v->bottom_color = RADIO_State() == RADIO_TX ? COLOR_TX : COLOR_RX;
+		v->bottom_color = COLOR_RX;
 	} else if (s_dtmf_len) {
 		char *p = v->bottom;
 		*p++ = 'D'; *p++ = 'T'; *p++ = 'M'; *p++ = 'F'; *p++ = ' ';
@@ -1001,24 +1044,34 @@ static void main_view(UiMain_t *v)
 		copy_text(v->bottom, "VOX ON", sizeof v->bottom);
 		v->bottom_color = COLOR_WARN;
 	} else
-		v->bottom[0] = 0;               /* only DTMF and notifications here (Sean, 2026-11-24): no hints */
-	{                                    /* Hacked Edition: a whole message in Portuguese (ui/lang.h) */
+		v->bottom[0] = 0;
+	if (v->kind == UI_LINE_ACTIVITY || v->kind == UI_LINE_TOAST) {   /* a whole message in Portuguese (ui/lang.h) */
 		const char *t = LANG_Pt(v->bottom);
 		if (t != v->bottom)
 			copy_text(v->bottom, t, sizeof v->bottom);
 	}
 
-	/* the microphone meter shares the line with a text of up to 14 characters */
+	/* the hints bar: the keys that work now */
+	if (v->kind == UI_LINE_REFUSED)
+		v->hint = s_ptt_down ? UI_HINT_PTT_HELD : UI_HINT_CLOSES;
+	else if (st == RADIO_TX)
+		v->hint = UI_HINT_TX;
+	else if (v->locked)
+		v->hint = UI_HINT_LOCKED;
+	else if (s_entry_len)
+		v->hint = UI_HINT_ENTRY;
+	else if (v->scan && !v->scan_hold)
+		v->hint = UI_HINT_SCAN;
+	else if (s_fkey)
+		v->hint = UI_HINT_F;
+	else
+		v->hint = s_mr ? UI_HINT_MR : UI_HINT_VFO;
+
+	/* the microphone meter of the transmit screen */
 	v->mic = 0;
 	if (st == RADIO_TX && s_mic_on) {
-		unsigned n = 0, lit;
-
-		while (v->bottom[n])
-			n++;
-		if (n <= 14) {
-			lit = (unsigned)s_mic / 4u;   /* s_mic is in quarter segments */
-			v->mic = (uint8_t)(1u + (lit > UI_MIC_SEGS ? UI_MIC_SEGS : lit));
-		}
+		unsigned lit = (unsigned)s_mic / 4u;   /* s_mic is in quarter segments */
+		v->mic = (uint8_t)(1u + (lit > UI_MIC_SEGS ? UI_MIC_SEGS : lit));
 	}
 }
 
@@ -1098,6 +1151,11 @@ static uint8_t s_key_sub[K_COUNT];       /* a key set to an app: 0 opens it, 1-4
 static KEY_Code_t s_mon_held = KEY_INVALID;   /* the key MONITOR is open for while held (not =) */
 static const char *const L_BATT[] = { "ICON", "PERCENT", "VOLTS" };
 static const char *const L_WELCOME[] = { "SCREEN+TUNE", "SCREEN ONLY", "OFF" };
+/* Hacked Edition 0.3: THEME, the presets of ui/theme.h in their order, and the PC's own colors last (only shown) */
+static const char *const L_THEME[THEME_PRESETS + 1u] = { "ESCURO", "DIA", "NOITE", "CYBER", "FOSFORO", "AMBAR",
+                                                        "AURORA", "GELO", "PLASMA", "NEON", "XENONIO", "SODIO",
+                                                        "RADIO", "ULTRAVIOLETA", "PROPRIO" };
+static uint8_t s_theme_sel;              /* THEME_PresetNow, kept in step at power-on, in the menu and on a change */
 /* Sleep, after F4HWN's (SetOff; Sean, 2026-11-24): after this long with no key, signal or transmit (sleep_tick). */
 static const char *const L_SLEEP[] = { "OFF", "1 MIN", "5 MIN", "10 MIN", "15 MIN", "30 MIN", "1 HOUR",
                                        "2 HOURS" };
@@ -1163,6 +1221,7 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("AUTO SHIFT", &s_auto_shift,      2, L_ONOFF),           /* row 37: Hacked Edition, radio/brband.h */
 	CHOICES("BAND",       &s_band_pick,       BRBAND_N, gBrBandNames), /* row 38: Hacked Edition, tunes the VFO to a band */
 	CHOICES("BAND SCAN",  &s_band_scan,       2, L_ONOFF),           /* row 39: a VFO scan stays in its band */
+	CHOICES("THEME",      &s_theme_sel,       THEME_PRESETS + 1u, L_THEME),   /* row 40: Hacked Edition 0.3, ui/theme.h */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1212,7 +1271,7 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(36), SI(0), SI(35), 
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
+                                   SI(40), M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
 #define HIDDEN_N 4                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
@@ -1549,6 +1608,12 @@ static void set_changed(const SetItem_t *it)
 		bt_switch();
 	if (it->style == SET_KEYS)
 		RADIO_Monitor(false);            /* a monitor left on by the old action ends */
+	if (it->var == &s_theme_sel) {       /* Hacked Edition 0.3: the preset now, saved in the theme's record */
+		if (s_theme_sel < THEME_PRESETS)
+			THEME_Preset(s_theme_sel);
+		s_theme_sel = (uint8_t)THEME_PresetNow();
+		s_redraw = true;                 /* every color has changed */
+	}
 }
 
 /* Repeater shift: the TX frequency follows the RX one at a fixed offset. s_offset keeps the offset while the shift
@@ -2736,19 +2801,21 @@ static bool key_fn(KEY_Code_t k, bool held)
 		menu_change(M_STEP, +1);
 		copy_text(t + 6, fmt_step(b, RADIO_Step()), sizeof t - 6u);
 		note(t, COLOR_INFO);
+		popup(1);                        /* Hacked Edition 0.3: in the shortcut's box (ui/screen_main.h) */
 		changed();
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
 #endif
 		return true;
 	}
-	case KEY_2: key_action(KA_AB); return true;
-	case KEY_3: key_action(KA_VM); return true;
+	case KEY_2: key_action(KA_AB); popup(2); return true;
+	case KEY_3: key_action(KA_VM); popup(3); return true;
 	case KEY_4: app_open(MODULES_Find(APP_FCOPY_ENABLE ? MOD_FCOPY : MOD_METER)); return true;   /* as the UV-K5 */
 	case KEY_5: app_open(MODULES_Find(MOD_SPECTRUM)); return true;
 	case KEY_6:
 		key_action(KA_POWER);
 		note(gVfo.power == POWER_LOW ? "POWER LOW" : "POWER HIGH", COLOR_INFO);
+		popup(6);
 		return true;
 	case KEY_7:                          /* VOX on / off (stock setting 0x3A): F then 7 only, never 7 held, which a
 	                                      * slow 7 typed first did by accident (Sean, 2026-11-27) */
@@ -2757,14 +2824,16 @@ static bool key_fn(KEY_Code_t k, bool held)
 		gStock.raw[0x3A] = gStock.raw[0x3A] == 1u ? 0u : 1u;
 		VOX_Reset();
 		note(gStock.raw[0x3A] ? "VOX ON" : "VOX OFF", COLOR_INFO);
+		popup(7);
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
 #endif
 		return true;
-	case KEY_8: key_action(KA_DW); return true;
+	case KEY_8: key_action(KA_DW); popup(8); return true;
 	case KEY_9:
 		key_action(KA_MONITOR);
 		note(RADIO_MonitorOn() ? "MONITOR ON" : "MONITOR OFF", COLOR_INFO);
+		popup(9);
 		return true;
 	case KEY_0:
 #if APP_FM_ENABLE
@@ -3762,6 +3831,7 @@ static void menu_enter(void)
 
 static void menu_open(int sec, int id)
 {
+	s_theme_sel = (uint8_t)THEME_PresetNow();   /* the PC may have set the colors since */
 	s_menu_sec = (int8_t)sec;
 	s_menu_sel = (uint8_t)id;
 	s_menu_edit = 0;
@@ -4692,6 +4762,7 @@ void APP_Init(void)
 	 * main loop. */
 	s_home_skip = KEYBOARD_Poll() == KEY_EXIT || CRASH_Safe();   /* the way back from a home app that misbehaves */
 	THEME_Init(s_xf_ok && KEYBOARD_Poll() != KEY_EXIT);   /* and with it the two fonts (ui/userfont.c) */
+	s_theme_sel = (uint8_t)THEME_PresetNow();
 	SHELF_Init();
 	MODULES_Reshelve();
 	gAppsFlashOk = s_xf_ok;
@@ -6212,6 +6283,10 @@ void APP_Tick(void)
 #endif
 	if (s_note_ms)
 		s_note_ms = s_note_ms > APP_TICK_MS ? s_note_ms - APP_TICK_MS : 0;
+	if (!s_note_ms)
+		s_popup = 0;
+	if (s_refused_ms)
+		s_refused_ms = s_refused_ms > APP_TICK_MS ? (uint16_t)(s_refused_ms - APP_TICK_MS) : 0;
 	if (s_lamp_mode == 2 && (s_lamp_ms += APP_TICK_MS) >= LAMP_STROBE_MS) {
 		s_lamp_ms = 0;
 		IO_Lamp(!IO_LampIsOn());
