@@ -1328,9 +1328,24 @@ static unsigned app_group(const AppDef_t *a)
 		[7] = 1 + HXG_LISTEN, [8] = 1 + HXG_LISTEN,                                           /* SUB-GHZ, MORSE */
 		[18] = 1 + HXG_SYSTEM, [27] = 1 + HXG_SYSTEM, [40] = 1 + HXG_SYSTEM,                  /* SYSINFO, FIND HUB, TASKS */
 	};
+	/* Hacked Edition 0.3.1: apps from the shelf with no id of their own (30 and up, given when installed) by name;
+	 * before, ENH SPECTRUM, ZONES, SAT, MPT 1327 and MDC ID were under FER */
+	static const struct { char name[13]; uint8_t g; } BY_NAME[] = {
+		{ "ENH SPECTRUM", HXG_SCAN }, { "ZONES", HXG_RADIO }, { "SAT", HXG_LISTEN }, { "MPT 1327", HXG_LISTEN },
+		{ "MDC ID", HXG_LISTEN },
+	};
 	unsigned id = a ? MODULES_Id(a) : 255u;
 
-	return id < sizeof G && G[id] ? G[id] - 1u : HXG_TOOLS;
+	if (id < sizeof G && G[id])
+		return G[id] - 1u;
+	for (unsigned i = 0; a && a->name && i < sizeof BY_NAME / sizeof BY_NAME[0]; i++) {
+		const char *p = a->name, *q = BY_NAME[i].name;
+		while (*q && *p == *q)
+			p++, q++;
+		if (!*p && !*q)
+			return BY_NAME[i].g;
+	}
+	return HXG_TOOLS;
 }
 
 static int app_row_index(int r)          /* the APPS page's row r: the loader's index of the app shown there */
