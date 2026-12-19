@@ -110,6 +110,9 @@ static void table(const char *p, unsigned top, unsigned *row)
 
 		if (head)
 			note = true;
+		/* Hacked Edition 0.3.1: keys wider than their column ("SEGURE EXIT") get a row of their own, whole, and what
+		 * they do starts on the next row; split, the help read "SEGURE" over "EXIT" (seen on the radio) */
+		bool wide = !note && k > KEY_COLS;
 		while (n && (first || left(p, k, kat) || left(act, an, aat))) {
 			bool on = *row >= top && *row < top + UI_HELP_ROWS;
 			uint8_t y = (uint8_t)(ROW_Y + (*row - top) * ROW_H);
@@ -120,18 +123,22 @@ static void table(const char *p, unsigned top, unsigned *row)
 				if (on)
 					UI_PrintString(b, 2, (uint8_t)(y + 2), COLOR_DIM, COLOR_BG, 1);
 			} else {
-				bool key = take(p, k, &kat, KEY_COLS, b) != 0;
+				bool key = take(p, k, &kat, wide ? NOTE_COLS : KEY_COLS, b) != 0;
+				bool keys_only = wide && first;
 
 				if (on) {
 					if (first)
 						ST7735S_FillRect(0, y, 124, 1, COLOR_FAINT);
 					if (key)
 						UI_PrintString(b, 2, (uint8_t)(y + 2), COLOR_INFO, COLOR_BG, 1);
-					ST7735S_FillRect(ACT_X - 3, y, 1, ROW_H, COLOR_FAINT);
+					if (!keys_only)
+						ST7735S_FillRect(ACT_X - 3, y, 1, ROW_H, COLOR_FAINT);
 				}
-				take(act, an, &aat, ACT_COLS, b);
-				if (on)
-					UI_PrintString(b, ACT_X, (uint8_t)(y + 2), COLOR_TEXT, COLOR_BG, 1);
+				if (!keys_only) {
+					take(act, an, &aat, ACT_COLS, b);
+					if (on)
+						UI_PrintString(b, ACT_X, (uint8_t)(y + 2), COLOR_TEXT, COLOR_BG, 1);
+				}
 			}
 			(*row)++;
 			first = false;
@@ -164,6 +171,6 @@ unsigned UI_HelpEnd(void)
 		ST7735S_FillRect(126, ROW_Y, 2, (uint8_t)all, COLOR_FAINT);
 		ST7735S_FillRect(126, (uint8_t)(ROW_Y + all * s_top / s_rows), 2, (uint8_t)h, COLOR_ACCENT);
 	}
-	UI_PrintString(s_rows > UI_HELP_ROWS ? "UP/DN MAIS EXIT VOLTA" : "EXIT: VOLTAR", 2, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(s_rows > UI_HELP_ROWS ? "SETAS MAIS EXIT VOLTA" : "EXIT: VOLTAR", 2, 118, COLOR_DIM, COLOR_BG, 1);
 	return s_rows;
 }
