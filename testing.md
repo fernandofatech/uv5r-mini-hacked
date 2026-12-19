@@ -828,3 +828,18 @@ An app's connectable advert can use a static random address (`addr` = 1) or the 
 - [ ] 148.0125, 150.000, 156.800, 162.550, 406.000, 446.00625, 462.5625 and 98.000 show a NO TX message and the PA stays off
 - [ ] A repeater offset that puts TX outside (147.800 +600 kHz, 439.000 +5 MHz) is refused
 - [ ] FM RADIO has no transmit item
+
+### Version 0.2.2 (text fixes from a remote test of 0.2.1 on NRFB V0.05)
+
+- [ ] MENU › VARREDURA and BLUETOOTH: the item number has a gap after the name (`VARREDURA   16`); CANAL shows `01/71`
+- [ ] The first menu page shows `42` for BLUETOOTH, not `42-42`; SOBRE shows `0.2.2`
+- [ ] SOBRE: `PU2TQF HACKED EDITION`, `VERSAO 0.2.2`, the commit on BUILD; INFO SISTEMA shows `VERSAO 0.2.2`
+- [ ] The start screen ends with `HACKED EDITION 0.2.2`
+- [ ] LAMP held: the help title is the screen's name (`PRINCIPAL`, `MENU`, `RADIO FM`), no word cut in half
+- [ ] SISTEMA › TAREFAS shows `APERTE MENU`
+- [ ] VARREDURA › FAIXA shows the band the VFO is in (`70 CM` on 433.500, `-` in channel mode); MENU then the arrows start from it
+- [ ] CANAL › SALVAR CANAL, MENU: `548 NOVO` or `12 USADO`; EXIT leaves without saving
+- [ ] Hold 1 on the main screen: `PASSO 25K` stays up instead of turning into `SALVO`
+- [ ] DW on, a strong signal: the S-meter has a gap after the DW tag
+- [ ] RADIO FM: `ST` or `MONO` at the right of the title; METEOROLOGIA: hints in Portuguese, nothing glued to the title
+- [ ] TAREFAS › ARMAZENAGEM: `EXTERNA` with its numbers apart

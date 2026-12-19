@@ -49,8 +49,22 @@ Version 0.2.1 fixes what showed up on the radio:
   `VFO: NENHUMA`, and `1 ITEM` in the singular.
 - `tools/radio_update.py shelf` puts apps on the external flash over the cable, as the Apps page does.
 
-Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). Version 0.2.1 is tested on the PC and in the emulator
-only so far.
+Version 0.2.2 fixes texts found by going through every screen of 0.2.1 on the radio over the cable:
+
+- **Top bar texts no longer run into the title.** The right text keeps one character's gap or is left out; `16/71`
+  becomes `16` after a long section name (`VARREDURA   16`). The help's title is the screen it is about.
+- **The version is shown.** SOBRE, its row on the first menu page and INFO SISTEMA show `0.2.2`; the commit stays on
+  the BUILD line.
+- **Menu values.** TAREFAS says `APERTE MENU`, FAIXA shows the band the VFO is in, SALVAR CANAL says `NOVO`/`USADO`,
+  a one-item section shows `42` and not `42-42`.
+- **Help texts that fit.** Portuguese key names (`SETAS`, `SEGURE`) are read as keys, no word is cut in half, VOX is
+  listed under F as the code does it.
+- **Notes stay up.** `SALVO`, which follows most keys, no longer covers `PASSO 25K` or `APP NAO INSTALADO`.
+- Smaller: a gap between DW and the S-meter, `ST`/`MONO` in RADIO FM, METEOROLOGIA hints in Portuguese, `EXTERNA` in
+  TAREFAS. `tests/hx_text_emu.mjs` reads these texts back from the built image in the emulator.
+
+Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). 0.2.1 was gone through screen by screen on it over the
+cable; 0.2.2 is tested on the PC and in the emulator only so far.
 
 ### Flashing (only with the cable)
 
