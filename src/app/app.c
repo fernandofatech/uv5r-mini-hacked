@@ -4696,6 +4696,7 @@ static void save_now(void)
 			sv->offset = 0;
 		}
 	}
+	uint8_t writes = gSettingsWrites;
 	int rs = s_xf_ok ? SETTINGS_SaveSettings() : -1;
 	int rv = s_xf_ok && gStock.have_vfo ? SETTINGS_SaveVfos() : 0;
 	if (rs || rv) {
@@ -4711,9 +4712,10 @@ static void save_now(void)
 		*p++ = b[0]; *p++ = b[1]; *p = 0;
 		note(m, COLOR_TX);
 		RADIO_Beep(300, 400);
-	} else if (!s_note_ms) {
+	} else if (!s_note_ms && writes != gSettingsWrites) {
 		/* Hacked Edition: not over a note still up. A save follows most keys, so SALVO hid PASSO 25K or APP NAO
-		 * INSTALADO a moment after it came (seen on the radio 2026-12-19) */
+		 * INSTALADO a moment after it came (seen on the radio 2026-12-19). 0.3.1: and only when a slot was really
+		 * written; leaving the menu, the help or A/B with nothing changed said SALVO too */
 		note("SAVED", COLOR_ACCENT);
 		s_note_ms = 1000u;
 	}

@@ -163,6 +163,8 @@ void SETTINGS_EncodeVfo(uint8_t rec[32], const StockVfo_t *v)
  * As stock (settings sub_01E40620, VFOs at 0x01E40836): write the next slot after the current one, then clear the
  * current slot's header bit (table 0x01E5C06D: FE FC F8 F0 E0 C0 80 00, one byte of the header); past the last slot
  * erase the 4 KB sector and write slot 0. A slot the same as the current one is not written again. */
+uint8_t gSettingsWrites;
+
 static int log_append(uint32_t header, uint32_t header_len, uint32_t first, uint32_t size, unsigned max,
                       const uint8_t *slot)
 {
@@ -177,10 +179,12 @@ static int log_append(uint32_t header, uint32_t header_len, uint32_t first, uint
 			;
 		if (k == size)
 			return 0;
+		gSettingsWrites++;
 		if (EXTFLASH_Program(first + (i + 1u) * size, slot, size))
 			return -1;
 		return EXTFLASH_Program(header + (i >> 3), &CLEAR[i & 7u], 1);
 	}
+	gSettingsWrites++;
 	EXTFLASH_Read(SETTINGS_TAIL, tail, sizeof tail);
 	if (tail[26] == 0xF1u)               /* the newer key in the first place, the second free again */
 		for (k = 0; k < 22u; k++) {

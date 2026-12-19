@@ -96,6 +96,8 @@ void     SETTINGS_EncodeVfo(uint8_t rec[32], const StockVfo_t *v);
 #if SETTINGS_ENABLE_SAVE
 /* Write gStock.raw / gStock.vfo[] as a new slot of their log. 0 = written or unchanged, -1 = failed. */
 int      SETTINGS_SaveSettings(void);
+/* Hacked Edition 0.3.1: counts the slots really written (an unchanged one is not), so SAVED shows only for a change */
+extern uint8_t gSettingsWrites;
 int      SETTINGS_SaveVfos(void);
 /* Write a whole VFO record pair (A, B; 64 bytes as CHIRP sends them) as a new slot, then load it into gStock. */
 int      SETTINGS_SaveVfoRaw(const uint8_t rec[64]);
