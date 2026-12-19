@@ -98,5 +98,51 @@
     "mini": "Rádio portátil em 3D, de perto, com a tela da Hacked Edition acesa.",
     "uv32": "Rádio portátil em 3D com a tela da Hacked Edition acesa.",
     "duo": "Os dois rádios da Hacked Edition lado a lado, em 3D."
+  },
+  "i18n": {
+    "en": {
+      "home_label": "UV-5R Mini Hacked Edition home page",
+      "description": "Open firmware for the Baofeng UV-5R Mini, made in Brazil, that transmits only on the Brazilian amateur bands (144-148 and 430-440 MHz). Manual, browser installer, releases and videos.",
+      "credit": "Hacked Edition by Fernando Moretes, PU2TQF, based on <a href=\"https://github.com/MegaTheLEGEND/Open-UV5R-Mini\" rel=\"noopener\" target=\"_blank\">Open UV-5R Mini</a> by MegaTheLEGEND and contributors (MIT with Commons Clause). Not affiliated with Baofeng.",
+      "footer_note": "Screen layout and key scheme inspired by Ferrite (ferritefw.dev); none of its code, art or text is used. Use at your own risk: flashing firmware can leave the radio unusable.",
+      "nav_labels": {
+        "inicio": "Home",
+        "instalar": "Install",
+        "manual": "Manual",
+        "versoes": "Releases",
+        "videos": "Videos",
+        "creditos": "Credits"
+      },
+      "banner_alt": {
+        "mini": "Handheld radio in 3D, close up, with the Hacked Edition screen lit.",
+        "uv32": "Handheld radio in 3D with the Hacked Edition screen lit.",
+        "duo": "The two Hacked Edition radios side by side, in 3D."
+      },
+      "hub": {
+        "name": "All firmwares"
+      }
+    },
+    "es": {
+      "home_label": "Página de inicio del UV-5R Mini Hacked Edition",
+      "description": "Firmware abierto para el Baofeng UV-5R Mini, hecho en Brasil, que transmite solo en las bandas de radioaficionado de Brasil (144-148 y 430-440 MHz). Manual, instalación desde el navegador, versiones y videos.",
+      "credit": "Hacked Edition por Fernando Moretes, PU2TQF, sobre <a href=\"https://github.com/MegaTheLEGEND/Open-UV5R-Mini\" rel=\"noopener\" target=\"_blank\">Open UV-5R Mini</a> de MegaTheLEGEND y colaboradores (MIT con Commons Clause). Sin relación con Baofeng.",
+      "footer_note": "Diseño de pantallas y esquema de teclas inspirados en Ferrite (ferritefw.dev); no se usa nada de su código, arte ni texto. Úselo bajo su propio riesgo: grabar firmware puede dejar el radio sin funcionar.",
+      "nav_labels": {
+        "inicio": "Inicio",
+        "instalar": "Instalar",
+        "manual": "Manual",
+        "versoes": "Versiones",
+        "videos": "Videos",
+        "creditos": "Créditos"
+      },
+      "banner_alt": {
+        "mini": "Radio portátil en 3D, de cerca, con la pantalla de la Hacked Edition encendida.",
+        "uv32": "Radio portátil en 3D con la pantalla de la Hacked Edition encendida.",
+        "duo": "Los dos radios de la Hacked Edition lado a lado, en 3D."
+      },
+      "hub": {
+        "name": "Todos los firmwares"
+      }
+    }
   }
 }

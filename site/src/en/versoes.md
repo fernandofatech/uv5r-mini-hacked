@@ -1,0 +1,101 @@
+---
+title: Versions
+description: Version history of the UV-5R Mini Hacked Edition, from 0.1 to 0.4.1, with what changed and what was tested on a real radio.
+nav: versoes
+banner: duo
+kicker: History
+layout: timeline
+---
+# Versions
+
+The files for each version are on the [GitHub releases page](https://github.com/fernandofatech/uv5r-mini-hacked/releases). The transmit lock (only 144-148 and 430-440 MHz) is the same in all of them.
+
+| Version | Date | Name | Tested on a radio? |
+| --- | --- | --- | --- |
+| [0.4.1](#v0-4-1) | 19/12/2026 | Neutral firmware | <span class="selo teste">computer only</span> |
+| [0.4](#v0-4) | 19/12/2026 | New keys | <span class="selo teste">computer only</span> |
+| [0.3.1](#v0-3-1) | 19/12/2026 | 0.3 fixes | <span class="selo ok">yes</span> |
+| [0.3](#v0-3) | 19/12/2026 | New look | <span class="selo ok">yes</span> |
+| [0.2.2](#v0-2-2) | 19/12/2026 | Texts | <span class="selo teste">in the emulator</span> |
+| [0.2.1](#v0-2-1) | 19/12/2026 | 0.2 fixes | <span class="selo ok">yes, screen by screen</span> |
+| [0.2](#v0-2) | 18/12/2026 | Portuguese | <span class="selo ok">yes</span> |
+| [0.1](#v0-1) | 18/12/2026 | Safe base | <span class="selo ok">yes</span> |
+
+All on-radio tests were done on a single UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.4.1: neutral firmware {#v0-4-1}
+
+The image is the same for everyone: nothing inside it belongs to any station.
+
+- **Splash screen:** large `HACKED` with `HX EDITION`, the bands and the version. Give the radio a name in **MENU 0 9 2** (your callsign, for example) and it shows up large in its place.
+- **Top bar:** the name you gave it, or `HACKED` while the radio still has the name it made up the first time.
+- **`SOBRE` (About):** `HACKED EDITION` and the author credit on their own lines.
+- No callsign, location, channel list or repeaters ship with the firmware. Channels and settings remain your radio's own.
+
+File: `uv5r-mini-hacked-edition-v0.4.1-nrfb.bin` (NRFB V0.04 and V0.05 radios).
+
+## 0.4: new keys {#v0-4}
+
+Changes the keys and the menu. The lock and the settings layout are the same: channels, settings and `MAPA DE BOTÕES` (button map) survive the update.
+
+- **No F key.** Held digits: 1 spectrum, 2 power, 3 squelch, 4 dual watch, 5 tones, 6 step, 7 VOX, 8 reverse, 9 monitor, 0 FM radio. Holding <kbd>*</kbd> is tone search, holding <kbd>V/M</kbd> copies the channel to the VFO (in VFO: save channel), holding <kbd>A/B</kbd> opens the quick settings.
+- **MENU is the quick settings** for the active side, one digit each. **MENU 0 is `MAIS` (More)**, the whole menu in nine groups, with fixed paths.
+- <kbd>=</kbd> scans (held: monitor), holding <kbd>#</kbd> locks the keys, tapping <kbd>#</kbd> is help.
+- Nothing changes inside an app.
+- Tests on the computer check that no key does two things on the same screen, that everything the F key did is still reachable, and that every item of the old menu is in the new one.
+
+## 0.3.1: fixes from the 0.3 test {#v0-3-1}
+
+- Bluetooth stays the way you left it: an app that turns the link on uses it for itself and turns it off after 5 minutes idle.
+- <kbd>#</kbd> reaches the apps (calculator, amateur radio reference and others); held, it is F.
+- `SALVO` (Saved) only appears when something was actually saved.
+- Help with `SETAS MAIS EXIT VOLTA` (arrows more, EXIT back) and lines that do not wrap.
+- App names and titles in Portuguese, and groups revised.
+- Battery percentage inside the battery icon on every screen.
+
+Tested on the radio: the whole menu, 26 apps, scanning and S-meter.
+
+## 0.3: new look {#v0-3}
+
+Visuals only; no new keys.
+
+- Card-style main screen, frequency in clean 20-pixel digits, chips for mode, tone, offset and power in fixed places, `SEM TX` (no TX) in amber outside the bands.
+- 20-segment S-meter with peak marker.
+- Top bar with the radio's name and a colored battery; hint bar at the bottom.
+- Transmit screen (time, microphone, TOT) and refusals explained in full.
+- Shortcut box with the new value.
+- Lowercase letters and accents in the font; "HX Digitos" digits made from JetBrains Mono.
+- Themes: Dark, Day, Night, Cyber and ten shades of one color.
+
+The card layout is inspired by Ferrite (ferritefw.dev); none of its code or artwork is used.
+
+## 0.2.2: texts {#v0-2-2}
+
+Text fixes found by going screen by screen on 0.2.1: titles that touched the text on the right, the version visible in `SOBRE` (About), menu values, help that fits the screen, messages that do not cover others.
+
+## 0.2.1: 0.2 fixes {#v0-2-1}
+
+- Stable S-meter: shows the side that is actually receiving, holds for 1.5 s and stays blank during dual watch or scanning with no signal.
+- `INFO SISTEMA` (System info) readable and in Portuguese.
+- The rest of the screens in Portuguese.
+- Shelf apps to external memory over the cable.
+
+## 0.2: Portuguese {#v0-2}
+
+- Screens, menus, help and refusals in Portuguese.
+- Darker look, readable in the sun, blue accent.
+- S-meter and battery percentage in the top bar.
+- The band for each side on the main screen (2M, 70CM, AER, MAR, WX, PMR...).
+- Splash screen with Beethoven's Fifth and a V in CW.
+- **`DESVIO AUTO`** (auto offset) for Brazilian repeaters.
+- **`FAIXA`** (band) and **`VARRE FAIXA`** (band scan) in scanning.
+- Apps by group.
+
+## 0.1: safe base {#v0-1}
+
+- Transmit only on 144-148 and 430-440 MHz: region fixed to Brazil, no unlocked mode and no local services.
+- No commercial FM transmitter.
+- Apps go through the same lock, checked against the real output frequency.
+- Tests on the computer that check all of this.
+
+Base: Open UV-5R Mini 1.0.26.
