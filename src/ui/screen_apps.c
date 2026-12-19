@@ -210,20 +210,36 @@ void UI_GameScore(const char *text)
 /* ------------------------------------------------------------------------------------------- FM radio */
 static UiFm_t s_fm_shown;
 
-static UiRds_t s_rds_shown;
+/* Hacked Edition 0.5: what is on the RDS page, as a 16-bit sum of each line (not a copy of the page: 272 bytes of the
+ * system's RAM, which triple watch needed). A changed line whose sum stays the same would be left as it was until the
+ * next full draw: 1 in 65536. */
+static uint16_t s_rds_sum[UI_RDS_LINES + 1];
+
+static uint16_t line_sum(const char *t)
+{
+	uint16_t h = 0x5A5Au;
+	for (; *t; t++)
+		h = (uint16_t)((h << 5 | h >> 11) ^ (uint8_t)*t);
+	return h;
+}
 
 void UI_RdsDraw(const UiRds_t *r, bool full)
 {
+	uint16_t h = line_sum(r->right);
+
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 		title_bar("RDS", r->right);
-	} else if (differ(r->right, s_rds_shown.right))
+	} else if (h != s_rds_sum[UI_RDS_LINES])
 		title_bar("RDS", r->right);
-	for (int i = 0; i < UI_RDS_LINES; i++)
-		if (full || differ(r->line[i], s_rds_shown.line[i]))
+	s_rds_sum[UI_RDS_LINES] = h;
+	for (int i = 0; i < UI_RDS_LINES; i++) {
+		h = line_sum(r->line[i]);
+		if (full || h != s_rds_sum[i])
 			UI_PrintPadded(r->line[i], 2, (uint8_t)(13 + 9 * i), i >= 8 && i <= 10 ? COLOR_INFO : COLOR_TEXT,
 			               COLOR_BG, 21);
-	s_rds_shown = *r;
+		s_rds_sum[i] = h;
+	}
 }
 
 void UI_FmDraw(const UiFm_t *f, bool full)
