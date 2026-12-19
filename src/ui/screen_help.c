@@ -3,6 +3,7 @@
 #include "ui/screen_help.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/lang.h"
 #include "ui/status.h"
 #include "ui/theme.h"
 
@@ -13,9 +14,11 @@
 #define ROW_Y     13u
 #define ROW_H     11u
 
-/* Hacked Edition: SEGURE (hold) and SETAS (the arrow keys) too, the words of the Portuguese help texts */
+/* Hacked Edition: SEGURE (hold) and SETAS (the arrow keys) too, the words of the Portuguese help texts; 0.5: ARROWS,
+ * and MANTENGA and FLECHAS of the Spanish ones (app/keymap.h KM_HELP_IN) */
 static const char *const KEY_WORDS[] = { "MENU", "EXIT", "UP", "DN", "DOWN", "UP/DN", "UP/DOWN", "LAMP", "PTT", "HOLD",
-                                         "TAP", "F", "A/B", "V/M", "X2", "SEGURE", "SETAS" };
+                                         "TAP", "F", "A/B", "V/M", "X2", "SEGURE", "SETAS", "ARROWS", "MANTENGA",
+                                         "FLECHAS" };
 
 static bool is_digit(char c) { return c >= '0' && c <= '9'; }
 
@@ -161,7 +164,7 @@ void UI_HelpBegin(const char *title, unsigned top)
 	UI_TitleBar(title, "AJUDA");
 }
 
-void UI_HelpAdd(const char *text) { table(text, s_top, &s_rows); }
+void UI_HelpAdd(const char *text) { table(LANG_Pt(text), s_top, &s_rows); }   /* 0.5: a whole text, translated */
 
 unsigned UI_HelpEnd(void)
 {
@@ -171,6 +174,6 @@ unsigned UI_HelpEnd(void)
 		ST7735S_FillRect(126, ROW_Y, 2, (uint8_t)all, COLOR_FAINT);
 		ST7735S_FillRect(126, (uint8_t)(ROW_Y + all * s_top / s_rows), 2, (uint8_t)h, COLOR_ACCENT);
 	}
-	UI_PrintString(s_rows > UI_HELP_ROWS ? "SETAS MAIS EXIT VOLTA" : "EXIT: VOLTAR", 2, 118, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(LANG_Pt(s_rows > UI_HELP_ROWS ? "SETAS MAIS EXIT VOLTA" : "EXIT: VOLTAR"), 2, 118, COLOR_DIM, COLOR_BG, 1);
 	return s_rows;
 }

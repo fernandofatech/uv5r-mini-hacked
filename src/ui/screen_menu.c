@@ -139,7 +139,7 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 			len = text_len(note);
 			UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 109, COLOR_DIM, COLOR_BG, 1);
 		}
-		UI_HintBar(m->edit ? HINT_EDIT : m->count && m->num[0] >= UI_MENU_DIGIT(0) ? HINT_DIGITS : HINT_MOVE);
+		UI_HintBar(LANG_Pt(m->edit ? HINT_EDIT : m->count && m->num[0] >= UI_MENU_DIGIT(0) ? HINT_DIGITS : HINT_MOVE));
 	}
 
 	s_menu_drawn.ok = true;

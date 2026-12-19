@@ -9,6 +9,7 @@ C = r'''
 #include "ui/screen_help.c"
 void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t c) { (void)x; (void)y; (void)w; (void)h; (void)c; }
 void UI_TitleBar(const char *a, const char *b) { (void)a; (void)b; }
+const char *LANG_Pt(const char *t) { return t; }   /* 0.5: the texts as written (ui/lang.c is tested by lang_host) */
 uint8_t UI_PrintString(const char *s, uint8_t x, uint8_t y, uint16_t f, uint16_t b, uint8_t sc)
 {
 	(void)f; (void)b; (void)sc;
