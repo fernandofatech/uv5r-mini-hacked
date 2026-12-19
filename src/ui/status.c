@@ -56,6 +56,18 @@ void UI_DrawFKey(uint8_t what)
 	ST7735S_FillRect(9, 9, 1, 1, COLOR_BAR);
 }
 
+static bool pct_text(const char *t)      /* "84%": digits and a percent sign */
+{
+	unsigned n = text_len(t);
+
+	if (n < 2u || n > 4u || t[n - 1u] != '%')
+		return false;
+	for (unsigned i = 0; i + 1u < n; i++)
+		if (t[i] < '0' || t[i] > '9')
+			return false;
+	return true;
+}
+
 void UI_DrawBattery(const UiStatus_t *v)
 {
 	const uint8_t x = 109;
@@ -86,7 +98,28 @@ void UI_DrawBattery(const UiStatus_t *v)
 	}
 	if (v->battery_hide)
 		return;
-	if (v->battery_text[0]) {               /* percent or volts, right-aligned */
+	if (pct_text(v->battery_text)) {        /* Hacked Edition 0.3.1: the percentage in an outline, as on the main screen */
+		const char *t = v->battery_text;
+		unsigned n = text_len(t), pct = 0;
+		uint16_t pc;
+
+		for (unsigned i = 0; i + 1u < n; i++)
+			pct = pct * 10u + (unsigned)(t[i] - '0');
+		pc = charging || pct >= 80u ? COLOR_RX : pct > 30u ? COLOR_WARN : COLOR_TX;
+		if (pct >= 100u)
+			n--;                                /* "100", the sign left out, as the main screen */
+		ST7735S_FillRect(101, 1, 24, 1, pc);
+		ST7735S_FillRect(101, 9, 24, 1, pc);
+		ST7735S_FillRect(101, 1, 1, 9, pc);
+		ST7735S_FillRect(124, 1, 1, 9, pc);
+		ST7735S_FillRect(125, 3, 2, 5, pc);
+		for (unsigned i = 0; i < n; i++) {
+			char c[2] = { t[i], 0 };
+			UI_PrintString(c, (uint8_t)(102u + (22u - (6u * n - 1u)) / 2u + 6u * i), 2, pc, COLOR_BAR, 1);
+		}
+		return;
+	}
+	if (v->battery_text[0]) {               /* volts, right-aligned */
 		UI_PrintString(v->battery_text, (uint8_t)(LCD_WIDTH - 1 - 6 * text_len(v->battery_text)), 2,
 		               v->battery_low ? COLOR_TX : charging ? COLOR_RX : COLOR_TEXT, COLOR_BAR, 1);
 		return;

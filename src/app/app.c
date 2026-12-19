@@ -848,9 +848,10 @@ static void status_fill(void)
 	v->battery_low = BATTERY_Low() && !BATTERY_Charging();
 	v->battery_hide = v->battery_low && s_batt_ticks % 1000u < 500u;
 	v->battery_text[0] = 0;
-	if (s_batt_show && BATTERY_Raw()) {            /* "84%" or "4.1V" (K5 feature 4.8) */
+	if (BATTERY_Raw()) {                           /* "84%" or "4.1V" (K5 feature 4.8) */
 		char *p = v->battery_text;
-		if (s_batt_show == 1) {
+		if (s_batt_show != 2) {                    /* Hacked Edition 0.3.1: the percentage on every screen, as the
+		                                            * main screen has it since 0.3 (ui/status.c draws its outline) */
 			p = put_num(p, BATTERY_Percent());
 			*p++ = '%';
 		} else {
@@ -967,7 +968,7 @@ static void main_view(UiMain_t *v)
 	/* Hacked Edition 0.3: the main screen always has the percentage in the battery's outline; the volts or a timer's
 	 * time still go as text */
 	v->pct = (int8_t)(BATTERY_Raw() ? BATTERY_Percent() : -1);
-	if (!v->timer && s_batt_show == 1)
+	if (!v->timer && s_batt_show != 2)
 		v->battery_text[0] = 0;
 
 	/* Hacked Edition 0.3: the line under the cards, the hints bar and what covers them, most important first */
