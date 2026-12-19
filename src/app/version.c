@@ -13,12 +13,11 @@ _Static_assert(sizeof(FW_BUILD) <= sizeof(gSysBuild), "FW_BUILD is longer than .
 
 const char *VERSION_Build(void) { return FW_BUILD; }
 
-/* What the radio shows as its version: the release's number when built from a tag, else the commit (FW_SHOW, made
- * from FW_BUILD by the Makefile). FW_VERSION (version.h) stays the number apps are checked against. */
-#ifndef FW_SHOW
-#define FW_SHOW FW_VERSION
-#endif
-const char *VERSION_Show(void) { return FW_SHOW; }
+/* What the radio shows as its version. Upstream shows the release's number when built from a tag, else the commit
+ * (FW_SHOW, made from FW_BUILD by the Makefile). Hacked Edition: the edition's number, so ABOUT and INFO SISTEMA say
+ * 0.2.2 and not a commit; the commit is on the BUILD line. FW_VERSION (version.h) stays the number apps are checked
+ * against. */
+const char *VERSION_Show(void) { return HX_NUMBER; }
 
 /* The app area's directory is mapped at MAP_XIP. Its app.bin entry retains the stock length after an update. */
 #define APP_LEN_ENTRY (*(const volatile uint32_t *)(MAP_XIP + 0x28u))

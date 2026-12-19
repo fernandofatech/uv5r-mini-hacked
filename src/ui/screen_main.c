@@ -106,12 +106,13 @@ static void draw_status(const UiMain_t *v, bool full)
 		else
 			ST7735S_FillRect(12, 1, 15, 9, COLOR_BAR);
 	}
-	/* Hacked Edition: the signal in S-units between the dual watch tag and the icons, 5 characters from x 28 */
+	/* Hacked Edition: the signal in S-units between the dual watch tag and the icons, 5 characters from x 29: 2 pixels
+	 * after the tag (x 12-26), one was "DWS9" on the radio (2026-12-19) */
 	if (full || differ(v->smeter, o->smeter) || v->smeter_open != o->smeter_open)
-		UI_PrintPadded(v->smeter, 28, 2, v->smeter_open ? COLOR_RX : COLOR_DIM, COLOR_BAR, 5);
+		UI_PrintPadded(v->smeter, 29, 2, v->smeter_open ? COLOR_RX : COLOR_DIM, COLOR_BAR, 5);
 	/* the icons sit left of x 102 so a battery percentage ("100%", from x 103) has room */
 	if (full || v->scan != o->scan || v->scan_hold != o->scan_hold)
-		flag_icon(&ICON_STATUS_SCAN, 58, v->scan, v->scan_hold ? COLOR_RX : COLOR_WARN);
+		flag_icon(&ICON_STATUS_SCAN, 59, v->scan, v->scan_hold ? COLOR_RX : COLOR_WARN);   /* after the S-meter's 29-58 */
 	if (full || v->lamp != o->lamp || v->strobe != o->strobe)
 		flag_icon(&ICON_STATUS_LAMP, 69, v->lamp, v->strobe ? COLOR_TX : COLOR_WARN);
 	if (full || v->warning != o->warning)

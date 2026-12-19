@@ -181,7 +181,7 @@ static void draw(bool full)
 		bar(3, "LIVRE", MAP_MODULES_END - MAP_MODULES - mods_flash() + MAP_SYSTEM_END - (sys->magic == SYS_MAGIC ? sys->end : MAP_SYSTEM),
 		    MAP_MODULES_END - MAP_SYSTEM);
 		if (gAppsFlashOk)
-			bar(4, "APPS EXTERN.", (SHELF_SECTORS - SHELF_Free()) * MAP_SECTOR, SHELF_SECTORS * MAP_SECTOR);
+			bar(4, "EXTERNA", (SHELF_SECTORS - SHELF_Free()) * MAP_SECTOR, SHELF_SECTORS * MAP_SECTOR);
 		else
 			UI_PrintPadded("SEM FLASH EXTERNA", 2, 98, COLOR_WARN, COLOR_BG, 21);
 	} else if (s_page == 2)

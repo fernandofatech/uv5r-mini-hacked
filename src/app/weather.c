@@ -29,9 +29,9 @@ static void draw(bool full)
 
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-		UI_TitleBar("WEATHER", "RX ONLY");
-		UI_PrintString("1-7 UP DN   CHANNEL", 2, 104, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString("* STRONGEST  EXIT", 2, 116, COLOR_DIM, COLOR_BG, 1);
+		UI_TitleBar("WEATHER", "");   /* METEOROLOGIA leaves no room at the right (ui/status.c) */
+		UI_PrintString("1-7 SETAS  CANAL", 2, 104, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("* MAIS FORTE  SO RX", 2, 116, COLOR_DIM, COLOR_BG, 1);
 	}
 	b[0] = 'W';
 	b[1] = 'X';

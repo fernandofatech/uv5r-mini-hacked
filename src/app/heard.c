@@ -102,6 +102,6 @@ static AppsResult_t tick(bool full)
 }
 
 const AppDef_t APP_HEARD = { "HEARD", enter, key, tick, leave, false, false,
-	"QUEM FOI OUVIDO, MAIS\nNOVO PRIMEIRO: QUANTO\nDUROU E HA QUANTO\nUP/DN   ESCOLHE\nMENU    SINTONIZA\n"
+	"QUEM FOI OUVIDO, O\nMAIS NOVO PRIMEIRO,\nQUANTO DUROU E HA\nQUANTO TEMPO\nSETAS   ESCOLHE\nMENU    SINTONIZA\n"
 	"0       LIMPA\nEXIT    SAIR", 0 };
 #endif

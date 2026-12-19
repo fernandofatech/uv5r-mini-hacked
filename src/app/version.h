@@ -7,12 +7,13 @@
 
 #define FW_NAME    "OPEN UV5R MINI"
 #define FW_VERSION "1.0.26"
-#define HX_VERSION "HACKED EDITION 0.2"   /* PU2TQF's edition, on the start screen and in ABOUT */
+#define HX_NUMBER  "0.2.2"                     /* PU2TQF's edition: raise it by hand with each version handed out */
+#define HX_VERSION "HACKED EDITION " HX_NUMBER   /* on the start screen */
 #include "variant.h"
 #define FW_TARGET  (gVariant.target)     /* the only kind of radio this build is for (AGENTS.md rule 4) */
 
 const char *VERSION_Build(void);
-const char *VERSION_Show(void);        /* the tag's number, or the commit: what the screens show */
+const char *VERSION_Show(void);        /* what the screens show: the Hacked Edition's number (HX_NUMBER) */
 
 const char *VERSION_Radio(void);       /* stock base shown in ABOUT */
 

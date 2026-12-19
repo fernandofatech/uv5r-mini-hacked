@@ -45,24 +45,8 @@ static void fill(void)
 	*p = 0;
 }
 
-/* the release's number when built from a tag (v1.0.21, v1.0.21-web), else the commit (v1.0.20-3-g1ed9e7e,
- * 1ed9e7e-web): as the system's own screens show it (app/version.c FW_SHOW) */
-static const char *version(void)
-{
-	static char v[12];
-	const char *b = VERSION_Build();
-	unsigned n = 0;
-
-	for (const char *p = b; *p; p++)
-		if (p[0] == '-' && p[1] == 'g')
-			b = p + 2;
-	b += *b == 'v';
-	while (b[n] && b[n] != '-' && n < sizeof v - 1) {
-		v[n] = b[n];
-		n++;
-	}
-	return v;
-}
+/* Hacked Edition: the edition's number (app/version.h HX_NUMBER), as ABOUT shows it; the commit is on the BUILD row */
+static const char *version(void) { return HX_NUMBER; }
 
 static void enter(void)
 {

@@ -1663,8 +1663,18 @@ static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_me
 static bool home_open(void);
 static const char *menu_value(int i, char *b)
 {
-	if (i >= M_SET0 && i < M_SETEND)
-		return set_value(&SET_ITEMS[i - M_SET0], b);
+	if (i >= M_SET0 && i < M_SETEND) {
+		const SetItem_t *it = &SET_ITEMS[i - M_SET0];
+		if (it->var == &s_band_pick && !s_menu_edit) {
+			/* Hacked Edition: BAND shows the band the VFO is in, and MENU starts from it; it showed the last one picked
+			 * (PX (CB) on 162.620, seen on the radio 2026-12-19) */
+			const BrBand_t *bb = s_mr ? 0 : BRBAND_Find(gVfo.freq);
+			if (!bb)
+				return "-";
+			s_band_pick = (uint8_t)(bb - BRBAND_At(0));
+		}
+		return set_value(it, b);
+	}
 	if (i >= M_APP0)
 		return menu_app(i) ? "OPEN" : "";
 	switch (i) {
@@ -1704,7 +1714,7 @@ static const char *menu_value(int i, char *b)
 			return s_xf_ok ? "PICK" : "NO FLASH";
 		p = put_num(b, (unsigned)n + 1u);
 		if (s_menu_edit)
-			copy_text(p, CHANNEL_Load((uint16_t)n, &c) ? " USED" : " NEW", 6);
+			copy_text(p, CHANNEL_Load((uint16_t)n, &c) ? " USADO" : " NOVO", 7);   /* Hacked Edition: a number and a word, not in ui/lang.c */
 		else
 			*p = 0;
 		return b;
@@ -1715,7 +1725,7 @@ static const char *menu_value(int i, char *b)
 			return "-";
 		p = put_num(b, (unsigned)s_ch + 1u);
 		if (s_menu_edit)
-			copy_text(p, " SURE?", 7);
+			copy_text(p, " CERTO?", 8);
 		else
 			*p = 0;
 		return b;
@@ -1729,7 +1739,7 @@ static const char *menu_value(int i, char *b)
 #else
 	case M_CHSAVE: case M_CHDEL: case M_SCANADD: return "NO SAVE";
 #endif
-	case M_SLEEPNOW: case M_BTNMAP: return "PRESS MENU";
+	case M_SLEEPNOW: case M_BTNMAP: case M_TASKS: return "PRESS MENU";   /* TASKS: blank before (seen on the radio 2026-12-19) */
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
 	case M_HOME:
@@ -2085,8 +2095,11 @@ static void draw_menu(void)
 		for (int i = 0; i < SEC_TOP; i++) {
 			int a = sec_first_num(i);
 			p = put_num(rng[i], (unsigned)a);
-			*p++ = '-';
-			*put_num(p, (unsigned)(a + sec_len(i) - 1)) = 0;
+			if (sec_len(i) > 1) {        /* Hacked Edition: "42", not "42-42" */
+				*p++ = '-';
+				p = put_num(p, (unsigned)(a + sec_len(i) - 1));
+			}
+			*p = 0;
 		}
 		m.top = UI_MenuTop(m.sel);
 		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
@@ -2893,7 +2906,7 @@ static void draw_about(void)
 	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
 	UI_TitleBar("ABOUT", 0);
 	UI_PrintString(FW_NAME, 22, 16, COLOR_ACCENT, COLOR_BG, 1);
-	UI_PrintString("PU2TQF " HX_VERSION, 1, 26, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString("PU2TQF HACKED EDITION", 1, 26, COLOR_DIM, COLOR_BG, 1);   /* 21 characters: the number is on the next line */
 	UI_PrintString("VERSAO", 4, 38, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(VERSION_Show(), 58, 38, COLOR_TEXT, COLOR_BG, 1);
 	UI_PrintString("BUILD", 4, 52, COLOR_DIM, COLOR_BG, 1);           /* the whole build name fits from x 38 */
@@ -4120,27 +4133,27 @@ static const char HELP_MAIN[] =
 	"4  COPIA FREQ\n"
 	"5  ESPECTRO\n"
 	"6  POTENCIA\n"
-	"7  VOX (SEGURE)\n"
 	"8  MODO ESCUTA\n"
 	"9  MONITOR\n"
 	"0  RADIO FM\n"
 	"#  VARREDURA\n"
 	"F *  BUSCA TOM\n"
-	"F CIMA/BAIXO  SILENCIADOR\n"
+	"F SETAS  SILENCIADOR\n"
 	"TOQUE CURTO:\n"
 	"#  F\n"
-	"*  LARGA/ESTREITA\n"
+	"*  LARGURA\n"
 	"VARRENDO:\n"
-	"CIMA/BAIXO  SEGUE PARA LA\n"
+	"SETAS  SEGUE NA DIRECAO\n"
 	"0  PULAR\n"
-	"1  DESFAZ PULO\n"
+	"1  LIMPA PULOS\n"
 	"DEPOIS DO F:\n"
+	"7  VOX\n"
 	"A/B  REVERSO\n"
 	"V/M  CANAL P/ VFO\n"
 	"SEGURE *  TRAVA TECLAS";
 
 static const char HELP_MENU[] =
-	"CIMA/BAIXO  MOVER\n"
+	"SETAS  MOVER\n"
 	"0-9  NUMERO DO ITEM\n"
 	"MENU  ABRIR / GRAVAR\n"
 	"EXIT  VOLTAR\n"
@@ -4148,7 +4161,7 @@ static const char HELP_MENU[] =
 	"#  F LIGA/DESL\n"
 	"SEGURE *  TRAVA TECLAS\n"
 	"LAMP  LUZ\n"
-	"SEGURE LAMP  ESTA AJUDA";
+	"SEGURE LAMP  AJUDA";
 
 /* added under every app's own */
 static const char HELP_APP[] =
@@ -4612,7 +4625,9 @@ static void save_now(void)
 		*p++ = b[0]; *p++ = b[1]; *p = 0;
 		note(m, COLOR_TX);
 		RADIO_Beep(300, 400);
-	} else {
+	} else if (!s_note_ms) {
+		/* Hacked Edition: not over a note still up. A save follows most keys, so SALVO hid PASSO 25K or APP NAO
+		 * INSTALADO a moment after it came (seen on the radio 2026-12-19) */
 		note("SAVED", COLOR_ACCENT);
 		s_note_ms = 1000u;
 	}

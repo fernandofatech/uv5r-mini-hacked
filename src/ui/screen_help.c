@@ -13,8 +13,9 @@
 #define ROW_Y     13u
 #define ROW_H     11u
 
+/* Hacked Edition: SEGURE (hold) and SETAS (the arrow keys) too, the words of the Portuguese help texts */
 static const char *const KEY_WORDS[] = { "MENU", "EXIT", "UP", "DN", "DOWN", "UP/DN", "UP/DOWN", "LAMP", "PTT", "HOLD",
-                                         "TAP", "F", "A/B", "V/M", "X2" };
+                                         "TAP", "F", "A/B", "V/M", "X2", "SEGURE", "SETAS" };
 
 static bool is_digit(char c) { return c >= '0' && c <= '9'; }
 
@@ -148,7 +149,9 @@ void UI_HelpBegin(const char *title, unsigned top)
 	s_top = top;
 	s_rows = 0;
 	ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-	UI_TitleBar("KEYS", title);
+	/* Hacked Edition: the screen it is about as the title, AJUDA at the right when it fits ("TECLAS" and the name did
+	 * not: "TECLASPRINCIPA", seen on the radio 2026-12-19) */
+	UI_TitleBar(title, "AJUDA");
 }
 
 void UI_HelpAdd(const char *text) { table(text, s_top, &s_rows); }
