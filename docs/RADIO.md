@@ -51,6 +51,10 @@ warning triangle.
 
 ## Keys
 
+**Hacked Edition 0.4 changed the keys** (no F key, MENU 1-9 quick settings, MENU 0 the numbered menu, `=` scans,
+`#` held locks). The map in use is [teclas-v0.4.md](teclas-v0.4.md) (Portuguese); what follows is the upstream
+scheme, kept for reference.
+
 Every key was checked on a radio (KEY TEST ROWS readout, then each key pressed, 2026-11-21). Codes are in
 `src/driver/keyboard.h`, actions in `src/app/keys.h`:
 

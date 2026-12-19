@@ -111,9 +111,30 @@ Version 0.3.1 fixes what a test of 0.3 on the radio found; the TX lock is the sa
   noise floor read at -88 to -90 dBm is above S9 on that scale, so S9 is the right reading for it; the question is why
   the receiver sees that much (the PC cable on the K1 plug is the first suspect).
 
+Version 0.4, "Teclas novas", changes the keys and the menu; the TX lock is the same, and so is the record of
+settings (channels, settings and BUTTON MAP survive the update). The full map, old key to new key on every screen, is
+in Portuguese in [docs/teclas-v0.4.md](docs/teclas-v0.4.md):
+
+- **No F key.** Its jobs are held digits (0.7 s): 1 spectrum, 2 power, 3 squelch, 4 dual watch, 5 tones, 6 step,
+  7 VOX, 8 reverse, 9 monitor, 0 FM radio. `*` held is the tone scan, V/M held copies a channel to the VFO (in the
+  VFO: SALVAR CANAL), A/B held opens the quick settings. Everything is also a fixed row of the menu.
+- **MENU is the quick settings** of the active side, one digit each: 1 squelch, 2 power, 3 mode, 4 tones, 5 shift,
+  6 step, 7 watch, 8 save to a channel, 9 battery save. **MENU 0 is MAIS**, the whole menu in nine groups
+  (VARREDURA, CANAIS, UTILIDADES, ESCUTA, BLUETOOTH, APPS, TELA E SOM, TRANSMITIR, SISTEMA). Paths are fixed:
+  MENU 0 8 2 1 is always VOX, and the title bar shows the path of the selected row. ▲ ▼ still browse, EXIT goes back
+  one level.
+- **`=` scans** (tap: start / stop; held: monitor), **`#` held locks the keys**, `#` tapped is the help. BUTTON MAP
+  still overrides `=`, A/B, V/M and MENU when a job is chosen there (it shows `PADRAO` when none is).
+- **In an app nothing changes**: `#` tapped is the app's, `#` held is F for F+UP / F+DOWN, `*` held locks.
+- The hints bar and the help screens say the new keys; the held-digit box says `Segure 8` and the new value.
+  `tests/keymap_host.py` checks that no key does two things on a screen, that every job of the old F can still be
+  reached and that every row of the old menu is in the new one.
+
+The key scheme and the numbered menu are inspired by Ferrite (ferritefw.dev); none of its code or assets are used.
+
 Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). 0.2.1 was gone through screen by screen on it over the
-cable; 0.3 was tested on it, and 0.3.1 fixes what that found (tested on the PC so far; `python3 tests/ui_preview.py`
-draws every new screen).
+cable; 0.3 was tested on it, and 0.3.1 fixes what that found. 0.4 is tested on the PC so far (`python3 tests/ui_preview.py`
+draws every new screen, `python3 tests/keymap_host.py` checks the keys).
 
 ### Flashing (only with the cable)
 
