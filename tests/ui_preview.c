@@ -12,9 +12,11 @@
 #include "ui/helper.h"
 #include "ui/welcome.h"
 #include "ui/smeter.h"
+#include "ui/lang.h"
 #include "app/apps.h"
 #include "app/app.h"
 #include "app/keys.h"
+#include "app/version.h"
 #include "driver/system.h"
 
 /* no font installed: the previews draw channel names with the built-in font */
@@ -481,6 +483,42 @@ int main(int argc, char **argv)
 		snprintf(path, sizeof path, "%s/menu_channel.ppm", dir);
 		dump(path);
 
+		/* Hacked Edition: a long section name keeps a character's gap before the corner, which loses its "/71"
+		 * ("VARREDURA16/71" on the radio, 2026-12-19); a text that does not fit whole is left out */
+		{
+			static const struct { const char *title, *corner; unsigned shown; } T[] = {
+				{ "SCAN", "16/71", 2 }, { "BLUETOOTH", "42/71", 2 }, { "CHANNEL", "11/51", 5 }, { "MENU", "16_", 3 },
+				{ "PRINCIPAL", "AJUDA", 0 }, { "MENU", "AJUDA", 5 }, { "FM RADIO", "STEREO", 0 }, { "FM RADIO", "ST", 2 },
+			};
+			for (unsigned t = 0; t < sizeof T / sizeof T[0]; t++) {
+				unsigned end, used = 0, first = 99;
+				strcpy(m.corner, T[t].corner);
+				m.title = T[t].title;
+				m.corner_warn = false;
+				UI_MenuDraw(&m, true);
+				end = 12u + 6u * (unsigned)strlen(LANG_Pt(T[t].title));
+				for (unsigned x = end; x < 99u; x++)
+					for (unsigned y = 2; y < 9; y++)
+						if (fb[y][x] != fb[0][x]) {
+							used = 1;
+							first = x < first ? x : first;
+						}
+				if (T[t].shown ? !used || first < end + 6u || first < 99u - 6u * T[t].shown || first >= 99u - 6u * (T[t].shown - 1u)
+				               : used) {
+					printf("FAIL: title %s with %s: right text from x %u (title ends at %u)\n", T[t].title, T[t].corner, first, end);
+					return 1;
+				}
+			}
+			snprintf(path, sizeof path, "%s/hx_menu_corner.ppm", dir);
+			strcpy(m.corner, "16/71");
+			m.title = "SCAN";
+			UI_MenuDraw(&m, true);
+			dump(path);
+			m.title = "CHANNEL";
+			strcpy(m.corner, "11/51");
+			UI_MenuDraw(&m, true);
+		}
+
 		m.sel = 1;                                  /* CH NAME, item 2, being edited */
 		m.top = 0;
 		{
@@ -847,7 +885,7 @@ int main(int argc, char **argv)
 				printf("FAIL: %d dBm%s is %s, not %s\n", SU[i].dbm, SU[i].hf ? " (HF)" : "", b, SU[i].want);
 				bad++;
 			}
-		UI_WelcomeDraw("HACKED EDITION 0.2");
+		UI_WelcomeDraw(HX_VERSION);
 		snprintf(path, sizeof path, "%s/hx_welcome.ppm", dir);
 		dump(path);
 		memset(&h, 0, sizeof h);

@@ -124,11 +124,18 @@ void UI_TitleRight(const char *right, uint16_t color)
 	if (gUiStatus.call[0])
 		return;
 	ST7735S_FillRect(s_title_end, 0, (uint8_t)(UI_BAR_RIGHT_END + 2u - s_title_end), UI_BAR_H, COLOR_BAR);
-	room = (UI_BAR_RIGHT_END - s_title_end - 3u) / 6u;
-	if (!n || !room)
+	/* Hacked Edition: one character's gap after the title. A text that does not fit whole is left out, except
+	 * "16/71", which becomes "16"; cut short it ran into the title ("VARREDURA16/71", "TECLASPRINCIPA", seen on the
+	 * radio 2026-12-19). */
+	room = s_title_end + 6u < UI_BAR_RIGHT_END ? (UI_BAR_RIGHT_END - s_title_end - 6u) / 6u : 0u;
+	if (n > room) {
+		unsigned k = 0;
+		while (k < n && right[k] != '/')
+			k++;
+		n = k < n ? k : 0u;
+	}
+	if (!n || n > room)
 		return;
-	if (n > room)
-		n = room;
 	if (n > sizeof b - 1u)
 		n = sizeof b - 1u;
 	for (unsigned i = 0; i < n; i++)
