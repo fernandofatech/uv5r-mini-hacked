@@ -10,7 +10,7 @@ kicker: Manual
 
 Este manual cubre la **versión 0.4** ("Teclas novas", teclas nuevas), que está **en prueba**: fue verificada en la computadora, pero todavía no en un radio. Donde la 0.3.1 (probada en el radio) es diferente, el texto lo indica.
 
-Por ahora los menús del radio están en portugués. Un ajuste de idioma (portugués, inglés, español) llega en la v0.5.
+Desde la v0.5 las pantallas del radio pueden estar en portugués (por defecto), inglés o español: MENU 0 9 7. Este manual todavía muestra las pantallas en portugués.
 
 > [!TESTE]
 > La 0.4 cambia las teclas y el menú. El bloqueo de transmisión, los canales, los ajustes y el MAPA DE BOTÕES (mapa de botones) son los mismos de la 0.3.1 y siguen valiendo después de la actualización.

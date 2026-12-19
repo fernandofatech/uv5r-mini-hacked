@@ -47,7 +47,7 @@ wide: yes
 </section>
 
 <section class="faixa">
-<div class="faixa-tit" data-revelar><p class="kicker">What changes</p><h2>Made for use in the field, not for memorizing a manual</h2><p>Every screen below was drawn by the firmware's own code, in the emulator. The radio's menus are in Portuguese for now. A language setting (Portuguese, English, Spanish) is coming in v0.5.</p></div>
+<div class="faixa-tit" data-revelar><p class="kicker">What changes</p><h2>Made for use in the field, not for memorizing a manual</h2><p>Every screen below was drawn by the firmware's own code, in the emulator. Since v0.5 the radio's screens can be shown in Portuguese (the default), English or Spanish: MENU 0 9 7.</p></div>
 <div class="recursos" data-revelar-grupo>
 <article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_dicas_canal.png" alt="Main screen in channel mode, with both sides as cards" width="512" height="512" loading="lazy"></span><h3>Card-style screen</h3><p>The side in use becomes a large card: frequency in clean digits, mode, tone and power always in the same place, and a 20-segment S-meter.</p></article>
 <article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_atalho_2_potencia.png" alt="Hold 2 shortcut box, high power" width="512" height="512" loading="lazy"></span><h3>No F key</h3><p>Hold a number and you are done: 1 spectrum, 2 power, 4 dual watch, 7 VOX, 0 FM radio. No two-key combinations.</p></article>

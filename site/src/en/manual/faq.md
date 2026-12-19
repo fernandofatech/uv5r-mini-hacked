@@ -6,7 +6,7 @@ order: 32
 ---
 # FAQ
 
-The radio's menus are in Portuguese for now. A language setting (Portuguese, English, Spanish) is coming in v0.5. This manual gives the English meaning of the screen text in parentheses.
+Since v0.5 the radio's screens can be shown in Portuguese (the default), English or Spanish: MENU 0 9 7. This manual gives the English meaning of the screen text in parentheses.
 
 ## Can transmit be unlocked on other bands?
 

@@ -47,7 +47,7 @@ wide: yes
 </section>
 
 <section class="faixa">
-<div class="faixa-tit" data-revelar><p class="kicker">Qué cambia</p><h2>Hecho para usar en la calle, no para memorizar un manual</h2><p>Cada pantalla de abajo la dibujó el propio código del firmware, en el emulador.</p><p>Por ahora los menús del radio están en portugués. Un ajuste de idioma (portugués, inglés, español) llega en la v0.5.</p></div>
+<div class="faixa-tit" data-revelar><p class="kicker">Qué cambia</p><h2>Hecho para usar en la calle, no para memorizar un manual</h2><p>Cada pantalla de abajo la dibujó el propio código del firmware, en el emulador.</p><p>Desde la v0.5 las pantallas del radio pueden estar en portugués (por defecto), inglés o español: MENU 0 9 7.</p></div>
 <div class="recursos" data-revelar-grupo>
 <article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_dicas_canal.png" alt="Pantalla principal en modo canal, con los dos lados en tarjetas" width="512" height="512" loading="lazy"></span><h3>Pantalla en tarjetas</h3><p>El lado en uso se vuelve una tarjeta grande: frecuencia en dígitos limpios, modo, tono y potencia siempre en el mismo lugar, y un S-meter de 20 segmentos.</p></article>
 <article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_atalho_2_potencia.png" alt="Cuadro del atajo Mantenga 2, potencia alta" width="512" height="512" loading="lazy"></span><h3>Sin la tecla F</h3><p>Mantenga presionado un número y listo: 1 espectro, 2 potencia, 4 doble escucha, 7 VOX, 0 radio FM. Nada de combinaciones de dos teclas.</p></article>

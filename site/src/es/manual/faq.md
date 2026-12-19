@@ -6,7 +6,7 @@ order: 32
 ---
 # Preguntas frecuentes
 
-Por ahora los menús del radio están en portugués. Un ajuste de idioma (portugués, inglés, español) llega en la v0.5.
+Desde la v0.5 las pantallas del radio pueden estar en portugués (por defecto), inglés o español: MENU 0 9 7.
 
 ## ¿Se puede habilitar la transmisión en otras bandas?
 

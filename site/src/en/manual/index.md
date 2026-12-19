@@ -10,7 +10,7 @@ kicker: Manual
 
 This manual covers **version 0.4** ("New keys"), which is **in testing**: it has been checked on the computer, but not yet on a radio. Where 0.3.1 (tested on the radio) is different, the text says so.
 
-The radio's menus are in Portuguese for now. A language setting (Portuguese, English, Spanish) is coming in v0.5. Screen text appears here as the radio shows it, with the English meaning in parentheses where it helps.
+Since v0.5 the radio's screens can be shown in Portuguese (the default), English or Spanish: MENU 0 9 7. This manual still shows the Portuguese screens. Screen text appears here as the radio shows it, with the English meaning in parentheses where it helps.
 
 > [!TESTE]
 > 0.4 changes the keys and the menu. The transmit lock, the channels, the settings and the `MAPA DE BOTÕES` (button map) are the same as in 0.3.1 and still apply after the update.
