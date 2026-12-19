@@ -1,4 +1,6 @@
-# Open-UV5R-Mini, Hacked Edition PU2TQF
+# Open-UV5R-Mini, Hacked Edition
+
+Hacked Edition by PU2TQF.
 
 ## About this fork
 
@@ -27,7 +29,7 @@ Version 0.2 adds, without touching the rules above:
 - **A new look.** Darker background, brighter text, a blue accent, easier to read in the sun.
 - **Top bar with an S-meter** (S9 = -93 dBm on VHF/UHF) and the battery in percent.
 - **The band on each side of the main screen** (2M, 70CM, AER, MAR, WX, PMR...).
-- **Start screen** with PU2TQF, the bands, and the first four notes of Beethoven's Fifth followed by V in CW. MENU ›
+- **Start screen** with the radio's name (HACKED until you give it one, since 0.4.1), the bands, and the first four notes of Beethoven's Fifth followed by V in CW. MENU ›
   SYSTEM › ABERTURA turns the sound or the whole screen off.
 - **DESVIO AUTO** (auto shift): on 146.000-146.995 the VFO proposes -600 kHz, on 147.000-147.400 +600 kHz, on
   438-440 MHz -5 MHz, simplex elsewhere. Only a proposal: the TX lock still checks the frequency on PTT. There is no
@@ -131,6 +133,19 @@ in Portuguese in [docs/teclas-v0.4.md](docs/teclas-v0.4.md):
   reached and that every row of the old menu is in the new one.
 
 The key scheme and the numbered menu are inspired by Ferrite (ferritefw.dev); none of its code or assets are used.
+
+Version 0.4.1 makes the image the same for everyone: nothing in it belongs to one station.
+
+- **Start screen:** `HACKED` large with `HX EDITION`, the bands and the version. Give the radio a name in MENU 0 ›
+  SISTEMA › NOME RADIO (your callsign, for instance) and the start screen shows it large instead, with
+  `HX HACKED EDITION` under it. Up to 6 characters it is the big font, up to 10 the medium one, 12 at most.
+- **Top bar:** the name you gave the radio, its first 6 characters; `HACKED` (dim) while the radio still has the
+  name it made up for itself on the first start (two words and a number, as `WOLF BEAR 12`). That made-up name is
+  still what Bluetooth shows until you change it.
+- **SOBRE:** `HACKED EDITION` and the credit `POR PU2TQF` on their own lines; version, build and radio moved down
+  one row.
+- No callsign, grid, city, channel list, repeater list, address or e-mail is built into the firmware. Channels and
+  settings stay the ones on your radio: the update does not touch them.
 
 Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). 0.2.1 was gone through screen by screen on it over the
 cable; 0.3 was tested on it, and 0.3.1 fixes what that found. 0.4 is tested on the PC so far (`python3 tests/ui_preview.py`
