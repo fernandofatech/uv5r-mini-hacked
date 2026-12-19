@@ -1334,8 +1334,36 @@ m.battery = 3;
 				printf("FAIL: %d dBm%s is %s, not %s\n", SU[i].dbm, SU[i].hf ? " (HF)" : "", b, SU[i].want);
 				bad++;
 			}
-		UI_WelcomeDraw(HX_VERSION);
+		/* 0.4.1: no name of its owner's (made up by NAME_Load) is HACKED; a chosen one goes on top */
+		if (!NAME_IsMadeUp("WOLF BEAR 12") || NAME_IsMadeUp("PY2ABC") || NAME_IsMadeUp("WOLF BEAR 1")
+		    || NAME_IsMadeUp("Wolf bear 12")) {
+			printf("FAIL: NAME_IsMadeUp\n");
+			bad++;
+		}
+		UI_WelcomeDraw(HX_VERSION, "");
 		snprintf(path, sizeof path, "%s/hx_welcome.ppm", dir);
+		dump(path);
+		UI_WelcomeDraw(HX_VERSION, gRadioName);
+		snprintf(path, sizeof path, "%s/hx_welcome_name.ppm", dir);
+		dump(path);
+		/* MENU -> SOBRE as app/app.c draw_about draws it in a release build (copied here: app.c is not on the PC) */
+		ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
+		UI_TitleBar("ABOUT", 0);
+		UI_PrintString("OPEN UV5R MINI", 22, 16, COLOR_ACCENT, COLOR_BG, 1);
+		UI_PrintString("HACKED EDITION", 22, 26, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("POR PU2TQF", 34, 36, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("VERSAO", 4, 48, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(HX_NUMBER, 58, 48, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("BUILD", 4, 60, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("1.0.26-abc1234", 38, 60, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("RADIO", 4, 72, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("NRF-B v0.05", 4, 82, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("RESGATE", 4, 94, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("*", 76, 94, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("INFO SISTEMA", 4, 105, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString("1", 82, 105, COLOR_TEXT, COLOR_BG, 1);
+		UI_PrintString("OUTRA TECLA: VOLTA", 0, 118, COLOR_DIM, COLOR_BG, 1);
+		snprintf(path, sizeof path, "%s/hx_sobre.ppm", dir);
 		dump(path);
 		memset(&h, 0, sizeof h);
 		h.sunit = 0xFF;

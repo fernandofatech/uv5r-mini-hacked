@@ -2997,13 +2997,15 @@ static void draw_about(void)
 	ST7735S_FillRect(0, 0, 128, 128, COLOR_BG);
 	UI_TitleBar("ABOUT", 0);
 	UI_PrintString(FW_NAME, 22, 16, COLOR_ACCENT, COLOR_BG, 1);
-	UI_PrintString("PU2TQF HACKED EDITION", 1, 26, COLOR_DIM, COLOR_BG, 1);   /* 21 characters: the number is on the next line */
-	UI_PrintString("VERSAO", 4, 38, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(VERSION_Show(), 58, 38, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("BUILD", 4, 52, COLOR_DIM, COLOR_BG, 1);           /* the whole build name fits from x 38 */
-	UI_PrintString(VERSION_Build(), 38, 52, COLOR_TEXT, COLOR_BG, 1);
-	UI_PrintString("RADIO", 4, 66, COLOR_DIM, COLOR_BG, 1);
-	UI_PrintString(VERSION_Radio(), 4, 78, COLOR_TEXT, COLOR_BG, 1);
+	/* 0.4.1: the edition and its credit, nothing of anyone's station */
+	UI_PrintString("HACKED EDITION", 22, 26, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString("POR PU2TQF", 34, 36, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString("VERSAO", 4, 48, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(VERSION_Show(), 58, 48, COLOR_TEXT, COLOR_BG, 1);
+	UI_PrintString("BUILD", 4, 60, COLOR_DIM, COLOR_BG, 1);           /* the whole build name fits from x 38 */
+	UI_PrintString(VERSION_Build(), 38, 60, COLOR_TEXT, COLOR_BG, 1);
+	UI_PrintString("RADIO", 4, 72, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(VERSION_Radio(), 4, 82, COLOR_TEXT, COLOR_BG, 1);
 #if DEBUGGING
 	UI_PrintString("DEBUG", 4, 94, COLOR_DIM, COLOR_BG, 1);
 	UI_PrintString(gDebug ? "ON " : "OFF", 58, 94, gDebug ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 1);
@@ -4819,7 +4821,7 @@ void APP_Init(void)
 	bool splash_on = welcome || (s_xf_ok && !CRASH_Safe() && splash());
 	if (welcome) {
 		BACKLIGHT_Set(false);
-		UI_WelcomeDraw(HX_VERSION);
+		UI_WelcomeDraw(HX_VERSION, NAME_IsMadeUp(gRadioName) ? "" : gRadioName);   /* 0.4.1 */
 		BACKLIGHT_Set(true);
 	}
 	uint32_t splash_t0 = SYSTEM_Ms();    /* held from when it shows */

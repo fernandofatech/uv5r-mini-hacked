@@ -213,12 +213,13 @@ static void draw_battery(const UiMain_t *v)
 /* the radio's name in the middle, 6 characters at most */
 static void draw_call(void)
 {
-	unsigned n = length(gRadioName);
+	const char *s = NAME_IsMadeUp(gRadioName) ? "HACKED" : gRadioName;   /* 0.4.1: no name chosen, the edition */
+	unsigned n = length(s);
 
 	if (n > 6u)
 		n = 6u;
 	ST7735S_FillRect(48, 1, 36, 9, COLOR_BAR);
-	print_cut(gRadioName, n, (uint8_t)(48u + (36u - 6u * n) / 2u), 2, COLOR_TEXT, COLOR_BAR, 1);
+	print_cut(s, n, (uint8_t)(48u + (36u - 6u * n) / 2u), 2, s == gRadioName ? COLOR_TEXT : COLOR_DIM, COLOR_BAR, 1);
 }
 
 static void draw_status(const UiMain_t *v, bool full)
