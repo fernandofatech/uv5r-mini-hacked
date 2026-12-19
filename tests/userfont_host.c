@@ -205,28 +205,29 @@ static void font_build(unsigned slot, const char *name, unsigned w, unsigned h, 
 	b[31] = (uint8_t)(crc >> 8);
 }
 
-/* the theme record, version 3: magic, 3, 10 colors, the name's font slot, the menus' font slot, the CRC of the 28
- * bytes before it */
+/* the theme record, version 4 (0.3): magic, 4, 14 colors, the name's font slot, the menus' font slot, the CRC of the
+ * 36 bytes before it */
 static void record3(uint8_t *b, const uint16_t *c, unsigned slot, unsigned sys)
 {
 	uint16_t crc;
 
-	memset(b, 0, 30);
-	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 3; b[5] = THEME_COUNT;
+	memset(b, 0, 38);
+	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 4; b[5] = THEME_COUNT;
 	for (unsigned i = 0; i < THEME_COUNT; i++) {
 		b[6 + 2u * i] = (uint8_t)c[i];
 		b[7 + 2u * i] = (uint8_t)(c[i] >> 8);
 	}
-	b[26] = (uint8_t)slot;
-	b[27] = (uint8_t)sys;
-	crc = crc16(0, b, 28);
-	b[28] = (uint8_t)crc;
-	b[29] = (uint8_t)(crc >> 8);
+	b[34] = (uint8_t)slot;
+	b[35] = (uint8_t)sys;
+	crc = crc16(0, b, 36);
+	b[36] = (uint8_t)crc;
+	b[37] = (uint8_t)(crc >> 8);
 }
 
 static const uint16_t DEFAULTS[THEME_COUNT] = {
 	THEME_DEFAULT_BG, THEME_DEFAULT_BAR, THEME_DEFAULT_TEXT, THEME_DEFAULT_DIM, THEME_DEFAULT_FAINT,
 	THEME_DEFAULT_ACCENT, THEME_DEFAULT_INFO, THEME_DEFAULT_RX, THEME_DEFAULT_TX, THEME_DEFAULT_WARN,
+	THEME_DEFAULT_SURFACE, THEME_DEFAULT_VIOLET, THEME_DEFAULT_FOCUS, THEME_DEFAULT_TOAST,
 };
 
 /* the tiny font: 2 columns, 3 rows, one byte a column; 'A' and '?', everything else empty */
@@ -287,7 +288,7 @@ static void blank_flash(void)
 /* the theme record with its font slots set, and the system started as app.c does */
 static void start(unsigned slot, unsigned sys)
 {
-	uint8_t b[30];
+	uint8_t b[38];
 
 	record3(b, DEFAULTS, slot, sys);
 	memset(s_flash + EXTFLASH_THEME_LO, 0xFF, 0x1000);
@@ -347,7 +348,7 @@ static int file_mode(unsigned slot, const char *path)
 	char    name[17];
 	uint8_t w, h;
 	FILE   *f;
-	uint8_t b[30];
+	uint8_t b[38];
 
 	setvbuf(stdout, NULL, _IONBF, 0);
 	if (slot < 1 || slot > UFONT_SLOTS) {

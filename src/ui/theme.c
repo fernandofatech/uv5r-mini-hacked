@@ -4,14 +4,16 @@
  * colors are kept in the external flash at 0xB000 (EXTFLASH_THEME_LO/HI, one sector, blank in the radios read):
  *
  *   +0   'T' 'H' 'M' '1'   magic
- *   +4   3                 version (2 and 1 are read too)
- *   +5   10                the number of colors
- *   +6   10 x uint16_t     the colors in THEME_* order, RGB565, low byte first
- *   +26  1                 the channel name's font slot: 0 built in, 1 or 2 ui/userfont.h's (version 2)
- *   +27  1                 the SYSTEM font's slot: 0 built in, 1 or 2 a 6 x 8 font (version 3)
- *   +28  uint16_t          CRC16/XMODEM of the bytes before it (28 in version 3, 27 in version 2, 26 in version 1)
+ *   +4   4                 version (3, 2 and 1 are read too)
+ *   +5   14                the number of colors (10 in versions 1 to 3)
+ *   +6   14 x uint16_t     the colors in THEME_* order, RGB565, low byte first
+ *   +34  1                 the channel name's font slot: 0 built in, 1 or 2 ui/userfont.h's
+ *   +35  1                 the SYSTEM font's slot: 0 built in, 1 or 2 a 6 x 8 font
+ *   +36  uint16_t          CRC16/XMODEM of the 36 bytes before it
  *
- * A blank sector, or a record that fails its checks, leaves the defaults (THEME_Init).
+ * Versions 1 to 3 (before 0.3) had 10 colors, so their slots were at +26 and +27 and the CRC at +26 (version 1), +27
+ * (2) or +28 (3). They are still read; the four roles they lack are made from theirs (from_old). The next write is a
+ * version 4 record. A blank sector, or a record that fails its checks, leaves the defaults (THEME_Init).
  */
 #include "ui/theme.h"
 #include "app/program.h"
@@ -21,18 +23,18 @@
 #include "store/settings.h"
 #include "ui/userfont.h"
 
-enum { THEME_REC_LEN = 6 + 2 * THEME_COUNT + 4 };
+enum { THEME_REC_LEN = 6 + 2 * THEME_COUNT + 4, THEME_OLD_LEN = 6 + 2 * THEME_OLD_COUNT + 4 };
 
-static const uint16_t s_default[THEME_COUNT] = {
-	THEME_DEFAULT_BG, THEME_DEFAULT_BAR, THEME_DEFAULT_TEXT, THEME_DEFAULT_DIM, THEME_DEFAULT_FAINT,
-	THEME_DEFAULT_ACCENT, THEME_DEFAULT_INFO, THEME_DEFAULT_RX, THEME_DEFAULT_TX, THEME_DEFAULT_WARN,
-};
+#include "ui/theme_presets.h"       /* the presets' colors, shared with the PC preview (tests/ui_preview.c) */
+
+#define s_default s_presets[THEME_PRESET_DARK]
 
 /* An ordinary .bss array: at 2026-12-11 the .bss region had 1,400 bytes free (__bss_end 0x21A88, with the system
  * font's 384 bytes taken, ui/userfont.c), while .ram2 had 12 left, so the theme does not take .ram2's last bytes.
  * THEME_Init fills it at power-on all the same. */
 uint16_t gTheme[THEME_COUNT];
 _Static_assert(sizeof gTheme == 2 * THEME_COUNT, "the colors' layout changed");
+_Static_assert(THEME_REC_LEN == 38 && THEME_OLD_LEN == 30, "the record's layout changed");
 
 /* The record's two font slots: the channel name's and the system's, 0 for the built-in font. A byte each: the fonts
  * themselves are ui/userfont.c's. */
@@ -103,28 +105,50 @@ static void record_make(uint8_t *b, const uint16_t *c, unsigned slot, unsigned s
 	b[1] = 'H';
 	b[2] = 'M';
 	b[3] = '1';
-	b[4] = 3;
+	b[4] = 4;
 	b[5] = (uint8_t)THEME_COUNT;
 	for (unsigned i = 0; i < THEME_COUNT; i++) {
 		b[6 + 2u * i] = (uint8_t)c[i];
 		b[7 + 2u * i] = (uint8_t)(c[i] >> 8);
 	}
-	b[26] = (uint8_t)slot;
-	b[27] = (uint8_t)sys;
+	b[6 + 2 * THEME_COUNT] = (uint8_t)slot;
+	b[7 + 2 * THEME_COUNT] = (uint8_t)sys;
 	crc = crc16(0, b, 6 + 2 * THEME_COUNT + 2);
-	b[28] = (uint8_t)crc;
-	b[29] = (uint8_t)(crc >> 8);
+	b[8 + 2 * THEME_COUNT] = (uint8_t)crc;
+	b[9 + 2 * THEME_COUNT] = (uint8_t)(crc >> 8);
 }
 #endif
+
+/* the four roles a theme of THEME_OLD_COUNT colors lacks, from its own */
+static void from_old(uint16_t *c)
+{
+	c[THEME_SURFACE] = c[THEME_BG];
+	c[THEME_VIOLET] = c[THEME_INFO];
+	c[THEME_FOCUS] = c[THEME_BAR];
+	c[THEME_TOAST] = c[THEME_BAR];
+}
 
 /* the record into c and its two font slots; false (and none of them touched) when there is none or it is not valid */
 static bool record_read(uint16_t *c, unsigned *slot, unsigned *sys)
 {
 	uint8_t b[THEME_REC_LEN];
-	unsigned n = 6 + 2 * THEME_COUNT;
+	unsigned n = 6 + 2 * THEME_OLD_COUNT;
 
 	EXTFLASH_Read(EXTFLASH_THEME_LO, b, sizeof b);
-	if (b[0] != 'T' || b[1] != 'H' || b[2] != 'M' || b[3] != '1' || b[5] != THEME_COUNT)
+	if (b[0] != 'T' || b[1] != 'H' || b[2] != 'M' || b[3] != '1')
+		return false;
+	if (b[4] == 4u) {
+		n = 6 + 2 * THEME_COUNT;
+		if (b[5] != THEME_COUNT || b[n] > UFONT_SLOTS || b[n + 1] > UFONT_SLOTS ||
+		    (uint16_t)(b[n + 2] | b[n + 3] << 8) != crc16(0, b, n + 2))
+			return false;
+		for (unsigned i = 0; i < THEME_COUNT; i++)
+			c[i] = (uint16_t)(b[6 + 2u * i] | b[7 + 2u * i] << 8);
+		*slot = b[n];
+		*sys = b[n + 1];
+		return true;
+	}
+	if (b[5] != THEME_OLD_COUNT)
 		return false;
 	if (b[4] == 1u) {                    /* before the fonts: no slot, the CRC right after the colors */
 		if ((uint16_t)(b[n] | b[n + 1] << 8) != crc16(0, b, n))
@@ -145,8 +169,9 @@ static bool record_read(uint16_t *c, unsigned *slot, unsigned *sys)
 	} else {
 		return false;
 	}
-	for (unsigned i = 0; i < THEME_COUNT; i++)
+	for (unsigned i = 0; i < THEME_OLD_COUNT; i++)
 		c[i] = (uint16_t)(b[6 + 2u * i] | b[7 + 2u * i] << 8);
+	from_old(c);
 	return true;
 }
 
@@ -190,26 +215,9 @@ uint16_t THEME_Get(unsigned role)
 	return role < THEME_COUNT ? gTheme[role] : 0;
 }
 
-bool THEME_Set(const uint16_t *c, unsigned n)
+/* the colors into the record and gTheme, under writable()'s rules */
+static bool apply(const uint16_t *c)
 {
-	/* what a color may not be: unreadable on the background (BAR has no minimum) */
-	static const struct {
-		uint8_t  role;
-		uint16_t least;
-	} needs[] = {
-		{ THEME_TEXT, 300 }, { THEME_DIM, 150 }, { THEME_RX, 200 }, { THEME_TX, 200 },
-		{ THEME_WARN, 200 }, { THEME_ACCENT, 200 }, { THEME_INFO, 200 },
-	};
-
-	if (!c || n != THEME_COUNT)
-		return false;
-	for (unsigned i = 0; i < sizeof needs / sizeof needs[0]; i++)
-		if (contrast(c[needs[i].role], c[THEME_BG]) < needs[i].least)
-			return false;
-	/* text drawn on a bar or on a selected row (the menu's highlight is ACCENT) */
-	if (brightness_gap(c[THEME_TEXT], c[THEME_ACCENT]) < 90 || brightness_gap(c[THEME_TEXT], c[THEME_BAR]) < 100 ||
-	    brightness_gap(c[THEME_DIM], c[THEME_BAR]) < 40)
-		return false;
 	if (!writable() || !record_save(c, s_slot, s_sys))
 		return false;
 	s_wrote = true;
@@ -218,6 +226,60 @@ bool THEME_Set(const uint16_t *c, unsigned n)
 		gTheme[i] = c[i];
 	APP_ThemeChanged();
 	return true;
+}
+
+bool THEME_Set(const uint16_t *in, unsigned n)
+{
+	/* what a color may not be: unreadable on the background (BAR, FAINT, FOCUS and TOAST have no minimum) */
+	static const struct {
+		uint8_t  role;
+		uint16_t least;
+	} needs[] = {
+		{ THEME_TEXT, 300 }, { THEME_DIM, 150 }, { THEME_RX, 200 }, { THEME_TX, 200 },
+		{ THEME_WARN, 200 }, { THEME_ACCENT, 200 }, { THEME_INFO, 200 }, { THEME_VIOLET, 200 },
+	};
+	uint16_t c[THEME_COUNT];
+
+	if (!in || (n != THEME_COUNT && n != THEME_OLD_COUNT))
+		return false;
+	for (unsigned i = 0; i < n; i++)
+		c[i] = in[i];
+	if (n == THEME_OLD_COUNT)
+		from_old(c);
+	for (unsigned i = 0; i < sizeof needs / sizeof needs[0]; i++)
+		if (contrast(c[needs[i].role], c[THEME_BG]) < needs[i].least)
+			return false;
+	/* text drawn on a card, a toast or a focused row, and the background's color on a selected row (ACCENT): since
+	 * 0.3 a selected row is drawn as the background's color on ACCENT */
+	if (brightness_gap(c[THEME_BG], c[THEME_ACCENT]) < 90 || brightness_gap(c[THEME_TEXT], c[THEME_SURFACE]) < 100 ||
+	    brightness_gap(c[THEME_TEXT], c[THEME_TOAST]) < 100 || brightness_gap(c[THEME_TEXT], c[THEME_FOCUS]) < 100 ||
+	    brightness_gap(c[THEME_DIM], c[THEME_SURFACE]) < 40)
+		return false;
+	return apply(c);
+}
+
+/* role i of preset p */
+bool THEME_Preset(unsigned p)
+{
+	uint16_t c[THEME_COUNT];
+
+	if (p >= THEME_PRESETS)
+		return false;
+	for (unsigned i = 0; i < THEME_COUNT; i++)
+		c[i] = THEME_PresetColor(p, i);
+	return apply(c);
+}
+
+unsigned THEME_PresetNow(void)
+{
+	for (unsigned p = 0; p < THEME_PRESETS; p++) {
+		unsigned i = 0;
+		while (i < THEME_COUNT && gTheme[i] == THEME_PresetColor(p, i))
+			i++;
+		if (i == THEME_COUNT)
+			return p;
+	}
+	return THEME_PRESETS;
 }
 
 unsigned THEME_FontGet(void)
@@ -300,13 +362,7 @@ bool THEME_FontsReload(void)
 /* The colors only: the font slot stays, so its record is written again rather than the sector erased. */
 bool THEME_Reset(void)
 {
-	if (!writable() || !record_save(s_default, s_slot, s_sys))
-		return false;
-	s_wrote = true;
-	s_last = gAppsUptimeMs;
-	defaults();
-	APP_ThemeChanged();
-	return true;
+	return apply(s_default);
 }
 
 void THEME_Init(bool read_flash)

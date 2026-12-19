@@ -938,11 +938,14 @@ Two reads identical. The contents are **not encrypted**.
 | `0x100000`–`0x200000` | blank |
 
 The theme record at `0xB000` (`SYS_FEATURE_THEME`, `ui/theme.c`) was outside the write fence until 2026-12-11. It is
-`'T' 'H' 'M' '1'`, then version 3, the count 10, ten RGB565 colors low byte first (the `THEME_*` order of
-`ui/theme.h`), the channel name's font slot at `+26` (0 built in, 1 or 2 a font of `ui/userfont.h`), the SYSTEM font's
-slot at `+27` (the font every string drawn through `UI_PrintString` uses, 0 built in, 1 or 2 a font of at most 6 x 8)
-and a CRC16/XMODEM of the 28 bytes before it. Version 2 (the name's slot, the CRC at 27) and version 1 (no fonts, the
-CRC at 26) are read too; both mean system slot 0. A blank sector or a record with a wrong magic, version, count, slot
+`'T' 'H' 'M' '1'`, then version 4, the count 14, fourteen RGB565 colors low byte first (the `THEME_*` order of
+`ui/theme.h`: the ten of before, then SURFACE, VIOLET, FOCUS and TOAST, Hacked Edition 0.3), the channel name's font
+slot at `+34` (0 built in, 1 or 2 a font of `ui/userfont.h`), the SYSTEM font's slot at `+35` (the font every string
+drawn through `UI_PrintString` uses, 0 built in, 1 or 2 a font of at most 6 x 8) and a CRC16/XMODEM of the 36 bytes
+before it, 38 bytes in all. Version 3 (count 10, the slots at `+26` and `+27`, the CRC at 28), version 2 (the name's
+slot, the CRC at 27) and version 1 (no fonts, the CRC at 26) are read too; the four new roles then come from the old
+ones (SURFACE = BG, VIOLET = INFO, FOCUS = TOAST = BAR), and versions 1 and 2 mean system slot 0. `SYS_FEATURE_THEME`
+keeps its table (rev 3): a PC may still send ten colors, and the four new ones are derived the same way. A blank sector or a record with a wrong magic, version, count, slot
 or CRC leaves the defaults. Nothing else is written there; `0xC000` (zones) and `0xF000` (calibration) stay refused.
 
 A slot is the system font only if its width is at most 6 and its height at most 8: the built-in cell is 6 x 8 (5

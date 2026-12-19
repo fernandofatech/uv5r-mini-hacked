@@ -2,10 +2,12 @@
  *
  * What it asserts:
  *  - a blank sector and a record with the wrong magic, version, count or CRC leave the defaults;
- *  - a valid record is read, byte for byte as docs/RE-NOTES.md and src/ui/theme.c describe it, version 1 as well as
- *    version 2 with its font slot;
+ *  - a valid record is read, byte for byte as docs/RE-NOTES.md and src/ui/theme.c describe it: version 4 with its 14
+ *    colors, and the 10-color versions 1 to 3 with the four new roles made from their own;
  *  - THEME_Init(false) (EXIT held at power-on) does not read the flash at all;
- *  - THEME_Set refuses a length other than 10 and every unreadable color, and changes neither the flash nor gTheme;
+ *  - THEME_Set takes 14 colors, or 10 from an older app, refuses any other length and every unreadable color, and
+ *    changes neither the flash nor gTheme then;
+ *  - the presets go in under the same write rules, and THEME_PresetNow finds them again;
  *  - a good theme is erased and programmed, read back by THEME_Init, and the screens are asked to draw again;
  *  - THEME_Reset puts the default colors back and keeps the font slot, which its record says;
  *  - no write while transmitting, an update or a programming session has the radio, or when the flash fails.
@@ -93,7 +95,17 @@ int EXTFLASH_Program(uint32_t addr, const uint8_t *buf, uint32_t len)
 static const uint16_t DEFAULTS[THEME_COUNT] = {
 	THEME_DEFAULT_BG, THEME_DEFAULT_BAR, THEME_DEFAULT_TEXT, THEME_DEFAULT_DIM, THEME_DEFAULT_FAINT,
 	THEME_DEFAULT_ACCENT, THEME_DEFAULT_INFO, THEME_DEFAULT_RX, THEME_DEFAULT_TX, THEME_DEFAULT_WARN,
+	THEME_DEFAULT_SURFACE, THEME_DEFAULT_VIOLET, THEME_DEFAULT_FOCUS, THEME_DEFAULT_TOAST,
 };
+
+/* what an old 10-color theme reads as: the four new roles made from its own (theme.c's from_old) */
+static void old_view(uint16_t *c)
+{
+	c[THEME_SURFACE] = c[THEME_BG];
+	c[THEME_VIOLET] = c[THEME_INFO];
+	c[THEME_FOCUS] = c[THEME_BAR];
+	c[THEME_TOAST] = c[THEME_BAR];
+}
 
 /* the record as src/ui/theme.c and docs/RE-NOTES.md say: magic, version, count, ten colors, CRC of the 26 (version 1,
  * before the font slot) */
@@ -112,14 +124,14 @@ static void record(uint8_t *b, const uint16_t *c)
 	uint16_t crc;
 
 	memset(b, 0, 28);
-	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 1; b[5] = THEME_COUNT;
-	for (unsigned i = 0; i < THEME_COUNT; i++) {
+	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 1; b[5] = THEME_OLD_COUNT;
+	for (unsigned i = 0; i < THEME_OLD_COUNT; i++) {
 		b[6 + 2u * i] = (uint8_t)c[i];
 		b[7 + 2u * i] = (uint8_t)(c[i] >> 8);
 	}
-	crc = crc16(0, b, 6 + 2 * THEME_COUNT);
-	b[6 + 2 * THEME_COUNT] = (uint8_t)crc;
-	b[7 + 2 * THEME_COUNT] = (uint8_t)(crc >> 8);
+	crc = crc16(0, b, 6 + 2 * THEME_OLD_COUNT);
+	b[6 + 2 * THEME_OLD_COUNT] = (uint8_t)crc;
+	b[7 + 2 * THEME_OLD_COUNT] = (uint8_t)(crc >> 8);
 }
 
 /* version 2: the same, then the channel name's font slot and the CRC of the 27 bytes before it */
@@ -128,8 +140,8 @@ static void record2(uint8_t *b, const uint16_t *c, unsigned slot)
 	uint16_t crc;
 
 	memset(b, 0, 29);
-	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 2; b[5] = THEME_COUNT;
-	for (unsigned i = 0; i < THEME_COUNT; i++) {
+	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 2; b[5] = THEME_OLD_COUNT;
+	for (unsigned i = 0; i < THEME_OLD_COUNT; i++) {
 		b[6 + 2u * i] = (uint8_t)c[i];
 		b[7 + 2u * i] = (uint8_t)(c[i] >> 8);
 	}
@@ -145,8 +157,8 @@ static void record3(uint8_t *b, const uint16_t *c, unsigned slot, unsigned sys)
 	uint16_t crc;
 
 	memset(b, 0, 30);
-	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 3; b[5] = THEME_COUNT;
-	for (unsigned i = 0; i < THEME_COUNT; i++) {
+	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 3; b[5] = THEME_OLD_COUNT;
+	for (unsigned i = 0; i < THEME_OLD_COUNT; i++) {
 		b[6 + 2u * i] = (uint8_t)c[i];
 		b[7 + 2u * i] = (uint8_t)(c[i] >> 8);
 	}
@@ -155,6 +167,30 @@ static void record3(uint8_t *b, const uint16_t *c, unsigned slot, unsigned sys)
 	crc = crc16(0, b, 28);
 	b[28] = (uint8_t)crc;
 	b[29] = (uint8_t)(crc >> 8);
+}
+
+/* version 4 (0.3): 14 colors, the two slots, and the CRC of the 36 bytes before it */
+static void record4(uint8_t *b, const uint16_t *c, unsigned slot, unsigned sys)
+{
+	uint16_t crc;
+
+	memset(b, 0, 38);
+	b[0] = 'T'; b[1] = 'H'; b[2] = 'M'; b[3] = '1'; b[4] = 4; b[5] = THEME_COUNT;
+	for (unsigned i = 0; i < THEME_COUNT; i++) {
+		b[6 + 2u * i] = (uint8_t)c[i];
+		b[7 + 2u * i] = (uint8_t)(c[i] >> 8);
+	}
+	b[34] = (uint8_t)slot;
+	b[35] = (uint8_t)sys;
+	crc = crc16(0, b, 36);
+	b[36] = (uint8_t)crc;
+	b[37] = (uint8_t)(crc >> 8);
+}
+
+static void put_record4(const uint16_t *c, unsigned slot, unsigned sys)
+{
+	memset(s_flash, 0xFF, sizeof s_flash);
+	record4(s_flash, c, slot, sys);
 }
 
 static void put_record(const uint16_t *c)
@@ -210,7 +246,7 @@ static bool refused(unsigned role, uint16_t color)
 int main(void)
 {
 	uint16_t c[THEME_COUNT];
-	uint8_t  want[30];
+	uint8_t  want[38];
 	int      r;
 
 	/* a blank sector: the defaults */
@@ -231,7 +267,8 @@ int main(void)
 	c[THEME_RX] = RGB565(0, 255, 0);
 	put_record(c);
 	THEME_Init(true);
-	ok(same(c), "a valid record: its colors");
+	old_view(c);
+	ok(same(c), "a valid version 1 record: its ten colors, and the four new roles made from them");
 	ok(THEME_FontGet() == 0, "version 1 has no font slot: the built-in font");
 
 	/* version 2: the font slot after the colors */
@@ -239,6 +276,27 @@ int main(void)
 	THEME_Init(true);
 	ok(same(c) && THEME_FontGet() == 1, "a version 2 record: its colors and its font slot");
 	ok(THEME_SysFontGet() == 0, "and no system font: a version 2 record has no such slot");
+
+	/* version 4: fourteen colors, then both slots */
+	{
+		uint16_t f[THEME_COUNT];
+		memcpy(f, DEFAULTS, sizeof f);
+		f[THEME_SURFACE] = RGB565(30, 30, 30);
+		f[THEME_TOAST] = RGB565(0, 60, 0);
+		s_font = true;
+		put_record4(f, 2, 1);
+		THEME_Init(true);
+		ok(same(f) && THEME_FontGet() == 2 && THEME_SysFontGet() == 1, "a version 4 record: its 14 colors and both slots");
+		put_record4(f, 2, 1);
+		s_flash[37] ^= 1;
+		THEME_Init(true);
+		ok(defaults_now(), "a version 4 record with a bad CRC: the defaults");
+		put_record4(f, 0, 0);
+		s_flash[5] = 10;
+		THEME_Init(true);
+		ok(defaults_now(), "a version 4 record that says 10 colors: the defaults");
+		s_font = false;
+	}
 
 	/* version 3: the system font's slot after the channel name's */
 	s_font = true;
@@ -279,7 +337,7 @@ int main(void)
 	THEME_Init(true);
 	ok(defaults_now(), "a bad CRC: the defaults");
 
-	/* a length other than 10, and the unreadable colors */
+	/* a length other than 14 or 10, and the unreadable colors */
 	THEME_Init(true);
 	memcpy(c, DEFAULTS, sizeof c);
 	r = s_erases;
@@ -289,17 +347,55 @@ int main(void)
 	ok(refused(THEME_DIM, RGB565(20, 20, 20)), "DIM too close to BG: refused");
 	ok(refused(THEME_RX, RGB565(20, 20, 20)), "RX too close to BG: refused");
 	ok(refused(THEME_TX, RGB565(20, 20, 20)), "TX too close to BG: refused");
-	ok(refused(THEME_ACCENT, THEME_DEFAULT_TEXT), "a selected row you cannot read (TEXT on ACCENT): refused");
-	ok(refused(THEME_BAR, THEME_DEFAULT_TEXT), "TEXT on a bar of its own color: refused");
+	ok(refused(THEME_ACCENT, RGB565(0, 0, 255)), "a selected row you cannot read (BG on a dark blue ACCENT): refused");
+	ok(refused(THEME_TOAST, THEME_DEFAULT_TEXT), "TEXT on a toast of its own color: refused");
+	ok(refused(THEME_VIOLET, RGB565(20, 20, 20)), "VIOLET too close to BG: refused");
 	{
-		/* green text on a mint row: the channels differ a lot, the brightness does not */
+		/* green text on mint cards: the channels differ a lot, the brightness does not */
 		uint16_t m[THEME_COUNT];
 		int      e = s_erases;
 
 		memcpy(m, DEFAULTS, sizeof m);
 		m[THEME_TEXT] = RGB565(128, 255, 128);
-		m[THEME_ACCENT] = RGB565(0, 255, 160);
-		ok(!THEME_Set(m, THEME_COUNT) && s_erases == e, "green text on a mint selection: refused (brightness, not hue)");
+		m[THEME_SURFACE] = RGB565(0, 255, 160);
+		ok(!THEME_Set(m, THEME_COUNT) && s_erases == e, "green text on mint cards: refused (brightness, not hue)");
+	}
+	{
+		/* an app built before 0.3 sets ten colors: taken, and the four new roles made from them */
+		uint16_t o[THEME_COUNT];
+		memcpy(o, DEFAULTS, sizeof o);
+		o[THEME_INFO] = RGB565(0, 200, 255);
+		ok(THEME_Set(o, THEME_OLD_COUNT), "ten colors from an older app: accepted");
+		old_view(o);
+		ok(same(o), "and SURFACE, VIOLET, FOCUS and TOAST come from its BG, INFO and BAR");
+		ok(!THEME_Set(o, 13) && !THEME_Set(o, 11), "13 or 11 colors: refused");
+		THEME_Reset();
+	}
+	{
+		/* the presets: under the write rules, found again, Noite vermelha red on black although THEME_Set would refuse it */
+		int e = s_erases;
+		gAppsUptimeMs += 5000u;
+		ok(THEME_Preset(THEME_PRESET_NIGHT) && s_erases == e + 1 && THEME_PresetNow() == THEME_PRESET_NIGHT,
+		   "Noite vermelha: written and found again");
+		ok(gTheme[THEME_TEXT] == RGB565(255, 0, 0) && gTheme[THEME_BG] == 0, "red text on black");
+		ok(!(THEME_Preset)(THEME_PRESET_DAY), "a preset within a second of the last write: refused");
+		gAppsUptimeMs += 5000u;
+		ok(THEME_Preset(THEME_PRESET_MONO0 + 1) && THEME_PresetNow() == THEME_PRESET_MONO0 + 1, "a single-colour preset");
+		ok(!THEME_Preset(THEME_PRESETS), "a preset that is not there: refused");
+		THEME_Init(true);
+		ok(THEME_PresetNow() == THEME_PRESET_MONO0 + 1, "a preset is a record like any other: still there after a restart");
+		gAppsUptimeMs += 5000u;
+		for (unsigned p = 0; p < THEME_PRESETS; p++) {
+			gAppsUptimeMs += 5000u;
+			if (!THEME_Preset(p) || THEME_PresetNow() != p) {
+				ok(false, "every preset is found again as itself");
+				break;
+			}
+		}
+		gAppsUptimeMs += 5000u;
+		ok(THEME_Preset(THEME_PRESET_DARK) && defaults_now() && THEME_PresetNow() == THEME_PRESET_DARK,
+		   "Escuro is the defaults");
+		THEME_Init(true);
 	}
 	ok(refused(THEME_WARN, RGB565(20, 20, 20)), "WARN too close to BG: refused");
 	ok(refused(THEME_ACCENT, RGB565(20, 20, 20)), "ACCENT too close to BG: refused");
@@ -318,7 +414,7 @@ int main(void)
 	memcpy(c, DEFAULTS, sizeof c);
 	c[THEME_ACCENT] = RGB565(255, 0, 255);
 	c[THEME_TX] = RGB565(255, 80, 80);
-	record3(want, c, 0, 0);
+	record4(want, c, 0, 0);
 	r = s_redraws;
 	s_erases = s_programs = 0;
 	ok(THEME_Set(c, THEME_COUNT), "a readable theme: accepted");
@@ -336,7 +432,7 @@ int main(void)
 	ok(THEME_Reset(), "THEME_Reset: accepted");
 	ok(s_erases == 1 && s_programs == 1 && defaults_now() && THEME_FontGet() == 1,
 	   "the defaults stand and the font slot stays");
-	record3(want, DEFAULTS, 1, 0);
+	record4(want, DEFAULTS, 1, 0);
 	ok(memcmp(s_flash, want, sizeof want) == 0, "the record says the default colors and slot 1, and no system font");
 	THEME_Init(true);
 	ok(defaults_now() && THEME_FontGet() == 1, "and that is what a restart shows");
@@ -345,7 +441,7 @@ int main(void)
 	s_font = true;
 	s_font_w = 6;
 	s_font_h = 8;
-	put_record3(DEFAULTS, 1, 0);
+	put_record4(DEFAULTS, 1, 0);
 	THEME_Init(true);
 	gAppsUptimeMs += 5000u;
 	ok(!THEME_SysFontSet(3) && THEME_SysFontGet() == 0, "slot 3 for the menus: refused");
@@ -365,7 +461,7 @@ int main(void)
 	gAppsUptimeMs += 5000u;
 	ok(THEME_SysFontSet(1) && THEME_SysFontGet() == 1, "a 6 x 8 slot for the menus: accepted");
 	ok(THEME_FontGet() == 1 && defaults_now(), "and the channel name's font and the colors stay");
-	record3(want, DEFAULTS, 1, 1);
+	record4(want, DEFAULTS, 1, 1);
 	ok(s_erases == 1 && s_programs == 1 && memcmp(s_flash, want, sizeof want) == 0,
 	   "the record says both slots, the colors and the CRC");
 	THEME_Init(true);
