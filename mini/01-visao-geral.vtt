@@ -1,0 +1,135 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:01.433
+Fala, pessoal.
+
+00:00:01.453 --> 00:00:07.184
+Neste vídeo eu mostro o que é o Hacked
+Edition para o Baofeng UV-5R Mini,
+
+00:00:07.204 --> 00:00:11.045
+e o que ele muda em relação
+ao firmware original.
+
+00:00:12.515 --> 00:00:16.346
+O Hacked Edition é uma
+edição do Open UV-5R Mini,
+
+00:00:16.366 --> 00:00:21.768
+um firmware aberto escrito do zero
+por MegaTheLEGEND e colaboradores.
+
+00:00:21.788 --> 00:00:24.204
+O crédito da base é todo deles.
+
+00:00:25.124 --> 00:00:29.541
+A licença deixa usar, mudar e
+compartilhar, mas não deixa vender.
+
+00:00:29.561 --> 00:00:33.705
+E esta edição foi ajustada para
+o radioamador aqui do Brasil.
+
+00:00:34.624 --> 00:00:36.760
+A tela principal é em cartões.
+
+00:00:36.780 --> 00:00:42.364
+O lado ativo fica grande, com a frequência
+e os chips de modo, tom e potência.
+
+00:00:42.384 --> 00:00:44.951
+O outro lado fica compacto, embaixo.
+
+00:00:45.872 --> 00:00:50.140
+O medidor de sinal tem vinte
+segmentos e uma marca de pico.
+
+00:00:50.160 --> 00:00:55.373
+E ele mostra só o lado que está
+recebendo de verdade, sem ficar pulando.
+
+00:00:56.292 --> 00:00:59.618
+Na versão 0.4 as teclas foram repensadas.
+
+00:00:59.638 --> 00:01:04.106
+O MENU abre os ajustes rápidos,
+numerados de um a nove,
+
+00:01:04.126 --> 00:01:06.636
+e o zero leva ao menu completo.
+
+00:01:07.557 --> 00:01:11.816
+Tudo em português, com catorze
+temas de cor, do escuro ao dia,
+
+00:01:11.836 --> 00:01:13.679
+da noite vermelha ao cyber.
+
+00:01:14.598 --> 00:01:15.939
+E tem aplicativos:
+
+00:01:15.959 --> 00:01:18.962
+rádio FM, meteorologia, espectro, Morse,
+
+00:01:18.982 --> 00:01:24.783
+medidor de sinal e mais vinte e seis de
+recepção, que você instala pelo cabo.
+
+00:01:25.703 --> 00:01:28.783
+Agora o mais importante.
+
+00:01:28.803 --> 00:01:36.921
+Este firmware só transmite nas
+faixas de radioamador do Brasil:
+
+00:01:36.941 --> 00:01:41.055
+de 144 a 148 e de 430 a 440 MHz.
+
+00:01:41.975 --> 00:01:44.317
+Fora disso, o PTT não transmite.
+
+00:01:44.337 --> 00:01:49.633
+A tela explica o motivo, com a
+frequência, enquanto você segura o botão.
+
+00:01:50.553 --> 00:01:57.953
+Aérea, marítima, PMR, serviços
+e rádio FM ficam só na escuta.
+
+00:01:57.973 --> 00:02:03.913
+E a recepção vai de 18 a
+660 e de 840 a 1300 MHz.
+
+00:02:04.832 --> 00:02:08.400
+A trava confere a frequência
+que sai de verdade:
+
+00:02:08.420 --> 00:02:13.258
+com desvio de repetidora, com
+split e até dentro dos aplicativos.
+
+00:02:13.278 --> 00:02:17.294
+Nenhum app consegue ligar o
+transmissor fora da faixa.
+
+00:02:18.214 --> 00:02:23.958
+E transmitir, mesmo dentro da faixa, é
+só para quem tem licença de radioamador.
+
+00:02:23.978 --> 00:02:25.709
+É boa prática e é a lei.
+
+00:02:26.629 --> 00:02:32.185
+Nos próximos vídeos eu mostro a instalação
+passo a passo, as teclas, os menus,
+
+00:02:32.205 --> 00:02:36.688
+a varredura, os aplicativos, os
+temas e a história das versões.
+
+00:02:37.608 --> 00:02:43.609
+O Hacked Edition é um projeto do
+PU2TQF, em cima do Open UV-5R Mini.
+
+00:02:43.629 --> 00:02:46.442
+Bons contatos, e setenta e três.

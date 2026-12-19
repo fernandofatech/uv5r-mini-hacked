@@ -1,0 +1,257 @@
+[
+ {
+  "file": "01-visao-geral.mp4",
+  "poster": "01-visao-geral.jpg",
+  "subtitles": "01-visao-geral.vtt",
+  "title": "Visão geral",
+  "description": "O que é o Hacked Edition para o Baofeng UV-5R Mini, o que muda em relação ao firmware original e por que ele só transmite nas faixas de radioamador do Brasil.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Abertura"
+   },
+   {
+    "t": 12.2,
+    "title": "O que é"
+   },
+   {
+    "t": 34.3,
+    "title": "O que muda"
+   },
+   {
+    "t": 85.4,
+    "title": "A trava de TX"
+   },
+   {
+    "t": 146.3,
+    "title": "A série"
+   }
+  ],
+  "duration": 167.5
+ },
+ {
+  "file": "02-instalacao.mp4",
+  "poster": "02-instalacao.jpg",
+  "subtitles": "02-instalacao.vtt",
+  "title": "Instalação passo a passo",
+  "description": "Backup, cabo K1, qual é o seu rádio, modo de atualização, gravação, calibração, atualizações por patch com confirmação no MENU físico e como voltar ao firmware original.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Antes de começar"
+   },
+   {
+    "t": 31.2,
+    "title": "Qual é o seu rádio"
+   },
+   {
+    "t": 59.0,
+    "title": "Backup"
+   },
+   {
+    "t": 80.9,
+    "title": "Gravando"
+   },
+   {
+    "t": 131.1,
+    "title": "Atualizações"
+   },
+   {
+    "t": 170.1,
+    "title": "Voltar ao original"
+   }
+  ],
+  "duration": 192.8
+ },
+ {
+  "file": "03-teclas.mp4",
+  "poster": "03-teclas.jpg",
+  "subtitles": "03-teclas.vtt",
+  "title": "Teclas e tela principal",
+  "description": "O mapa de teclas da versão 0.4 (sem a tecla F), a tela principal em cartões, os atalhos nos números segurados, frequência e canais.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Ligar e desligar"
+   },
+   {
+    "t": 16.0,
+    "title": "Onde fica cada tecla"
+   },
+   {
+    "t": 37.0,
+    "title": "A tela principal"
+   },
+   {
+    "t": 75.5,
+    "title": "Toques"
+   },
+   {
+    "t": 101.2,
+    "title": "Segurando"
+   },
+   {
+    "t": 138.8,
+    "title": "Atalhos nos números"
+   },
+   {
+    "t": 173.7,
+    "title": "Frequência e canais"
+   }
+  ],
+  "duration": 202.0
+ },
+ {
+  "file": "04-menus.mp4",
+  "poster": "04-menus.jpg",
+  "subtitles": "04-menus.vtt",
+  "title": "Ajustes rápidos e o menu MAIS",
+  "description": "MENU com os ajustes rápidos de 1 a 9, tons e desvio, desvio automático, MENU 0 com os nove grupos do MAIS e os caminhos fixos, como MENU 0 8 2 1 para o VOX.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Ajustes rápidos"
+   },
+   {
+    "t": 36.1,
+    "title": "Tons e desvio"
+   },
+   {
+    "t": 81.4,
+    "title": "O menu MAIS"
+   },
+   {
+    "t": 112.7,
+    "title": "Os grupos"
+   }
+  ],
+  "duration": 179.6
+ },
+ {
+  "file": "05-varredura.mp4",
+  "poster": "05-varredura.jpg",
+  "subtitles": "05-varredura.vtt",
+  "title": "Varredura, faixas, escuta dupla e medidor S",
+  "description": "A varredura no =, pular e limpar pulos, a tabela de faixas do Brasil, varre faixa, os três modos de escuta e como o medidor S lê o sinal.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Varredura"
+   },
+   {
+    "t": 42.0,
+    "title": "Faixas do Brasil"
+   },
+   {
+    "t": 82.5,
+    "title": "Escuta dupla"
+   },
+   {
+    "t": 109.7,
+    "title": "Medidor S"
+   }
+  ],
+  "duration": 138.0
+ },
+ {
+  "file": "06-apps.mp4",
+  "poster": "06-apps.jpg",
+  "subtitles": "06-apps.vtt",
+  "title": "Aplicativos",
+  "description": "Onde ficam os aplicativos (MENU 0 6 e MENU 0 4), os que vêm no firmware, os 26 de recepção da prateleira e como instalar pelo cabo. Nenhum app transmite fora da faixa.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Onde ficam"
+   },
+   {
+    "t": 29.2,
+    "title": "Os que já vêm"
+   },
+   {
+    "t": 47.9,
+    "title": "A prateleira"
+   }
+  ],
+  "duration": 118.9
+ },
+ {
+  "file": "07-temas.mp4",
+  "poster": "07-temas.jpg",
+  "subtitles": "07-temas.vtt",
+  "title": "Temas e personalização",
+  "description": "Os 14 temas de cor (MENU 0 7 1 3), brilho, bateria, abertura, nome do rádio, mapa de botões e app inicial.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Temas"
+   },
+   {
+    "t": 34.5,
+    "title": "Tela e abertura"
+   },
+   {
+    "t": 49.1,
+    "title": "Do seu jeito"
+   }
+  ],
+  "duration": 80.4
+ },
+ {
+  "file": "08-versoes.mp4",
+  "poster": "08-versoes.jpg",
+  "subtitles": "08-versoes.vtt",
+  "title": "Versões, da 0.1 à 0.4",
+  "description": "O que cada versão do Hacked Edition trouxe: 0.1 (base segura), 0.2 (português), 0.2.1 e 0.2.2, 0.3 (Cara nova), 0.3.1 e 0.4 (Teclas novas), e o que mudou de lugar.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "As versões"
+   },
+   {
+    "t": 92.7,
+    "title": "O que mudou de lugar"
+   }
+  ],
+  "duration": 132.6
+ },
+ {
+  "file": "00-reels.mp4",
+  "poster": "00-reels.jpg",
+  "subtitles": "00-reels.vtt",
+  "title": "Tutorial rápido (vertical)",
+  "description": "O tutorial em formato vertical: ligar, teclas da 0.4, tela principal, atalhos, frequência e canais e a trava de TX.",
+  "chapters": [
+   {
+    "t": 0.0,
+    "title": "Ligar e desligar"
+   },
+   {
+    "t": 16.0,
+    "title": "Onde fica cada tecla"
+   },
+   {
+    "t": 37.0,
+    "title": "A tela principal"
+   },
+   {
+    "t": 75.5,
+    "title": "Toques"
+   },
+   {
+    "t": 101.2,
+    "title": "Segurando"
+   },
+   {
+    "t": 138.8,
+    "title": "Atalhos nos números"
+   },
+   {
+    "t": 173.7,
+    "title": "A trava de TX"
+   }
+  ],
+  "duration": 206.9,
+  "vertical": true
+ }
+]

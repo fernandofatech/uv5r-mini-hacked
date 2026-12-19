@@ -1,0 +1,178 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:05.889
+Neste vídeo, a instalação do Hacked
+Edition no UV-5R Mini, passo a passo.
+
+00:00:05.909 --> 00:00:09.468
+E no fim, como voltar
+para o firmware original.
+
+00:00:10.938 --> 00:00:15.722
+Você vai precisar do cabo de
+programação K1, aquele de dois pinos,
+
+00:00:15.742 --> 00:00:17.761
+de um computador com Python,
+
+00:00:17.781 --> 00:00:21.910
+da bateria carregada e do
+arquivo feito para o seu rádio.
+
+00:00:22.830 --> 00:00:23.433
+Atenção:
+
+00:00:23.453 --> 00:00:26.234
+a entrada USB-C do rádio só carrega.
+
+00:00:26.254 --> 00:00:30.670
+A gravação é sempre pelo cabo
+K1, no conector da lateral.
+
+00:00:31.590 --> 00:00:34.385
+Primeiro, descubra qual é o seu rádio.
+
+00:00:34.405 --> 00:00:37.793
+No firmware original, abra Radio Info no menu.
+
+00:00:37.813 --> 00:00:40.386
+Ou desligue, segure o oito e ligue:
+
+00:00:40.406 --> 00:00:42.979
+por um segundo ele mostra o sufixo.
+
+00:00:43.899 --> 00:00:46.538
+Existem variantes diferentes.
+
+00:00:46.558 --> 00:00:49.656
+Use só o arquivo feito para a sua.
+
+00:00:49.676 --> 00:00:56.258
+Um arquivo da versão 0.04 gravado num
+NRFB versão 0.05 apaga o firmware,
+
+00:00:56.278 --> 00:00:58.459
+e o rádio não liga mais.
+
+00:00:59.379 --> 00:01:02.713
+Antes de gravar qualquer coisa, faça o backup.
+
+00:01:02.733 --> 00:01:08.766
+No CHIRP, baixe a imagem do rádio pelo cabo
+e guarde esse arquivo num lugar seguro.
+
+00:01:09.686 --> 00:01:13.869
+A calibração e as vozes de
+fábrica ficam só no seu rádio.
+
+00:01:13.889 --> 00:01:18.220
+O guia do repositório explica
+o backup completo da memória,
+
+00:01:18.240 --> 00:01:20.359
+para quem quer a cópia exata.
+
+00:01:21.280 --> 00:01:26.939
+Com o rádio desligado, segure o PTT-A
+e a tecla igual, a pequena da lateral,
+
+00:01:26.959 --> 00:01:28.135
+e ligue o rádio.
+
+00:01:28.155 --> 00:01:30.302
+Solte quando aparecer UPDATE.
+
+00:01:31.222 --> 00:01:35.628
+No computador, rode o gravador
+com o arquivo da sua variante.
+
+00:01:35.648 --> 00:01:40.924
+Ele usa o firmware original como base
+e grava o Hacked Edition pelo cabo.
+
+00:01:41.844 --> 00:01:45.380
+Não mexa no rádio nem no
+cabo até ele reiniciar.
+
+00:01:45.400 --> 00:01:48.639
+Se parar no meio, tire a bateria, recoloque,
+
+00:01:48.659 --> 00:01:52.713
+ligue sem segurar tecla e
+rode o mesmo comando de novo.
+
+00:01:53.633 --> 00:01:54.069
+Pronto.
+
+00:01:54.089 --> 00:01:55.960
+Ele liga com a abertura nova:
+
+00:01:55.980 --> 00:01:59.677
+quatro notas da Quinta de
+Beethoven e a letra V em Morse.
+
+00:02:00.597 --> 00:02:03.627
+Antes de transmitir, confira a calibração.
+
+00:02:03.647 --> 00:02:08.274
+MENU, zero, nove, seis abre o
+Sobre, e o um abre o Info Sistema.
+
+00:02:08.294 --> 00:02:10.525
+A linha CALIB tem que dizer OK.
+
+00:02:11.445 --> 00:02:16.555
+Depois da primeira vez, as versões
+novas vão por patch, pelo mesmo cabo,
+
+00:02:16.575 --> 00:02:18.408
+sem segurar tecla nenhuma.
+
+00:02:19.328 --> 00:02:21.638
+Deixe o rádio na tela principal.
+
+00:02:21.658 --> 00:02:27.462
+Quando o patch chegar, ele pede para você
+apertar o MENU de verdade, no teclado.
+
+00:02:27.482 --> 00:02:30.374
+Ninguém aceita por você pelo computador.
+
+00:02:31.294 --> 00:02:34.982
+Se ninguém apertar, o pedido
+some em dois minutos.
+
+00:02:35.002 --> 00:02:40.916
+Seus canais, ajustes e o mapa de botões
+continuam valendo depois da atualização.
+
+00:02:41.836 --> 00:02:46.460
+Os aplicativos extras entram na
+prateleira com o comando shelf.
+
+00:02:46.480 --> 00:02:49.556
+De novo, o rádio pede o MENU para aceitar.
+
+00:02:50.476 --> 00:02:54.696
+Para voltar ao firmware
+original, é o mesmo caminho:
+
+00:02:54.716 --> 00:02:57.876
+modo de atualização e o mesmo gravador,
+
+00:02:57.896 --> 00:03:01.708
+agora com o patch de
+volta à fábrica do MM9PDY.
+
+00:03:02.628 --> 00:03:03.373
+Resumindo:
+
+00:03:03.393 --> 00:03:08.424
+backup, arquivo da sua variante,
+PTT-A e igual ao ligar, gravador,
+
+00:03:08.444 --> 00:03:11.180
+e calibração OK antes de transmitir.
+
+00:03:11.200 --> 00:03:12.251
+Bons contatos.
