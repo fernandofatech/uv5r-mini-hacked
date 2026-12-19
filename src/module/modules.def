@@ -229,6 +229,10 @@ fn BK4819_SetFrequency=TXGUARD_SetFrequency
 # any two pitches on the channel while the app transmits (radio/radio.h)
 fn RADIO_TxPitch
 
+# Hacked Edition 0.5: a text in the language chosen in SYSTEM, LANGUAGE (Portuguese, English, Spanish), or the text
+# itself when ui/lang.c has no row for it (ui/lang.h)
+fn LANG_Pt
+
 # variables the modules may use, with the room kept for each (bytes)
 var gAppTickMs 4
 var gAppsUptimeMs 4
@@ -281,11 +285,11 @@ gap 0 96    # was BTBEACON (id 14): an app of the apps repo now
 gap 0 384    # was BTSERIAL (id 15): an app of the apps repo now
 gap 0 96    # was BTCHIRP (id 16): an app of the apps repo now
 gap 0 0    # was BTINFO (id 17): an app of the apps repo now
-module sysinfo   18 1      0     SYSINFO    hidden 1.4  -
+module sysinfo   18 1      0     SYSINFO    hidden 1.5  -
 gap 0 0    # was WATERFALL (id 19): an app of the apps repo now
 gap 0 0    # was FREQLIST (id 20): an app of the apps repo now
 gap 0 0    # was MARINE (id 21): an app of the apps repo now
 gap 0 0      # was ANTENNA: free
 gap 0 64    # was TIMER (id 23): an app of the apps repo now
 gap 0 0    # was TEXT (id 28): an app of the apps repo now
-module taskman  40 2      0     TASKS      hidden 1.2  -    # in FINDHUB's place (id 27, an app of the apps repo now); was part of the system until 1.0.19
+module taskman  40 2      0     TASKS      hidden 1.3  -    # in FINDHUB's place (id 27, an app of the apps repo now); was part of the system until 1.0.19

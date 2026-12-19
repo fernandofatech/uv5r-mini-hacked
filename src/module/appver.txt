@@ -2,5 +2,5 @@
 weather 1.3 708FF35F
 heard 1.2 BBF3C600
 fmradio 2.2 C844D03C
-sysinfo 1.4 FC9D6A1C
-taskman 1.2 123A4525
+sysinfo 1.5 5AA35CF3
+taskman 1.3 C07B5004

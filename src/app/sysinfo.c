@@ -10,6 +10,7 @@
 #include "radio/txlock.h"
 #include "store/calib.h"
 #include "store/channels.h"
+#include "ui/lang.h"
 #include "ui/screen_apps.h"
 
 static UiInfo_t s_p;
@@ -62,14 +63,14 @@ static void enter(void)
 				break;
 		}
 	p = APPS_PutInt(s_chans, used);
-	q = " USADOS";                      /* Hacked Edition: in Portuguese here (ui/lang.h) */
+	q = LANG_Pt(" IN USE");             /* 0.5: in the language chosen (ui/lang.h, through the app interface) */
 	while (*q)
 		*p++ = *q++;
 	*p = 0;
 
-	/* Hacked Edition: the lock in Portuguese, "RADIOAMADOR BR" (the module has no LANG_Pt: the words are here) */
+	/* Hacked Edition: the lock in the language chosen, "RADIOAMADOR BR" (0.5: LANG_Pt through the app interface) */
 	p = s_lock;
-	q = TXLOCK_Mode() == TXL_HAM ? "RADIOAMADOR" : TXLOCK_Mode() == TXL_LOCKED ? "BLOQUEADO" : TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region());
+	q = LANG_Pt(TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region()));
 	for (; *q && p < s_lock + 11; )
 		*p++ = *q++;
 	*p++ = ' ';

@@ -272,7 +272,7 @@ bool AUDIO_On(void);   /* frozen */
 /* ==== app/battery.h ==== */
 uint8_t BATTERY_Raw(void);                 /* the stock 8-bit value, 0 if none */   /* frozen */
 uint16_t BATTERY_Millivolts(void);         /* smoothed, 0 if none */   /* frozen */
-uint8_t BATTERY_Percent(void);            /* 0..100 from the calibrated thresholds (battery.c) */
+uint8_t BATTERY_Percent(void);            /* 0..100 from the calibrated thresholds (battery.c), steadied (below) */
 
 /* ==== app/bcast.h ==== */
 void BCAST_ClockCheck(void);   /* frozen */
@@ -581,6 +581,11 @@ uint8_t UI_PrintPadded(const char *str, uint8_t x, uint8_t y, uint16_t fg, uint1
 /* Format a number as `digits` decimal digits (zero padded) or hex into buf; returns buf. */
 char   *UI_FormatDec(char *buf, uint32_t value, uint8_t digits);   /* frozen */
 char   *UI_FormatHex(char *buf, uint32_t value, uint8_t digits);   /* frozen */
+
+/* ==== ui/lang.h ==== */
+/* text in the chosen language, or text itself when the table has no row for it. Never 0 for a text that is not 0.
+ * (The name is from when there was only Portuguese; the apps call it through the app interface since 0.5.) */
+const char *LANG_Pt(const char *text);
 
 /* ==== ui/screen_apps.h ==== */
 /* The frame: title bar, frequency labels and the peak line. */

@@ -424,6 +424,8 @@
 	goto TXGUARD_SetFrequency
 	.balign 4
 	goto RADIO_TxPitch
+	.balign 4
+	goto LANG_Pt
 /* a function this build leaves out: a module calling it gets 0 back */
 	.section .text.api_none,"ax"
 	.weak APPS_FormatMhz
@@ -846,5 +848,7 @@ APP_TimerGet:
 TXGUARD_SetFrequency:
 	.weak RADIO_TxPitch
 RADIO_TxPitch:
+	.weak LANG_Pt
+LANG_Pt:
 	r0 = 0
 	rts

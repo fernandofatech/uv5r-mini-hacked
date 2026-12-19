@@ -17,6 +17,7 @@
 #include "radio/scan.h"
 #include "store/settings.h"
 #include "ui/helper.h"
+#include "ui/lang.h"                     /* 0.5: LANG_Pt, through the app interface */
 #include "ui/status.h"
 #include "ui/theme.h"
 
@@ -51,6 +52,7 @@ static void bar(int row, const char *name, uint32_t used, uint32_t of)
 	for (k = 0; k < 21u; k++)
 		b[k] = ' ';
 	b[21] = 0;
+	name = LANG_Pt(name);                /* 0.5: in the language chosen */
 	for (k = 0; name[k] && k < 12u; k++)
 		b[k] = name[k];
 	for (k = 0; k < n; k++)
@@ -98,6 +100,23 @@ static void line(int row, const char *s, uint16_t color)
 	UI_PrintPadded(s, 2, (uint8_t)(16 + 11 * row), color, COLOR_BG, 21);
 }
 
+/* 0.5: a row "LABEL     VALUE", both in the language chosen (ui/lang.h): the label padded to 10 */
+static char *label(char *b, const char *en)
+{
+	char *o = put(b, LANG_Pt(en));
+	while (o < b + 10)
+		*o++ = ' ';
+	*o = 0;
+	return o;
+}
+
+static void row(int r, const char *en, const char *value, uint16_t color)
+{
+	char b[24];
+	put(label(b, en), LANG_Pt(value));
+	line(r, b, color);
+}
+
 static void running(void)
 {
 	char b[24], *o;
@@ -106,20 +125,22 @@ static void running(void)
 	uint32_t v[TASKS_MEM_N];
 
 	TASKS_Mem(v);
-	o = APPS_PutInt(put(b, "CPU       "), (int)v[5]);
+	/* 0.5: the work only; the time spinning in waits (the chips' settle times) on its own (main.c) */
+	o = APPS_PutInt(label(b, "CPU"), (int)v[5]);
+	o = put(put(o, "% "), LANG_Pt("WAIT"));
+	o = APPS_PutInt(put(o, " "), (int)(v[6] >> 8 & 0xFFu));
 	put(o, "%");
 	line(r++, b, COLOR_TEXT);
-	o = put(b, "CICLO     ");
-	o = APPS_PutInt(o, gAppTickMs);
+	o = APPS_PutInt(label(b, "CYCLE"), gAppTickMs);
 	put(o, " MS");
 	line(r++, b, COLOR_TEXT);
-	line(r++, RADIO_State() == RADIO_TX ? "RADIO     EM TX" : RADIO_State() == RADIO_RX_OPEN ? "RADIO     RECEBENDO" : "RADIO     ESCUTANDO", COLOR_TEXT);
-	line(r++, v[6] & 1u ? "DW        LIG" : "DW        DESL", v[6] & 1u ? COLOR_INFO : COLOR_DIM);
-	line(r++, SCAN_Active() ? "VARREDURA LIG" : "VARREDURA DESL", SCAN_Active() ? COLOR_INFO : COLOR_DIM);
+	row(r++, "RADIO", RADIO_State() == RADIO_TX ? "IN TX" : RADIO_State() == RADIO_RX_OPEN ? "RECEIVING" : "LISTENING", COLOR_TEXT);
+	row(r++, "WATCH", v[6] & 1u ? "ON" : "OFF", v[6] & 1u ? COLOR_INFO : COLOR_DIM);
+	row(r++, "SCAN", SCAN_Active() ? "ON" : "OFF", SCAN_Active() ? COLOR_INFO : COLOR_DIM);
 	if (v[6] & 8u)
-		line(r++, v[6] & 4u ? "RADIO FM  LIG" : "RADIO FM  DESL", v[6] & 4u ? COLOR_INFO : COLOR_DIM);
-	line(r++, BT_IsConnected() ? "BLUETOOTH CONECTADO" : BT_IsAvailable() ? "BLUETOOTH PRONTO" : "BLUETOOTH DESL", BT_IsConnected() ? COLOR_INFO : COLOR_DIM);
-	line(r++, v[6] & 2u ? "VOX       LIG" : "VOX       DESL", v[6] & 2u ? COLOR_INFO : COLOR_DIM);
+		row(r++, "FM RADIO", v[6] & 4u ? "ON" : "OFF", v[6] & 4u ? COLOR_INFO : COLOR_DIM);
+	row(r++, "BLUETOOTH", BT_IsConnected() ? "CONNECTED" : BT_IsAvailable() ? "READY" : "OFF", BT_IsConnected() ? COLOR_INFO : COLOR_DIM);
+	row(r++, "VOX", v[6] & 2u ? "ON" : "OFF", v[6] & 2u ? COLOR_INFO : COLOR_DIM);
 }
 
 static char *ver(char *o, const ModRow_t *h)   /* "1.0"; nothing for an app from before there were versions */
@@ -140,10 +161,14 @@ static void apps(void)
 	for (int r = 0; r < 8; r++) {
 		char b[24], *o;
 		if (!MODULES_Row(top + r, &h)) {
-			line(r, r == 0 ? "SEM APPS" : "", COLOR_DIM);
+			line(r, r == 0 ? LANG_Pt("NO APPS") : "", COLOR_DIM);
 			continue;
 		}
-		o = put(b, h.name);
+		o = put(b, LANG_Pt(h.name));     /* 0.5: in the language chosen (ui/lang.h, through the app interface) */
+		if (o > b + 12) {                /* 12 characters at most, as the APPS list (tests/lang_host.py) */
+			o = b + 12;
+			*o = 0;
+		}
 		while (o < b + 13)
 			*o++ = ' ';
 		o = ver(o, &h);
@@ -163,27 +188,27 @@ static void draw(bool full)
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
 		UI_TitleBar(TITLE[s_page], "");
-		UI_PrintString(s_page == 3 ? "= PAGINA MENU ABRE" : "= PAGINA EXIT VOLTA", 2, 118, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(LANG_Pt(s_page == 3 ? "= PAGE  MENU OPENS" : "= PAGE  EXIT BACK"), 2, 118, COLOR_DIM, COLOR_BG, 1);
 	}
 	if (s_page == 0) {
 		uint32_t v[TASKS_MEM_N];
 		TASKS_Mem(v);
-		bar(0, "VARIAVEIS", v[0], 0xE000u);
+		bar(0, "VARIABLES", v[0], 0xE000u);
 		bar(1, "BUFFERS", v[1], 0x8900u);
 		bar(2, "APPS", mods_ram(), MOD_RAM_END - MOD_RAM);
-		bar(3, "PILHA", v[3], v[4]);
+		bar(3, "STACK", v[3], v[4]);
 		bar(4, "BLUETOOTH", v[2], 0x9000u);
 	} else if (s_page == 1) {
 		const SysHead_t *sys = (const SysHead_t *)(uintptr_t)MAP_SYSTEM;
-		bar(0, "SISTEMA", sys->magic == SYS_MAGIC ? sys->end - MAP_SYSTEM : 0u, MAP_SYSTEM_LEN);
+		bar(0, "SYSTEM", sys->magic == SYS_MAGIC ? sys->end - MAP_SYSTEM : 0u, MAP_SYSTEM_LEN);
 		bar(1, "APPS", mods_flash(), MAP_MODULES_END - MAP_MODULES);
-		bar(2, "NUCLEO", MAP_SYSTEM - MAP_CORE, MAP_SYSTEM - MAP_CORE);
-		bar(3, "LIVRE", MAP_MODULES_END - MAP_MODULES - mods_flash() + MAP_SYSTEM_END - (sys->magic == SYS_MAGIC ? sys->end : MAP_SYSTEM),
+		bar(2, "CORE", MAP_SYSTEM - MAP_CORE, MAP_SYSTEM - MAP_CORE);
+		bar(3, "FREE", MAP_MODULES_END - MAP_MODULES - mods_flash() + MAP_SYSTEM_END - (sys->magic == SYS_MAGIC ? sys->end : MAP_SYSTEM),
 		    MAP_MODULES_END - MAP_SYSTEM);
 		if (gAppsFlashOk)
-			bar(4, "EXTERNA", (SHELF_SECTORS - SHELF_Free()) * MAP_SECTOR, SHELF_SECTORS * MAP_SECTOR);
+			bar(4, "EXTERNAL", (SHELF_SECTORS - SHELF_Free()) * MAP_SECTOR, SHELF_SECTORS * MAP_SECTOR);
 		else
-			UI_PrintPadded("SEM FLASH EXTERNA", 2, 98, COLOR_WARN, COLOR_BG, 21);
+			UI_PrintPadded(LANG_Pt("NO EXT FLASH"), 2, 98, COLOR_WARN, COLOR_BG, 21);
 	} else if (s_page == 2)
 		running();
 	else
@@ -235,4 +260,4 @@ static AppsResult_t tick(bool full)
 }
 
 const AppDef_t APP_TASKS = { "TASK MANAGER", enter, key, tick, leave, false, false,
-	"UP/DN   PAGINA OU\n        UM APP\n=       OUTRA PAGINA\nMENU    ABRE O APP\nEXIT    SAIR", 0 };
+	"UP/DN   PAGE OR\n        AN APP\n=       NEXT PAGE\nMENU    OPENS THE APP\nEXIT    LEAVE", 0 };   /* ui/lang.c */

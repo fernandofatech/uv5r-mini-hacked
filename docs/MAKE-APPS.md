@@ -145,6 +145,7 @@ Colours: `COLOR_TEXT`, `COLOR_DIM`, `COLOR_ACCENT`, `COLOR_INFO`, `COLOR_RX` (gr
 | `TEXT_Start(&t, buf, max, kind)` | starts typing in `buf`; `kind` is `TEXT_CALL`, `TEXT_NAME` or `TEXT_FREE` ([`src/ui/textentry.h`](../src/ui/textentry.h)) | `TextEntry_t t; char name[9]; TEXT_Start(&t, name, 8, TEXT_NAME);` |
 | `TEXT_Key(&t, k, now_ms)` | one key press: `TEXT_EDITING`, `TEXT_DONE` or `TEXT_CANCEL` | `if (TEXT_Key(&t, k, gAppsUptimeMs) == TEXT_DONE) ...` |
 | `TEXT_Line(&t, out, cols)` | the last `cols` characters with a cursor while there is room, to show | `char shown[22]; TEXT_Line(&t, shown, 21);` |
+| `LANG_Pt(text)` | `text` in the language chosen in SYSTEM, LANGUAGE (Portuguese, English or Spanish) when the system has a row for it, else `text` itself. Title bars and SYSTEM INFO style pages translate on their own. A system from before 0.5 does not have it | `UI_PrintString(LANG_Pt("MEMORY"), 2, 20, ...);` |
 | `memcpy(to, from, n)` | as in C | `memcpy(buf, "ABC", 4);` |
 | `memset(to, v, n)` | as in C | `memset(buf, 0, sizeof buf);` |
 
