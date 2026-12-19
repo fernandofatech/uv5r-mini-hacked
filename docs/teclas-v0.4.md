@@ -65,7 +65,7 @@ AJUSTES (MENU):
 | 4 | TONS: 1 tom RX, 2 tom TX, 3 busca de tom, 4 gravar busca |
 | 5 | DESVIO: 1 direção, 2 offset, 3 desvio automático, 4 reverso |
 | 6 | Passo |
-| 7 | Modo de escuta (escuta dupla) |
+| 7 | VIGIA (0.5): 1 modo de escuta (VFO único, escuta única, dupla, tripla), 2 lado A, 3 lado B, 4 lado C (ligado, mudo, desligado), 5 C = ATIVO, 6 TROCA C, 7 canal prioritário, 8 prioridade a cada |
 | 8 | Salvar canal |
 | 9 | Economia de bateria |
 | 0 | MAIS |
@@ -74,15 +74,15 @@ MAIS (MENU 0):
 
 | | Grupo | Linhas |
 | --- | --- | --- |
-| 1 | VARREDURA | 1 modo de escuta, 2 varredura, 3 modo de varredura, 4 faixa, 5 varredura só na faixa, 6 tempo de pulo, 7 incluir na varredura, 8 zona |
+| 1 | VARREDURA | 1 modo de escuta, 2 varredura, 3 modo de varredura, 4 faixa, 5 varredura só na faixa, 6 tempo de pulo, 7 incluir na varredura, 8 zona, 9 lista da varredura (0.5: zona, marcados, todos) |
 | 2 | CANAIS | 1 VFO/canal, 2 lado A/B, 3 frequência, 4 nome, 5 salvar, 6 apagar, 7 largura, 8 mostrar A como, 9 mostrar B como |
 | 3 | UTILIDADES | 1 espectro, 2 cópia de frequência, 3 rádio FM, 4 busca de tom, 5 reverso, 6 canal p/ VFO, 7 monitor |
 | 4 | ESCUTA | os apps de escuta instalados |
 | 5 | BLUETOOTH | os ajustes e apps de Bluetooth |
 | 6 | APPS | os apps instalados |
-| 7 | TELA E SOM | 1 TELA, 2 SOM, 3 ENERGIA |
-| 8 | TRANSMITIR | 1 tempo de TX, 2 VOX (1 VOX, 2 nível, 3 atraso), 3 ganho do microfone, 4 roger, 5 DTMF, 6 medidor do microfone, 7 trava de ocupado, 8 avançado |
-| 9 | SISTEMA | 1 TECLAS (1 trava automática, 2 trava de PTT, 3 MAPA DE BOTÕES, 4 teste de teclas quando existe), 2 nome do rádio, 3 app inicial, 4 tarefas, 5 correção AM, 6 sobre |
+| 7 | TELA E SOM | 1 TELA (0.5: 7 disposição, cartões ou espectro; 8 tela eco), 2 SOM, 3 ENERGIA |
+| 8 | TRANSMITIR | 1 tempo de TX, 2 VOX (1 VOX, 2 nível, 3 atraso), 3 ganho do microfone, 4 roger, 5 DTMF, 6 medidor do microfone, 7 trava de ocupado, 8 avançado, 9 CW ID (0.5: 1 indicativo, 2 intervalo) |
+| 9 | SISTEMA | 1 TECLAS (1 trava automática, 2 trava de PTT, 3 MAPA DE BOTÕES, 4 teste de teclas quando existe), 2 nome do rádio, 3 app inicial, 4 tarefas, 5 correção AM, 6 sobre, 7 idioma (0.5: português, English, español) |
 
 Os itens ocultos (região, trava de TX, instalação pelo PC, bateria) seguem só aparecendo quando o rádio liga com
 `=` segurado, no fim de SISTEMA, como antes.
@@ -125,3 +125,23 @@ travadas, `#` segurado destrava em qualquer tela, inclusive num app.
 
 Os nomes de tecla do monitor pelo PC (`!0` a `!9`, `!*`, `!#`, `!MENU`, `!UP`, `!DOWN`, `!EXIT`, `!VM`, `!AB`,
 `!LAMP`, `!EQ`) não mudaram; o que cada um faz segue a tabela acima. O monitor continua sem PTT.
+
+## O que a 0.5 acrescenta
+
+- **MENU 7 é a VIGIA.** O lado C é um terceiro VFO ou canal só para escutar: na escuta tripla o rádio olha A, B,
+  A, C. As teclas e o PTT agem em A e B. `C = ATIVO` (MENU 7 5) copia o lado ativo para o C; `TROCA C` (MENU 7 6)
+  troca o C com o lado ativo, que é como se edita o C ou se transmite nele. Um lado mudo é vigiado e só avisa
+  (`C: SINAL`), sem parar nele. Segurar 4 continua ligando e desligando a escuta.
+- **Canal prioritário** (MENU 7 7): MENU nele grava o canal atual; ◀ ▶ escolhem outro. Durante a escuta ou a
+  varredura o rádio olha esse canal a cada 2, 3, 5, 10 ou 15 s (MENU 7 8) e fica nele enquanto houver sinal.
+  Qualquer tecla ou o PTT encerram.
+- **Varredura por lista** (MENU 0 1 9): só a zona do lado, só os canais marcados para a varredura, ou todos. A tela
+  da varredura mostra os últimos achados no lugar do outro cartão (`ACHADOS 2`).
+- **Espectro mini** (MENU 0 7 1 7): um espectro pequeno no lugar do outro cartão quando não há escuta nem
+  varredura e nada está sendo recebido.
+- **Tela eco** (MENU 0 7 1 8): moldura âmbar e menos redesenho; automática abaixo de 20 % de bateria.
+- **CW ID** (MENU 0 8 9): o indicativo (vazio de fábrica: nada é enviado) e o intervalo. Sai em Morse ao soltar o
+  PTT, só dentro de 144-148 e 430-440 MHz, pelo mesmo caminho de transmissão e com a mesma trava de TX.
+- **Idioma** (MENU 0 9 7): português (o padrão, inclusive para quem atualiza), inglês ou espanhol. Muda menus,
+  ajuda, dicas, avisos, os motivos de recusa do PTT e os nomes dos apps.
+

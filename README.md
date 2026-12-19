@@ -6,6 +6,19 @@ Hacked Edition by PU2TQF.
 **Website (English):** manual, browser installer and releases at <https://fernandofatech.github.io/uv5r-mini-hacked/en/>.
 **Sitio (español):** manual, instalación desde el navegador y versiones en <https://fernandofatech.github.io/uv5r-mini-hacked/es/>.
 
+**Português.** Firmware aberto para o Baofeng UV-5R Mini, ajustado para o radioamadorismo no Brasil: transmite só
+em 144-148 e 430-440 MHz, recebe tudo o que o rádio escuta. Desde a 0.5 a tela fala português (o padrão), inglês ou
+espanhol: MENU 0 9 7. Detalhes de cada versão abaixo, em inglês; o mapa de teclas está em
+[docs/teclas-v0.4.md](docs/teclas-v0.4.md).
+
+**English.** An open firmware for the Baofeng UV-5R Mini, set up for amateur radio in Brazil: it transmits only on
+144-148 and 430-440 MHz and receives everything the radio can hear. Since 0.5 the screens are in Portuguese (the
+default), English or Spanish: MENU 0 9 7. What each version brings is below.
+
+**Español.** Un firmware abierto para el Baofeng UV-5R Mini, preparado para la radioafición en Brasil: transmite
+solo en 144-148 y 430-440 MHz y recibe todo lo que el radio escucha. Desde la 0.5 la pantalla está en portugués (por
+defecto), inglés o español: MENU 0 9 7. Lo que trae cada versión está abajo, en inglés.
+
 ## About this fork
 
 This is a fork of [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) by MegaTheLEGEND and its
@@ -151,9 +164,42 @@ Version 0.4.1 makes the image the same for everyone: nothing in it belongs to on
 - No callsign, grid, city, channel list, repeater list, address or e-mail is built into the firmware. Channels and
   settings stay the ones on your radio: the update does not touch them.
 
+Version 0.5 adds a third slot, a better scan and the screens in three languages; the TX lock, the updater's
+physical MENU confirmation and the channels and settings on the radio are untouched (a new record of its own keeps
+what 0.5 adds, and a radio coming from 0.4 starts with the defaults, which behave as 0.4 did):
+
+- **Slot C and triple watch** (MENU 7, VIGIA). C is a third VFO or channel to listen to: the single receiver looks
+  at A, B, A, C (250 ms on the active slot, 120 ms on each other one, of which the first 40 ms are the synthesizer's
+  settle time). The keys and PTT act on A and B; `C = ATIVO` copies the active slot into C and `TROCA C` swaps them,
+  which is how C is edited or used to transmit. A slot can be muted (watched, a signal only noted as `C: SINAL`) or
+  turned off. Battery save's duty cycle and dual watch keep their 0.4 timing.
+- **A better scan.** By list (MENU 0 1 9: the side's zone, the channels marked for scan, or all), a priority channel
+  looked at every 2 to 15 s while listening or scanning (MENU 7 7 and 7 8; any key or PTT ends it), and the last four
+  stops shown in place of the other card while scanning (`ACHADOS 2`, frequency or channel, and how many times).
+- **Mini spectrum** (MENU 0 7 1 7, LAYOUT): 30 bars around the frequency in place of the other card, only with no
+  watch, no scan and nothing received.
+- **Battery.** The percentage no longer jumps: it moves only after the reading has stayed 2 points away for 10 s
+  (30 s up, 10 s on the charger), so the v0.2.2 swings are gone (`tests/battfilt_host.py`). **Low power screen**
+  (MENU 0 7 1 8): an amber frame and the main screen redrawn twice a second at most; automatic under 20 %.
+- **CW ID** (MENU 0 8 9): your callsign in Morse at 20 WPM after PTT is released, every 5 to 30 min. Empty by
+  default, and nothing is sent while it is empty. Only inside 144-148 and 430-440 MHz, through the same TX path and
+  TX lock as the PTT-ID tones (`tests/cwid_host.py`, and `tests/txguard_host.py` checks that it never keys outside
+  the bands).
+- **TAREFAS** shows the CPU as work only: it read 99 % because the main loop runs every 2 ms and a tick spent most of
+  that spinning in waits (the BK4819's and the keypad's settle times, a probe's 3 ms). Those are now counted apart
+  (`CPU x% ESPERA y%`). App names in the chosen language.
+- **Portuguese, English, Spanish** (MENU 0 9 7, IDIOMA / LANGUAGE): menus, help, hints bars, messages, the reasons
+  PTT did not transmit, quick settings, the MAIS groups and app names and titles. Portuguese stays the default, also
+  for a radio that is updated. The tables live in flash ([src/ui/lang.c](src/ui/lang.c)); the font gained Ñ, ¡ and
+  ¿. `tests/lang_host.py` checks every text in the three languages against the widths it has to fit.
+- App interface: one function added at the end, `LANG_Pt`, so apps can show their texts in the chosen language. The
+  apps on the shelf keep working as they are; nothing needs rebuilding.
+- RAM: `__bss_end` 0x21C28 of 0x22000 (984 bytes left); the RDS page now keeps a sum of each line instead of a copy.
+
 Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). 0.2.1 was gone through screen by screen on it over the
 cable; 0.3 was tested on it, and 0.3.1 fixes what that found. 0.4 is tested on the PC so far (`python3 tests/ui_preview.py`
-draws every new screen, `python3 tests/keymap_host.py` checks the keys).
+draws every new screen, `python3 tests/keymap_host.py` checks the keys). 0.5 is tested on the PC and in the emulator,
+not yet on a radio.
 
 ### Flashing (only with the cable)
 
