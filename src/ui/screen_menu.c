@@ -19,6 +19,7 @@
 /* Hacked Edition 0.3: the hints bar under the value, browsing and changing a value */
 static const char HINT_MOVE[] = "\200\201  MENU Abre  EXIT Sai";
 static const char HINT_EDIT[] = "\200\201 Muda  MENU Grava";
+static const char HINT_DIGITS[] = "0-9  \200\201  MENU  EXIT Volta";   /* 0.4: a page whose rows a digit picks */
 
 static unsigned text_len(const char *s)
 {
@@ -101,7 +102,11 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 			ST7735S_FillRect(0, (uint8_t)(y - 2), 128, MENU_ROW_H, bg);
 			if (m->top + r >= m->count)
 				continue;                  /* past the last item: only its background, so the rows of a longer page before it are cleared */
-			if (m->num[r])
+			if (m->num[r] >= UI_MENU_DIGIT(0) && m->num[r] <= UI_MENU_DIGIT(9)) {   /* 0.4: the digit that picks it */
+				n[0] = (char)('0' + m->num[r] - UI_MENU_DIGIT(0));
+				n[1] = 0;
+				UI_PrintString(n, 9, y, sel ? fg : m->hidden[r] ? COLOR_WARN : COLOR_ACCENT, bg, 1);
+			} else if (m->num[r])
 				UI_PrintString(UI_FormatDec(n, m->num[r], 2), 3, y,
 				               sel ? fg : m->hidden[r] ? COLOR_WARN : COLOR_DIM, bg, 1);
 			UI_PrintString(m->name[r] ? LANG_Pt(m->name[r]) : "", m->num[r] ? 22 : 6, y, fg, bg, 1);   /* no number: from the left */
@@ -134,7 +139,7 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 			len = text_len(note);
 			UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 109, COLOR_DIM, COLOR_BG, 1);
 		}
-		UI_HintBar(m->edit ? HINT_EDIT : HINT_MOVE);
+		UI_HintBar(m->edit ? HINT_EDIT : m->count && m->num[0] >= UI_MENU_DIGIT(0) ? HINT_DIGITS : HINT_MOVE);
 	}
 
 	s_menu_drawn.ok = true;

@@ -14,10 +14,11 @@
 #define KEY_ACT_LAMP  KEY_LAMP     /* flashlight on / off */
 #define KEY_ACT_AB    KEY_AB       /* side A / B */
 #define KEY_ACT_VM    KEY_VM       /* VFO / channel mode */
-#define KEY_ACT_LOCK  ((KEY_Code_t)0xFE)   /* not a key: * held for KEY_LOCK_MS (app.c key_event) */
+#define KEY_ACT_LOCK  ((KEY_Code_t)0xFE)   /* not a key: # held for KEY_LOCK_MS, in an app * (app.c key_event) */
 #define KEY_LOCK_MS      1000u
 /* a key held this long does its second job (app.c key_event): KEY_LONG(key); a shorter press acts when let go */
 #define KEY_LONG_MS      500u
+#define KEY_DIGIT_LONG_MS 700u            /* Hacked Edition 0.4: a digit's shortcut on the main screen; a slow digit typed is not one */
 #define KEY_DEBOUNCE_MS  20u
 #define KEY_LONG(k)      ((KEY_Code_t)((unsigned)(k) | 0x40u))
 #define KEY_IS_LONG(k)   (((unsigned)(k) & 0xC0u) == 0x40u)

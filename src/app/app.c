@@ -874,13 +874,12 @@ static void popup_value(char *b)
 {
 	const char *t = "";
 
-	switch (s_popup) {
-	case 1: fmt_step(b, RADIO_Step()); return;
-	case 2: t = s_active ? "B" : "A"; break;
-	case 3: t = s_mr ? "Mem\363ria" : "VFO"; break;
-	case 6: t = gVfo.power == POWER_LOW ? "Baixa" : "Alta"; break;
+	switch (s_popup) {                   /* Hacked Edition 0.4: the digits of app/keymap.h KM_MAIN */
+	case 2: t = gVfo.power == POWER_LOW ? "Baixa" : "Alta"; break;
+	case 4: t = gStock.raw[SET_DUAL_WATCH] ? "Ligada" : "Desligada"; break;
+	case 6: fmt_step(b, RADIO_Step()); return;
 	case 7: t = gStock.raw[0x3A] == 1u ? "Ligado" : "Desligado"; break;
-	case 8: t = gStock.raw[SET_DUAL_WATCH] ? "Ligada" : "Desligada"; break;
+	case 8: t = "Trocado"; break;    /* the receive and transmit frequencies swapped; again swaps them back */
 	case 9: t = RADIO_MonitorOn() ? "Ligado" : "Desligado"; break;
 	default: break;
 	}
@@ -1063,8 +1062,6 @@ static void main_view(UiMain_t *v)
 		v->hint = UI_HINT_ENTRY;
 	else if (v->scan && !v->scan_hold)
 		v->hint = UI_HINT_SCAN;
-	else if (s_fkey)
-		v->hint = UI_HINT_F;
 	else
 		v->hint = s_mr ? UI_HINT_MR : UI_HINT_VFO;
 
@@ -1097,8 +1094,7 @@ static void draw_main(void)
 }
 
 /* ------------------------------------------------------------------------------------------- menu */
-enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD, M_RXTONE, M_TXTONE, M_SHIFT,
-       M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_HOME, M_GONE2 /* M_HOME and this were SCAN FROM and TO: ids over the link stay */, M_NAME, M_ZONE, M_SET0 };
+#include "app/keymap.h"             /* Hacked Edition 0.4: the menu ids, the 0.4 menu and keys */
 static const char *const MENU_NAMES[M_SET0] = {
 	"A/B", "WATCH MODE", "MEMORY", "SCAN", "SCAN MODE", "SQUELCH", "VOLUME", "STEP", "BANDWIDTH", "MODULATION",
 	"RX TONE", "TX TONE", "SHIFT", "OFFSET", "TX POWER", "TONE SCAN", "TSCAN SAVE", "SAVE CH", "DEL CH", "SCAN ADD",
@@ -1229,61 +1225,22 @@ static const SetItem_t SET_ITEMS[] = {
 #undef CHOICES
 #undef RAW
 #define SET_COUNT  ((int)(sizeof SET_ITEMS / sizeof SET_ITEMS[0]))
-#define M_SETEND   (M_SET0 + SET_COUNT)  /* first item after the setting bytes */
-#define M_BATT     (M_SET0 + 17)
-#define M_SLEEP    (M_SET0 + 18)
-#define M_BSAVE    (M_SET0 + 19)
-#define M_EQ_PRESS (M_SET0 + 20)
-#define M_EQ_DBL   (M_SET0 + 21)
-#define M_EQ_HOLD  (M_SET0 + 22)
-#define M_LOCKPTT  (M_SET0 + 23)
-/* Items are numbered by position (draw_menu), so one left out of the build leaves no gap in the numbers. */
-#define M_SLEEPNOW M_SETEND             /* sleep at once */
-#if KEYTEST_ENABLE
-#define M_KEYTEST  (M_SLEEPNOW + 1)
-#define M_TASKS    (M_KEYTEST + 1)
-#else
-#define M_TASKS    (M_SLEEPNOW + 1)     /* no KEY TEST in this build (features.mk ENABLE_KEYTEST) */
-#endif
-#define M_BTNMAP   (M_TASKS + 1)         /* the BUTTON MAP page */
-#define M_ABOUT    (M_BTNMAP + 1)
-#define M_NORMAL   (M_ABOUT + 1)         /* the normal menu: items 1..M_NORMAL */
-/* Hidden items, after the normal ones: shown only when the radio was switched on with = held (the update mode's key
- * without PTT-A), which opens the menu at the first of them. They go again when the menu is left. */
-#define M_REGION   M_NORMAL
-#define M_TXLOCK   (M_NORMAL + 1)
-#define M_PCINST   (M_NORMAL + 2)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
-#define M_BATRST   (M_NORMAL + 3)        /* BATT RESET: forget the learned full voltage (a new battery) */
-#define M_COUNT    (M_NORMAL + 4)
+_Static_assert(SET_COUNT == MENU_SET_COUNT, "app/keymap.h counts the SET_ITEMS rows");
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
 
-/* Sections (Sean, 2026-11-24): the first page lists them, with ABOUT at the bottom; items are numbered on from one
- * section to the next, so a number typed on any page goes straight to its item. CHANNEL holds what a channel keeps
- * (SAVE CH writes it), and squelch. The hidden items (REGION, TX LOCK, PC INSTALL) are the last of SYSTEM. */
-#define SI(n) (M_SET0 + (n))             /* SET_ITEMS row n */
+/* Sections (Sean, 2026-11-24), in app/keymap.h since 0.4. Only the settings link and the apps' menu feature use them
+ * now; the radio shows the 0.4 pages (KM_PAGES). */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)  /* BLUETOOTH ON/OFF, before the Bluetooth apps */
-static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, SI(37), M_POWER, M_BW, M_MOD,
-                                  M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34), SI(38), SI(39) };
-static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
-static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(36), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
-                                   SI(14), M_NAME, M_BTNMAP, M_TASKS, M_HOME,
-#if KEYTEST_ENABLE
-                                   M_KEYTEST,
-#endif
-                                   SI(40), M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
-#define HIDDEN_N 4                       /* the hidden items at the end of SEC_SYS */
-static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
 /* APPS and BLUETOOTH: one row per app found in flash (module/loader.h); menu ids M_APP0 + n, the radio apps first,
  * then the Bluetooth ones, which have their own top-level section (Sean, 2026-11-27) */
-#define M_APP0     M_COUNT
-
 static const AppDef_t *menu_app(int id)          /* the app of a menu id, or 0 */
 {
 	int n = id - M_APP0, r = MODULES_Count(false);
 
+	if (id >= (int)KM_ACT0)              /* an action or a page of the 0.4 menu (app/keymap.h) */
+		return 0;
 	return n < 0 ? 0 : n < r ? MODULES_At(false, n) : MODULES_At(true, n - r);
 }
 typedef struct {
@@ -1302,15 +1259,11 @@ static const Section_t SECTIONS[] = {
 	{ "BUTTON MAP", SEC_KEYS, sizeof SEC_KEYS, 0 },  /* a page of SYSTEM's, not on the first one */
 };
 #define SEC_COUNT ((int)(sizeof SECTIONS / sizeof SECTIONS[0]))
-#define SEC_MAP    (SEC_COUNT - 1)       /* BUTTON MAP */
 #define SEC_SYSTEM (SEC_COUNT - 2)
-#define SEC_TOP    SEC_MAP               /* how many are on the first page, before ABOUT */
-static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first page */
-static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_TOP = ABOUT) */
+static int8_t  s_menu_sec = PG_QUICK;    /* Hacked Edition 0.4: the page open (PG_*, app/keymap.h) */
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
 static bool    s_menu_rst;               /* BATT RESET asks: MENU does it */
-static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
 
 /* Hacked Edition: the APPS page in groups (Radio, Scan, Listen, Tools, System), each app's group by its id
  * (module/modules.def keeps ids for ever; apps repo ids included). An id not listed is a tool. The menu ids stay
@@ -1378,38 +1331,76 @@ static int sec_len(int sec)
 	return SECTIONS[sec].n - (sec == SEC_SYSTEM && !s_menu_hidden ? HIDDEN_N : 0);
 }
 
-static int sec_first_num(int sec)
+
+
+/* Hacked Edition 0.4: the pages of the menu (app/keymap.h). The app pages are made when shown: every radio app in
+ * its group (APPS), the ESCUTA group's apps alone (ESCUTA), BLUETOOTH ON/OFF and the Bluetooth apps (BLUETOOTH). */
+static int listen_index(int r)           /* ESCUTA's row r: the loader's index of the app shown there */
 {
-	int n = 1;
-	for (int i = 0; i < sec; i++)
-		n += sec_len(i);
+	int n = MODULES_Count(false);
+
+	for (int i = 0; i < n; i++)
+		if (app_group(MODULES_At(false, i)) == HXG_LISTEN && r-- == 0)
+			return i;
 	return n;
 }
 
-static int menu_total(void)
+static int page_len(int pg)
 {
-	return sec_first_num(SEC_COUNT) - 1;
+	const KmPage_t *g = &KM_PAGES[pg];
+
+	switch (g->kind) {
+	case PK_APPS:   return MODULES_Count(false);
+	case PK_BT:     return MODULES_Count(true) + BT_ROW;
+	case PK_LISTEN: {
+		int n = 0;
+		while (listen_index(n) < MODULES_Count(false))
+			n++;
+		return n;
+	}
+	default:        return g->n - (g->hidden && !s_menu_hidden ? g->hidden : 0);
+	}
 }
 
-static int sec_row(int sec, int id)              /* the row of item id in sec, or 0 */
+static uint8_t page_item(int pg, int r)  /* row r of a page: a menu id, an action or a page (app/keymap.h) */
 {
-	for (int r = 0; r < (SECTIONS[sec].items ? SECTIONS[sec].n : sec_len(sec)); r++)
-		if (sec_item(sec, r) == id)
+	const KmPage_t *g = &KM_PAGES[pg];
+
+	switch (g->kind) {
+	case PK_APPS:   return (uint8_t)(M_APP0 + app_row_index(r));
+	case PK_LISTEN: return (uint8_t)(M_APP0 + listen_index(r));
+	case PK_BT:
+		if (BT_ROW && r-- == 0)
+			return SI(29);
+		return (uint8_t)(M_APP0 + MODULES_Count(false) + r);
+	default:        return r < g->n ? g->rows[r] : 0;
+	}
+}
+
+static int page_row(int pg, int id)      /* the row of id on a page, or 0 */
+{
+	for (int r = 0, n = page_len(pg); r < n; r++)
+		if (page_item(pg, r) == id)
 			return r;
 	return 0;
 }
 
+static bool page_apps(int pg) { return KM_PAGES[pg].kind != PK_LIST; }
 
 /* an app that can be deleted is selected */
 static bool menu_on_app(void)
 {
 	ModRow_t r;
 
-	return s_menu_sec >= 0 && s_menu_sel >= M_APP0 && menu_app(s_menu_sel) && MODULES_RowOf(menu_app(s_menu_sel), &r);
+	return page_apps(s_menu_sec) && s_menu_sel >= M_APP0 && menu_app(s_menu_sel) && MODULES_RowOf(menu_app(s_menu_sel), &r);
 }
 
 static const char *menu_name(int i)
 {
+	if (KM_IS_PAGE(i))                   /* Hacked Edition 0.4: a page, or an action (app/keymap.h) */
+		return KM_PAGES[i - KM_PAGE0].name;
+	if (KM_IS_ACT(i))
+		return KM_ACT_NAME[i - KM_ACT0] ? KM_ACT_NAME[i - KM_ACT0] : "";
 	if (i < M_SET0)
 		return MENU_NAMES[i];
 	if (i < M_SETEND)
@@ -1744,6 +1735,8 @@ static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_me
 static bool home_open(void);
 static const char *menu_value(int i, char *b)
 {
+	if ((i == M_EQ_PRESS || i == SI(25) || i == SI(26) || i == SI(27)) && !*SET_ITEMS[i - M_SET0].var)
+		return "DEFAULT";                /* Hacked Edition 0.4: the key's own job (app/keymap.h KM_MAIN) */
 	if (i >= M_SET0 && i < M_SETEND) {
 		const SetItem_t *it = &SET_ITEMS[i - M_SET0];
 		if (it->var == &s_band_pick && !s_menu_edit) {
@@ -2156,127 +2149,98 @@ static void draw_menu(void)
 	UiMenu_t m;
 	char b[14];
 	char ver[12], gnote[26];
-	char rng[SEC_TOP][8];                /* 48 bytes on the stack, once per draw: .data and .bss fill the RAM region to its end (__bss_end = 0x22000) */
 	char *p;
+	int pg = s_menu_sec;
+	bool apps = page_apps(pg);
 
 	m.edit = s_menu_edit != 0;
 	m.note = 0;
 	m.warn = false;
 	m.cursor = -1;
-	m.corner_warn = s_menu_num_len != 0;
+	m.corner_warn = false;
 	for (int r = 0; r < UI_MENU_ROWS; r++) {
 		m.name[r] = m.right[r] = 0;
 		m.num[r] = 0;
 		m.hidden[r] = false;
 	}
-	if (s_menu_sec < 0) {                /* the first page: the sections with their number ranges, then ABOUT */
-		m.title = "MENU";
-		m.count = (uint8_t)(SEC_TOP + 1);
-		m.sel = s_menu_page_sel;
-		for (int i = 0; i < SEC_TOP; i++) {
-			int a = sec_first_num(i);
-			p = put_num(rng[i], (unsigned)a);
-			if (sec_len(i) > 1) {        /* Hacked Edition: "42", not "42-42" */
-				*p++ = '-';
-				p = put_num(p, (unsigned)(a + sec_len(i) - 1));
-			}
-			*p = 0;
-		}
-		m.top = UI_MenuTop(m.sel);
-		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
-			int i = m.top + r;
-			m.name[r] = i < SEC_TOP ? SECTIONS[i].name : "ABOUT";
-			m.right[r] = i < SEC_TOP ? rng[i] : 0;
-		}
-		if (m.sel < SEC_TOP) {             /* "14 ITEMS" */
-			copy_text(put_num(b, (unsigned)sec_len(m.sel)), sec_len(m.sel) == 1 ? " ITEM" : " ITENS", 7);
-			m.value = b;
-		} else
-			m.value = VERSION_Show();
-	} else {
-		const Section_t *sec = &SECTIONS[s_menu_sec];
-		int first = sec_first_num(s_menu_sec);
-		m.title = sec->name;
-		m.count = (uint8_t)sec_len(s_menu_sec);
-		m.sel = (uint8_t)sec_row(s_menu_sec, s_menu_sel);
-		m.top = UI_MenuTop(m.sel);
-		for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
-			int id = sec_item(s_menu_sec, m.top + r);
-			m.name[r] = menu_name(id);
-			m.num[r] = (uint8_t)(first + m.top + r);
-			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST || id == M_BATRST;
-			if (!sec->items && !sec->bt)     /* Hacked Edition: each app's group at the right */
-				m.right[r] = HXG_TAG[app_group(menu_app(id))];
-		}
-		m.value = menu_value(s_menu_sel, b);
-		if (s_menu_sel >= M_APP0 && menu_app(s_menu_sel)) {   /* the version, small */
-			ModRow_t r;
-			bool mod = MODULES_RowOf(menu_app(s_menu_sel), &r);
-			if (mod && r.ver) {
-				copy_text(ver, "V", 2);
-				p = put_num(ver + 1, r.ver >> 8);
-				*p++ = '.';
-				*put_num(p, r.ver & 255u) = 0;
-				m.note = ver;
-			} else if (!mod)
-				m.note = VERSION_Show();
-			if (!sec->items && !sec->bt) {   /* Hacked Edition: "ESCUTA  V1.1" */
-				unsigned k = 0;
-				for (const char *q = HXG_NAME[app_group(menu_app(s_menu_sel))]; *q; q++)
-					gnote[k++] = *q;
-				gnote[k++] = ' ';
-				gnote[k++] = ' ';
-				copy_text(gnote + k, m.note ? m.note : "", sizeof gnote - k);
-				m.note = gnote;
-			}
-		}
-		if (s_menu_rst) {
-			m.value = "RESET?";
-			m.note = "MENU YES   EXIT NO";
-			m.warn = true;
-		} else if (s_menu_del) {
-			m.value = "DELETE?";
-			m.note = "MENU YES   EXIT NO";
-			m.warn = true;
-		} else if (s_menu_say) {
-			m.value = s_menu_say;
-			m.note = 0;
-		}
-		/* Hacked Edition: the value in Portuguese, except a name being typed or kept (ui/lang.h) */
-		{                                /* a name is not translated; "VFO: NONE", "NO NAME", "ALL" are */
-			bool own = naming() || s_menu_sel == M_NAME
-			           || (s_menu_sel == M_CHNAME && (m.value == s_ch_name || m.value == s_name_buf))
-			           || (s_menu_sel == M_ZONE && s_zones && s_mr && zone_of(s_active));
-			if (s_menu_rst || s_menu_del || s_menu_say || !own)
-				m.value = LANG_Pt(m.value);
-		}
-		if (naming())
-			m.cursor = s_name_cur;
-		if (naming() && !s_menu_num_len) {   /* ABC or 123 in the corner */
-			const char *q = TEXT_ModeName(&s_name_te);
-			p = m.corner;
-			while (*q)
-				*p++ = *q++;
-			*p = 0;
-			m.corner_warn = true;
-			UI_MenuDraw(&m, s_redraw);
-			return;
-		}
-		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST || s_menu_sel == M_BATRST;
+	/* Hacked Edition 0.4: a page of app/keymap.h. Each row has its digit (MENU 1-9 and 0 on the quick page), a page
+	 * a ">" at the right, the corner the path of the selected row as typed after MENU ("0821") */
+	m.title = pg == PG_QUICK ? (s_active ? "AJUSTES B" : "AJUSTES A") : KM_PAGES[pg].name;
+	m.count = (uint8_t)page_len(pg);
+	m.sel = (uint8_t)page_row(pg, s_menu_sel);
+	m.top = UI_MenuTop(m.sel);
+	for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
+		int row = m.top + r, id = page_item(pg, row);
+		m.name[r] = menu_name(id);
+		if (row < 10 && (row < 9 || pg == PG_QUICK))
+			m.num[r] = (uint8_t)UI_MENU_DIGIT(km_digit_of(pg, row));
+		m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST || id == M_BATRST;
+		if (KM_IS_PAGE(id))
+			m.right[r] = ">";
+		else if (KM_PAGES[pg].kind == PK_APPS)   /* Hacked Edition: each app's group at the right */
+			m.right[r] = HXG_TAG[app_group(menu_app(id))];
 	}
-	p = m.corner;
-	if (s_menu_num_len) {                /* the number being typed */
-		p = put_num(p, s_menu_num);
-		*p++ = '_';
+	if (KM_IS_PAGE(s_menu_sel) || KM_IS_ACT(s_menu_sel))
+		m.value = "OPEN";
+	else if (!m.count)
+		m.value = "NO SUCH APP";
+	else
+		m.value = menu_value(s_menu_sel, b);
+	if (apps && s_menu_sel >= M_APP0 && menu_app(s_menu_sel)) {   /* the version, small */
+		ModRow_t r;
+		bool mod = MODULES_RowOf(menu_app(s_menu_sel), &r);
+		if (mod && r.ver) {
+			copy_text(ver, "V", 2);
+			p = put_num(ver + 1, r.ver >> 8);
+			*p++ = '.';
+			*put_num(p, r.ver & 255u) = 0;
+			m.note = ver;
+		} else if (!mod)
+			m.note = VERSION_Show();
+		if (KM_PAGES[pg].kind == PK_APPS) {   /* Hacked Edition: "ESCUTA  V1.1" */
+			unsigned k = 0;
+			for (const char *q = HXG_NAME[app_group(menu_app(s_menu_sel))]; *q; q++)
+				gnote[k++] = *q;
+			gnote[k++] = ' ';
+			gnote[k++] = ' ';
+			copy_text(gnote + k, m.note ? m.note : "", sizeof gnote - k);
+			m.note = gnote;
+		}
+	}
+	if (s_menu_rst) {
+		m.value = "RESET?";
+		m.note = "MENU YES   EXIT NO";
+		m.warn = true;
+	} else if (s_menu_del) {
+		m.value = "DELETE?";
+		m.note = "MENU YES   EXIT NO";
+		m.warn = true;
+	} else if (s_menu_say) {
+		m.value = s_menu_say;
+		m.note = 0;
+	}
+	/* Hacked Edition: the value in Portuguese, except a name being typed or kept (ui/lang.h) */
+	{                                    /* a name is not translated; "VFO: NONE", "NO NAME", "ALL" are */
+		bool own = naming() || s_menu_sel == M_NAME
+		           || (s_menu_sel == M_CHNAME && (m.value == s_ch_name || m.value == s_name_buf))
+		           || (s_menu_sel == M_ZONE && s_zones && s_mr && zone_of(s_active));
+		if (s_menu_rst || s_menu_del || s_menu_say || !own)
+			m.value = LANG_Pt(m.value);
+	}
+	if (naming())
+		m.cursor = s_name_cur;
+	if (naming()) {                      /* ABC or 123 in the corner */
+		const char *q = TEXT_ModeName(&s_name_te);
+		p = m.corner;
+		while (*q)
+			*p++ = *q++;
 		*p = 0;
-	} else if (s_menu_sec >= 0) {        /* NN/MM */
-		char n[4];                       /* not b: the value is in it ("74" in place of every setting, Sean, 2026-11-28) */
-		const char *q = UI_FormatDec(n, (uint32_t)(sec_first_num(s_menu_sec) + m.sel), 2);
-		*p++ = q[0]; *p++ = q[1]; *p++ = '/';
-		q = UI_FormatDec(n, (uint32_t)menu_total(), 2);
-		*p++ = q[0]; *p++ = q[1]; *p = 0;
-	} else
-		*p = 0;
+		m.corner_warn = true;
+		UI_MenuDraw(&m, s_redraw);
+		return;
+	}
+	m.corner_warn = m.hidden[m.sel - m.top];
+	km_path(pg, m.count && (m.sel < 9 || (pg == PG_QUICK && m.sel == 9)) ? m.sel : -1, m.corner);
 	UI_MenuDraw(&m, s_redraw);
 }
 
@@ -2296,8 +2260,8 @@ static void go(Screen_t s)
 			s_menu_edit = 0;             /* a name being typed is dropped */
 		TEXT_End();
 		s_menu_hidden = false;           /* the hidden items go with the menu */
-		s_menu_sec = -1;                 /* the menu opens at its first page */
-		s_menu_num_len = 0;
+		s_menu_sec = PG_QUICK;           /* the menu opens at the quick settings */
+		s_menu_sel = M_SQL;
 	}
 	s_menu_del = s_menu_rst = false;
 	s_menu_say = 0;
@@ -2769,7 +2733,15 @@ bool APP_MenuOpen(const char *section, int id)
 				return false;
 			s_go_row = (uint8_t)id;
 		}
-		s_go_sec = (int8_t)sec;
+		/* Hacked Edition 0.4: the page of the 0.4 menu that has that row (app/keymap.h) */
+		if (!SECTIONS[sec].items)
+			s_go_sec = SECTIONS[sec].bt ? PG_G5 : PG_G6;
+		else {
+			int pg = km_find(s_go_row, 0);
+			s_go_sec = (int8_t)(pg >= 0 ? pg : PG_QUICK);
+			if (pg < 0)
+				s_go_row = M_SQL;
+		}
 		return true;
 	}
 	return false;
@@ -2805,38 +2777,36 @@ static void lamp_step(void)
 	IO_Lamp(s_lamp_mode != 0);
 }
 
-/* Held, or F then the key, on the main screen: the UV-K5's (egzumer's) layout where this radio has the same thing,
- * our nearest feature where it hasn't (K5: 1 band, 4 frequency copy, 8 reverse, 9 call channel). Returns false for
- * a key with no second job, which then does its usual one. */
-static bool key_fn(KEY_Code_t k, bool held)
+static void help_open(void);
+static void menu_enter(void);
+static void key_main(KEY_Code_t k);
+static void menu_open(int pg, int id);
+static void menu_at(uint8_t id, bool edit);
+
+/* Hacked Edition 0.4: a job of app/keymap.h, from a held key on the main screen (KM_MAIN) or an action row of the menu.
+ * The jobs that change a setting show it in the shortcut's box, with the digit that does it. */
+static void km_do(uint8_t a)
 {
-	switch (k) {
-	case KEY_1: {                        /* the next tuning step */
+	switch (a) {
+	case KA0_STEP: {                     /* the next tuning step */
 		static char t[16] = "PASSO ";
 		char b[12];
 		menu_change(M_STEP, +1);
 		copy_text(t + 6, fmt_step(b, RADIO_Step()), sizeof t - 6u);
 		note(t, COLOR_INFO);
-		popup(1);                        /* Hacked Edition 0.3: in the shortcut's box (ui/screen_main.h) */
+		popup(6);                        /* in the shortcut's box (ui/screen_main.h) */
 		changed();
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
 #endif
-		return true;
+		return;
 	}
-	case KEY_2: key_action(KA_AB); popup(2); return true;
-	case KEY_3: key_action(KA_VM); popup(3); return true;
-	case KEY_4: app_open(MODULES_Find(APP_FCOPY_ENABLE ? MOD_FCOPY : MOD_METER)); return true;   /* as the UV-K5 */
-	case KEY_5: app_open(MODULES_Find(MOD_SPECTRUM)); return true;
-	case KEY_6:
+	case KA0_POWER:
 		key_action(KA_POWER);
 		note(gVfo.power == POWER_LOW ? "POWER LOW" : "POWER HIGH", COLOR_INFO);
-		popup(6);
-		return true;
-	case KEY_7:                          /* VOX on / off (stock setting 0x3A): F then 7 only, never 7 held, which a
-	                                      * slow 7 typed first did by accident (Sean, 2026-11-27) */
-		if (held)
-			return true;
+		popup(2);
+		return;
+	case KA0_VOX:                        /* VOX on / off (stock setting 0x3A): F then 7 up to 0.3.1 */
 		gStock.raw[0x3A] = gStock.raw[0x3A] == 1u ? 0u : 1u;
 		VOX_Reset();
 		note(gStock.raw[0x3A] ? "VOX ON" : "VOX OFF", COLOR_INFO);
@@ -2844,14 +2814,14 @@ static bool key_fn(KEY_Code_t k, bool held)
 #if SETTINGS_ENABLE_SAVE
 		save_soon();
 #endif
-		return true;
-	case KEY_8: key_action(KA_DW); popup(8); return true;
-	case KEY_9:
+		return;
+	case KA0_DW: key_action(KA_DW); popup(4); return;
+	case KA0_MONITOR:
 		key_action(KA_MONITOR);
 		note(RADIO_MonitorOn() ? "MONITOR ON" : "MONITOR OFF", COLOR_INFO);
 		popup(9);
-		return true;
-	case KEY_0:
+		return;
+	case KA0_FMRADIO:
 #if APP_FM_ENABLE
 		if (MODULES_Find(MOD_FMRADIO))        /* FM RADIO: an app module since 1.0.22 */
 			app_open(MODULES_Find(MOD_FMRADIO));
@@ -2860,35 +2830,76 @@ static bool key_fn(KEY_Code_t k, bool held)
 #else
 		RADIO_Beep(400, 120);
 #endif
-		return true;
-	case KEY_HASH:                       /* held: scan (# tapped is F, taken before this) */
-		if (held)
-			key_action(KA_SCAN);
-		return held;
-	case KEY_STAR:                       /* F then *: the tone scan (K5: CTCSS / DCS scan); held is the key lock */
+		return;
+	case KA0_SPECTRUM: app_open(MODULES_Find(MOD_SPECTRUM)); return;
+	case KA0_FCOPY: app_open(MODULES_Find(APP_FCOPY_ENABLE ? MOD_FCOPY : MOD_METER)); return;   /* as the UV-K5 */
+	case KA0_SQUELCH: menu_at(M_SQL, true); return;          /* MENU 1, being changed: UP / DOWN */
+	case KA0_TONES:
+		go(SCREEN_MENU);                                     /* MENU 4 */
+		menu_open(PG_TONES, M_RXTONE);
+		return;
+	case KA0_REVERSE: {
+		uint32_t f = gVfo.freq;
+		key_action(KA_REVERSE);
+		if (gVfo.freq != f)
+			popup(8);
+		return;
+	}
+	case KA0_COPY:                       /* a channel to the VFO; in the VFO, SALVAR CANAL (MENU 8) */
+		if (s_mr)
+			key_action(KA_TOVFO);
+		else {
+			menu_at(M_CHSAVE, false);
+			menu_enter();
+		}
+		return;
+	case KA0_TOVFO: key_action(KA_TOVFO); return;
+	case KA0_TSCAN:                      /* the tone scan (K5: CTCSS / DCS scan), in the VFO */
 		if (!s_mr)
 			tscan_start();
-		return true;
-	case KEY_ACT_AB: case KEY_ACT_VM: case KEY_ACT_MENU:
-		if (held) {                      /* BUTTON MAP */
-			int b = k == KEY_ACT_AB ? K_AB : k == KEY_ACT_VM ? K_VM : K_MENU;
-			uint8_t a = s_key_act[b];
-			if (a == KA_MONITOR) {
-				s_mon_held = k;          /* open while held (eq_tick) */
-				RADIO_Monitor(true);
-			} else
-				key_do(b);
+		else
+			RADIO_Beep(400, 120);
+		return;
+	case KA0_SCAN: key_action(KA_SCAN); return;
+	case KA0_LOCK: APP_KeyLock(!gStock.raw[SET_KEY_LOCK]); return;
+	case KA0_HELP: help_open(); return;
+	case KA0_QUICK:
+		go(SCREEN_MENU);
+		menu_open(PG_QUICK, M_SQL);
+		return;
+	case KA0_MORE:
+		go(SCREEN_MENU);
+		menu_open(PG_MORE, KM_PAGE(PG_G1));
+		return;
+	case KA0_AB: key_main(KEY_ACT_AB); return;
+	case KA0_VM: key_main(KEY_ACT_VM); return;
+	case KA0_BW: key_main(KEY_ACT_BW); return;
+	case KA0_LAMP: lamp_step(); return;
+	default: return;
+	}
+}
+
+/* A key held on the main screen: its job in app/keymap.h (KM_MAIN). A/B, V/M and MENU held do what BUTTON MAP says
+ * when it says something; their 0.4 jobs are the default. Returns false for a key with no second job. */
+static bool key_fn(KEY_Code_t k)
+{
+	if (k == KEY_ACT_AB || k == KEY_ACT_VM || k == KEY_ACT_MENU) {
+		int b = k == KEY_ACT_AB ? K_AB : k == KEY_ACT_VM ? K_VM : K_MENU;
+		uint8_t a = s_key_act[b];
+		if (a == KA_MONITOR) {
+			s_mon_held = k;              /* open while held (eq_tick) */
+			RADIO_Monitor(true);
 			return true;
 		}
-		if (k == KEY_ACT_MENU)
-			return false;
-		key_action(k == KEY_ACT_AB ? KA_REVERSE : KA_TOVFO);
-		return true;
-	case KEY_ACT_UP: key_action(KA_SQL_UP); return true;
-	case KEY_ACT_DOWN: key_action(KA_SQL_DOWN); return true;
-	case KEY_ACT_EXIT: return true;      /* F off, nothing else */
-	default: return false;
+		if (a != KA_NONE) {
+			key_do(b);
+			return true;
+		}
 	}
+	if (km_hold(k) == KA0_NONE)
+		return false;
+	km_do(km_hold(k));
+	return true;
 }
 
 static void key_main(KEY_Code_t k)
@@ -2896,16 +2907,11 @@ static void key_main(KEY_Code_t k)
 	int d;
 
 	if (KEY_IS_LONG(k) && !s_entry_len && !s_tscan && !SCAN_Active()) {
-		key_fn(KEY_BASE(k), true);
+		key_fn(KEY_BASE(k));
 		return;
 	}
 	k = KEY_BASE(k);                     /* while typing or scanning, a held key is the key */
 	d = KEY_Digit(k);
-	if (s_fkey && !s_entry_len && !s_tscan && !SCAN_Active()) {
-		s_fkey = false;
-		if (key_fn(k, false))
-			return;
-	}
 
 	if (s_tscan) {                       /* any key ends the tone scan */
 		tscan_stop();
@@ -2966,11 +2972,11 @@ static void key_main(KEY_Code_t k)
 		freq_step(+1);
 	else if (k == KEY_ACT_DOWN)
 		freq_step(-1);
-	else if (k == KEY_ACT_MENU) {
-		s_menu_edit = 0;
-		s_menu_sec = -1;
-		go(SCREEN_MENU);
-	} else if (k == KEY_ACT_BW) {
+	else if (k == KEY_ACT_MENU)
+		km_do(KA0_QUICK);                /* Hacked Edition 0.4: the quick settings, MENU 1-9 and 0 */
+	else if (k == KEY_HASH)
+		help_open();                     /* 0.4: # is no longer F */
+	else if (k == KEY_ACT_BW) {
 		menu_change(M_BW, +1);           /* W, N, and WFM where the FM receiver reaches */
 		RADIO_Apply();
 	} else if (k == KEY_ACT_LAMP)
@@ -3704,11 +3710,23 @@ static void app_close(AppsResult_t r)
 		go(a != 0 && (s_app_from == SCREEN_MENU || s_app_from == SCREEN_ABOUT) ? s_app_from : SCREEN_MAIN);
 }
 
-static void menu_open(int sec, int id);
+static void menu_open(int pg, int id);
 
 /* MENU on a row: rows that act at once, rows that ask first (SAVE CH, DEL CH), or edit with UP/DOWN. */
 static void menu_enter(void)
 {
+	if (KM_IS_PAGE(s_menu_sel)) {        /* Hacked Edition 0.4: a page opens at its first row (app/keymap.h) */
+		int p = s_menu_sel - KM_PAGE0;
+		menu_open(p, page_len(p) ? page_item(p, 0) : 0);
+		return;
+	}
+	if (KM_IS_ACT(s_menu_sel)) {         /* an action is done at once; one that is not an app shows on the main screen */
+		uint8_t a = (uint8_t)(s_menu_sel - KM_ACT0);
+		if (a != KA0_SPECTRUM && a != KA0_FCOPY && a != KA0_FMRADIO)
+			go(SCREEN_MAIN);
+		km_do(a);
+		return;
+	}
 	if (s_menu_sel >= M_APP0) {
 		app_open(menu_app(s_menu_sel));
 		return;
@@ -3728,7 +3746,7 @@ static void menu_enter(void)
 			app_open(MODULES_Find(MOD_TASKS));
 		return;
 	case M_BTNMAP:
-		menu_open(SEC_MAP, M_EQ_PRESS);
+		menu_open(PG_MAP, M_EQ_PRESS);
 		return;
 	case M_BATRST:
 		s_menu_rst = true;
@@ -3858,33 +3876,43 @@ static void menu_enter(void)
 	}
 }
 
-static void menu_open(int sec, int id)
+static void menu_open(int pg, int id)
 {
 	s_theme_sel = (uint8_t)THEME_PresetNow();   /* the PC may have set the colors since */
-	s_menu_sec = (int8_t)sec;
+	s_menu_sec = (int8_t)pg;
 	s_menu_sel = (uint8_t)id;
 	s_menu_edit = 0;
 	s_redraw = true;
 }
 
-/* item number n (1-based, across the sections) */
-static void menu_jump(int n)
+/* Hacked Edition 0.4: EXIT, one page up, with the row that came here selected; from the quick page, the main screen */
+static void menu_up(void)
 {
-	for (int sec = 0; sec < SEC_COUNT; sec++) {
-		int first = sec_first_num(sec);
-		if (n >= first && n < first + sec_len(sec)) {
-			menu_open(sec, sec_item(sec, n - first));
-			return;
-		}
+	int pg = s_menu_sec;
+
+	if (pg == PG_QUICK) {
+		go(SCREEN_MAIN);
+		return;
 	}
-	RADIO_Beep(400, 120);
+	menu_open(KM_PAGES[pg].parent, KM_PAGE(pg));
+}
+
+/* The menu at the page and row of id (the first place app/keymap.h has it), for a held key and for an app's way in */
+static void menu_at(uint8_t id, bool edit)
+{
+	int r = 0, pg = km_find(id, &r);
+
+	if (s_screen != SCREEN_MENU)
+		go(SCREEN_MENU);
+	menu_open(pg >= 0 ? pg : PG_QUICK, pg >= 0 ? id : M_SQL);
+	s_menu_edit = edit && pg >= 0;
 }
 
 /* MENU on DELETE?: only the radio's own key, like every write to its flash */
 static void menu_delete(void)
 {
 	const AppDef_t *a = menu_app(s_menu_sel);
-	int r = sec_row(s_menu_sec, s_menu_sel);
+	int r = page_row(s_menu_sec, s_menu_sel);
 
 	if (KEYBOARD_Poll() == KEY_INVALID) {
 		s_menu_say = "PRESS IT ON THE RADIO";
@@ -3896,10 +3924,10 @@ static void menu_delete(void)
 		return;
 	}
 	s_menu_say = "DELETED";
-	if (!sec_len(s_menu_sec))
-		s_menu_sec = -1;
+	if (!page_len(s_menu_sec))
+		menu_up();
 	else
-		s_menu_sel = sec_item(s_menu_sec, r < sec_len(s_menu_sec) ? r : sec_len(s_menu_sec) - 1);
+		s_menu_sel = page_item(s_menu_sec, r < page_len(s_menu_sec) ? r : page_len(s_menu_sec) - 1);
 	s_redraw = true;
 }
 
@@ -3970,45 +3998,25 @@ static void key_menu(KEY_Code_t k)
 		return;
 	}
 	if (k == KEY_LONG(KEY_ACT_EXIT)) {
-		s_menu_num_len = 0;
 		s_menu_del = menu_on_app();
 		menu_show();
 		return;
 	}
 
-	/* An item number typed on any page (not while a value is edited): two digits, or one and MENU */
-	if (s_menu_num_len && d < 0) {
-		s_menu_num_len = 0;
-		if (k == KEY_ACT_MENU)
-			menu_jump(s_menu_num);
-		menu_show();
-		if (k == KEY_ACT_MENU || k == KEY_ACT_EXIT)
-			return;
-	}
+	/* Hacked Edition 0.4: a digit picks its row on any page and opens it, so MENU 0 8 2 1 is VOX from the main
+	 * screen (app/keymap.h); not while a value is being changed, where digits are the value's */
 	if (d >= 0 && !s_menu_edit) {
-		s_menu_num = (uint8_t)(s_menu_num_len ? s_menu_num * 10 + d : d);
-		s_menu_num_len++;
-		if (s_menu_num_len >= 2 || s_menu_num * 10 > menu_total()) {
-			s_menu_num_len = 0;
-			menu_jump(s_menu_num);
+		int r = km_row_of(s_menu_sec, d);
+		if (r < 0 || r >= page_len(s_menu_sec))
+			RADIO_Beep(400, 120);
+		else {
+			s_menu_sel = page_item(s_menu_sec, r);
+			s_redraw = true;
+			menu_enter();
+			if (s_screen != SCREEN_MENU)
+				return;
 		}
 		menu_show();
-		return;
-	}
-
-	if (s_menu_sec < 0) {                /* the first page */
-		if (k == KEY_ACT_EXIT)
-			go(SCREEN_MAIN);
-		else if (k == KEY_ACT_MENU) {
-			if (s_menu_page_sel >= SEC_TOP)
-				go(SCREEN_ABOUT);
-			else
-				menu_open(s_menu_page_sel, sec_item(s_menu_page_sel, 0));
-		} else if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
-			s_menu_page_sel = (uint8_t)((s_menu_page_sel + SEC_TOP + 1 + (k == KEY_ACT_UP ? -1 : 1))
-			                            % (SEC_TOP + 1));
-		if (s_screen == SCREEN_MENU)
-			menu_show();
 		return;
 	}
 
@@ -4018,12 +4026,10 @@ static void key_menu(KEY_Code_t k)
 				TEXT_End();
 			s_menu_edit = 0;                 /* a name or typed frequency being edited is dropped */
 			s_freq_n = 0;
-		} else if (s_menu_sec == SEC_MAP)
-			menu_open(SEC_SYSTEM, M_BTNMAP);
-		else {
-			s_menu_page_sel = (uint8_t)s_menu_sec;
-			s_menu_sec = -1;
-			s_redraw = true;
+		} else {
+			menu_up();
+			if (s_screen != SCREEN_MENU)
+				return;
 		}
 	} else if (k == KEY_ACT_MENU) {
 		menu_enter();
@@ -4033,10 +4039,10 @@ static void key_menu(KEY_Code_t k)
 		int dir = k == KEY_ACT_UP ? -1 : 1;
 		if (s_menu_edit)
 			menu_change(s_menu_sel, -dir);
-		else {
-			int n = sec_len(s_menu_sec) ? sec_len(s_menu_sec) : 1;
-			int r = (sec_row(s_menu_sec, s_menu_sel) + n + dir) % n;
-			s_menu_sel = sec_item(s_menu_sec, r);
+		else if (page_len(s_menu_sec)) {
+			int n = page_len(s_menu_sec);
+			int r = (page_row(s_menu_sec, s_menu_sel) + n + dir) % n;
+			s_menu_sel = page_item(s_menu_sec, r);
 		}
 	} else if (naming() && (k == KEY_STAR || k == KEY_HASH || d >= 0)) {
 		/* keypad letters (ui/textentry.h): digits type, * deletes, # (F) letters <-> numbers */
@@ -4122,18 +4128,24 @@ static KEY_Code_t mon_key(KEY_Code_t raw)
 static bool       s_wait_release;
 
 /* Most keys act when pressed. Keys with a second job held act when let go if they were let go soon enough, or as
- * KEY_LONG(key) once held KEY_LONG_MS (as on the UV-K5): the lamp (help), * (held: the key lock, printed on the key),
- * and on the main screen the digits, # (F; held: scan) and the keys with a hold in BUTTON MAP (key_fn); EXIT on an app in the menu (held: delete it). */
+ * KEY_LONG(key) once held KEY_LONG_MS (as on the UV-K5): the lamp (help), * and #, and on the main screen the digits
+ * (KEY_DIGIT_LONG_MS), A/B, V/M and MENU (app/keymap.h KM_MAIN); EXIT on an app in the menu (held: delete it).
+ * Hacked Edition 0.4: the key lock is # held KEY_LOCK_MS on every screen; in an app, where # held is F, it is * held,
+ * as before (and # held again once the keys are locked, so one key always unlocks them). */
+static KEY_Code_t lock_key(void)
+{
+	return s_screen == SCREEN_APP && !gStock.raw[SET_KEY_LOCK] ? KEY_STAR : KEY_HASH;
+}
+
 static bool key_holds(KEY_Code_t k)
 {
-	if (k == KEY_STAR || k == KEY_ACT_LAMP)
+	if (k == lock_key() || k == KEY_STAR || k == KEY_ACT_LAMP)
 		return true;
-	if (s_screen == SCREEN_APP && k == KEY_HASH && !gTextActive)
-		return true;                     /* Hacked Edition 0.3.1: tapped, the app's #; held, F */
+	if (k == KEY_HASH)                   /* an app's # tapped is the app's, held is F (0.3.1); not while it types */
+		return s_screen != SCREEN_APP || !gTextActive;
 	if (s_screen == SCREEN_MENU && k == KEY_ACT_EXIT)
-		return menu_on_app() && !s_menu_del && !s_menu_num_len;
-	return s_screen == SCREEN_MAIN && (KEY_Digit(k) >= 0 || k == KEY_HASH || (k == KEY_ACT_AB && s_key_act[K_AB])
-	                                   || (k == KEY_ACT_VM && s_key_act[K_VM]) || (k == KEY_ACT_MENU && s_key_act[K_MENU]));
+		return menu_on_app() && !s_menu_del;
+	return s_screen == SCREEN_MAIN && (KEY_Digit(k) >= 0 || k == KEY_ACT_AB || k == KEY_ACT_VM || k == KEY_ACT_MENU);
 }
 
 static KEY_Code_t key_event(void)
@@ -4195,11 +4207,12 @@ static KEY_Code_t key_event(void)
 			return k;
 		}
 	}
-	if (pend && !fired && k == KEY_STAR && held >= KEY_LOCK_MS) {
+	if (pend && !fired && k == lock_key() && held >= KEY_LOCK_MS) {
 		fired = true;
-		return KEY_ACT_LOCK;                 /* * held: lock or unlock the keys */
+		return KEY_ACT_LOCK;                 /* # held (in an app *): lock or unlock the keys */
 	}
-	if (pend && !fired && k != KEY_STAR && held >= KEY_LONG_MS) {
+	if (pend && !fired && k != lock_key()
+	    && held >= (s_screen == SCREEN_MAIN && KEY_Digit(k) >= 0 ? KEY_DIGIT_LONG_MS : KEY_LONG_MS)) {
 		fired = true;
 		return KEY_LONG(k);
 	}
@@ -4226,49 +4239,10 @@ static void help_close(void)
 	s_redraw = true;
 }
 
-static const char HELP_MAIN[] =
-	"SEGURE, OU F E TECLA:\n"
-	"1  PASSO\n"
-	"2  A/B\n"
-	"3  VFO/CANAL\n"
-	"4  COPIA FREQ\n"
-	"5  ESPECTRO\n"
-	"6  POTENCIA\n"
-	"8  MODO ESCUTA\n"
-	"9  MONITOR\n"
-	"0  RADIO FM\n"
-	"#  VARREDURA\n"
-	"F *  BUSCA TOM\n"
-	"F SETAS  SILENCIADOR\n"
-	"TOQUE CURTO:\n"
-	"#  F\n"
-	"*  LARGURA\n"
-	"VARRENDO:\n"
-	"SETAS  SEGUE NA DIRECAO\n"
-	"0  PULAR\n"
-	"1  LIMPA PULOS\n"
-	"DEPOIS DO F:\n"
-	"7  VOX\n"
-	"A/B  REVERSO\n"
-	"V/M  CANAL P/ VFO\n"
-	"SEGURE *  TRAVA TECLAS";
-
-static const char HELP_MENU[] =
-	"SETAS  MOVER\n"
-	"0-9  NUMERO DO ITEM\n"
-	"MENU  ABRIR / GRAVAR\n"
-	"EXIT  VOLTAR\n"
-	"SEGURE EXIT  APAGA APP\n"
-	"#  F LIGA/DESL\n"
-	"SEGURE *  TRAVA TECLAS\n"
-	"LAMP  LUZ\n"
-	"SEGURE LAMP  AJUDA";
-
-/* added under every app's own */
-static const char HELP_APP[] =
-	"SEGURE #  F LIGA/DESL\n"
-	"F SETAS  # E *\n"
-	"LAMP  LUZ";
+/* Hacked Edition 0.4: the help texts are in app/keymap.h with the keys they describe (KM_HELP_*) */
+#define HELP_MAIN KM_HELP_MAIN
+#define HELP_MENU KM_HELP_MENU
+#define HELP_APP  KM_HELP_APP
 
 /* BUTTON MAP's buttons as rows of the help. app 0: every one that does something, as on the main screen; else only
  * those that open this app, which work from the main screen. */
@@ -4875,7 +4849,7 @@ void APP_Init(void)
 	go(SCREEN_MAIN);
 	if (hidden_menu) {
 		s_menu_hidden = true;
-		s_menu_sec = SEC_SYSTEM;             /* SYSTEM, at the first hidden item */
+		s_menu_sec = PG_G9;                  /* SISTEMA (MENU 0 9), at the first hidden item */
 		s_menu_sel = M_REGION;
 		s_menu_edit = 0;
 		s_wait_release = true;               /* the = still held is not a press */
@@ -5007,6 +4981,9 @@ static void key_action(uint8_t a)
 static void key_do(int k)
 {
 	uint8_t a = s_key_act[k];
+
+	if (a == KA_NONE && k == K_EQ)
+		a = KA_SCAN;                     /* Hacked Edition 0.4: = scans unless BUTTON MAP gives it something else */
 
 	if (a >= KA_APP0 && s_key_sub[k]) {
 		const AppDef_t *app = MODULES_Find((uint8_t)(a - KA_APP0));
@@ -5820,8 +5797,7 @@ static void app_result(AppsResult_t r)
 			menu_open(s_go_sec, s_go_row);
 		} else if (home && r == APPS_EXIT && s_screen == SCREEN_MAIN) {
 			go(SCREEN_MENU);             /* the home app's way to the menu; leaving the menu comes back to it */
-			s_menu_sec = -1;
-			s_menu_edit = 0;
+			menu_open(PG_QUICK, M_SQL);
 		}
 		s_go_sec = -1;
 	}
@@ -5972,7 +5948,7 @@ void APP_Tick(void)
 	if (ptt_locked) {
 		static bool said;
 		if ((ptt_a || ptt_b) && !said)
-			note("LOCKED: HOLD *", COLOR_WARN);
+			note("LOCKED: HOLD #", COLOR_WARN);
 		said = ptt_a || ptt_b;
 		ptt_a = ptt_b = false;
 	}
@@ -6268,8 +6244,8 @@ void APP_Tick(void)
 	           && k != KEY_LONG(KEY_ACT_LAMP)
 	           && !(s_screen == SCREEN_HELP && k == KEY_ACT_EXIT)) {
 		/* the flashlight and its help still work while locked */
-		if (k != KEY_STAR)
-			note("LOCKED: HOLD *", COLOR_WARN);
+		if (k != KEY_HASH)
+			note("LOCKED: HOLD #", COLOR_WARN);
 		k = KEY_INVALID;
 	}
 	if (k != KEY_INVALID || ptt || s_screen != SCREEN_MAIN || s_entry_len)
@@ -6346,9 +6322,7 @@ void APP_Tick(void)
 				s_help_top++;
 				s_redraw = true;
 			}
-		} else if (k == KEY_HASH && !gTextActive && s_screen != SCREEN_APP)
-			s_fkey = !s_fkey;                    /* F; while typing (ui/textentry.h) # is the field's letters/numbers */
-		else if (k == KEY_LONG(KEY_HASH) && !gTextActive && s_screen == SCREEN_APP)
+		} else if (k == KEY_LONG(KEY_HASH) && !gTextActive && s_screen == SCREEN_APP)
 			s_fkey = !s_fkey;                    /* Hacked Edition 0.3.1: in an app # held is F, # tapped the app's # (CALC
 			                                      * "# CLEAR" and the others said # and got F, seen on the radio) */
 		else if (s_screen == SCREEN_MAIN)

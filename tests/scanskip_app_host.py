@@ -20,7 +20,8 @@ def function(name):
 assert 'KA_TEMP_SKIP = 18' in app and 'KA_APP0 = 23' in app
 assert '"SESSION", "5 MIN", "10 MIN", "15 MIN"' in app
 assert re.search(r'CHOICES\("SKIP TIME",\s*&s_skip_time,\s*4, L_SKIP_TIME\)', app)
-assert re.search(r'SEC_SCAN\[\].*SI\(34\)', app)
+keymap = (ROOT / 'src/app/keymap.h').read_text()   # 0.4: the menu's pages live there
+assert re.search(r'SEC_SCAN\[\].*SI\(34\)', keymap) and re.search(r'KMR_G1\[\].*SI\(34\)', keymap)
 assert re.search(r'else if \(k == KEY_0\).*?temp_skip\(\);', app, re.S)
 assert 'case KA_TEMP_SKIP: temp_skip(); break;' in app
 assert 'SCANSKIP_Tick' not in function('scan_next') + function('scan_hop') + function('skipped')

@@ -1,7 +1,7 @@
 /* Open-UV5R-Mini: the menu screen, laid out like the UV-K5 open firmware's menu.
  *
- *   y 0-10    title bar: the page ("MENU", "CHANNEL", ...) and, at the right, the selected item's number out of the
- *             total ("05/43") or the number being typed
+ *   y 0-10    title bar: the page ("AJUSTES A", "MAIS", "CANAIS", ...) and, at the right, the path of the selected
+ *             row as typed after MENU ("0821"; Hacked Edition 0.4), or an app's own text
  *   y 13-96   UI_MENU_ROWS rows: item number, name, and small text at the right (a section's number range); the
  *             selected row highlighted (dark text on the accent); hidden items' numbers in yellow
  *   y 98      rule
@@ -18,6 +18,9 @@
 #include <stdint.h>
 
 #define UI_MENU_ROWS 7
+/* Hacked Edition 0.4: a row's number as one digit (0-9), the key that picks it (app/keymap.h); num[] below 200 is drawn
+ * as before, two digits */
+#define UI_MENU_DIGIT(d) (200u + (d))
 
 typedef struct {
 	const char *title;                 /* "MENU", or the section's name */
@@ -28,7 +31,7 @@ typedef struct {
 	uint8_t     top;                   /* first row on screen */
 	bool        edit;                  /* the value is being changed */
 	const char *name[UI_MENU_ROWS];    /* rows top .. top + UI_MENU_ROWS - 1 */
-	uint8_t     num[UI_MENU_ROWS];     /* the item number at the left; 0 = none */
+	uint8_t     num[UI_MENU_ROWS];     /* the item number at the left; 0 = none; UI_MENU_DIGIT(d) one digit */
 	bool        hidden[UI_MENU_ROWS];  /* a hidden item: number in yellow */
 	const char *right[UI_MENU_ROWS];   /* small text at the right, or 0 */
 	const char *value;                 /* the selected row's value */

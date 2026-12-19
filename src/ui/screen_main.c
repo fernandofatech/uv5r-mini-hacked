@@ -637,12 +637,11 @@ static void draw_small_card(const UiMain_t *v, uint8_t n, bool full)
 /* What each hints bar says: pairs split by two spaces, the key (to the first space) in the text's colour, what it
  * does dimmer. Arrows are ui/font_ext.h's 0x80-0x83. */
 static const char *const HINTS[] = {
-	[UI_HINT_VFO]      = "MENU  0-9 Freq  # F",
-	[UI_HINT_MR]       = "\200\201 Canal  0-9 N\272  # F",
-	[UI_HINT_F]        = "0-9 Atalho  EXIT Sai",
+	[UI_HINT_VFO]      = "MENU  0-9 Freq  = Varre",      /* Hacked Edition 0.4: no F; = scans, # is the help */
+	[UI_HINT_MR]       = "MENU  0-9 N\272  = Varre",
 	[UI_HINT_ENTRY]    = "MENU Ok  EXIT Apaga",
-	[UI_HINT_SCAN]     = "\200\201 Rumo  EXIT Para",
-	[UI_HINT_LOCKED]   = "* Segure p/ destravar",
+	[UI_HINT_SCAN]     = "\200\201 Rumo  0 Pula  = Para",
+	[UI_HINT_LOCKED]   = "# Segure p/ destravar",
 	[UI_HINT_TX]       = "PTT Solte para parar",
 	[UI_HINT_PTT_HELD] = "PTT Solte o bot\343o",
 	[UI_HINT_CLOSES]   = "",
@@ -688,18 +687,19 @@ static void draw_activity(const UiMain_t *v, bool full)
 }
 
 /* ------------------------------------------------------------------------------------------- shortcut box */
-/* what each digit held (or F, then the digit) does, shown with its new value in the box: 1-9, then 0 as 10 */
+/* what each digit held does (Hacked Edition 0.4, app/keymap.h KM_MAIN), shown with its new value in the box: 1-9,
+ * then 0 as 10. The digits that open a screen (1 espectro, 3 silenciador, 5 tons, 0 radio FM) have no box. */
 static const char *const POPUP_NAMES[11] = {
-	"", "Passo", "Lado ativo", "VFO / Mem\363ria", "", "", "Pot\352ncia", "VOX", "Escuta dupla", "Monitor", "",
+	"", "", "Pot\352ncia", "", "Escuta dupla", "", "Passo", "VOX", "Reverso", "Monitor", "",
 };
 
 static void draw_popup(const UiMain_t *v)
 {
 	const char *name = v->popup < 11u ? POPUP_NAMES[v->popup] : "";
-	char k[8] = "Tecla 0";
+	char k[10] = "Segure 0";             /* 0.4: the digit held (app/keymap.h KM_MAIN) */
 	unsigned n = length(v->bottom);
 
-	k[6] = (char)('0' + v->popup % 10u);
+	k[7] = (char)('0' + v->popup % 10u);
 	ST7735S_FillRect(POP_X, POP_Y, POP_W, POP_H, COLOR_FOCUS);
 	frame(POP_X, POP_Y, POP_W, POP_H, COLOR_ACCENT);
 	UI_PrintString(k, (uint8_t)(POP_X + 5u), (uint8_t)(POP_Y + 5u), COLOR_DIM, COLOR_FOCUS, 1);
