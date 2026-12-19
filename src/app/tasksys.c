@@ -5,6 +5,7 @@
 #include "store/settings.h"
 
 uint8_t gCpuLoad;
+uint8_t gCpuWait;
 
 #define STACK_TOP 0xD910u                /* start.S */
 #define STACK_LOW 0xC000u                /* Bluetooth's RAM is below (firmware.ld) */
@@ -34,7 +35,7 @@ void TASKS_Mem(uint32_t v[TASKS_MEM_N])
 	v[3] = STACK_TOP - (uint32_t)(uintptr_t)p;
 	v[4] = STACK_TOP - STACK_LOW;
 	v[5] = gCpuLoad;
-	v[6] = (gStock.raw[SET_DUAL_WATCH] ? 1u : 0u) | (gStock.raw[0x3A] == 1u ? 2u : 0u)
+	v[6] = (gStock.raw[SET_DUAL_WATCH] ? 1u : 0u) | (gStock.raw[0x3A] == 1u ? 2u : 0u) | (uint32_t)gCpuWait << 8   /* 0.5 */
 #if APP_FM_ENABLE
 	       | (BCAST_On() ? 4u : 0u) | 8u
 #endif

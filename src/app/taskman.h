@@ -12,6 +12,7 @@ void TASKS_Go(const AppDef_t *a);        /* the module: this one is picked */
  * on, 8 FM radio in the system) */
 void TASKS_Mem(uint32_t v[TASKS_MEM_N]);
 void TASKS_PaintStack(void);             /* at power-on: so the most stack ever used can be seen */
+extern uint8_t gCpuWait;                 /* 0.5: percent of the time spent in waits inside the tick (main.c) */
 extern uint8_t gCpuLoad;                 /* percent of the time the main loop is at work (main.c) */
 
 #endif

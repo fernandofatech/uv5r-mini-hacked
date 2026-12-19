@@ -145,6 +145,7 @@ void SYSTEM_WaitUs(uint32_t us)
 		got += (uint16_t)(n - at);
 		at = n;
 	}
+	gSystemWaited += got;
 }
 #endif
 
@@ -166,10 +167,22 @@ void SYSTEM_SetTicksPerSec(uint32_t tps)
 	s_frac = 0;
 }
 
+#ifndef CORE_BUILD
+uint32_t gSystemWaited;
+#endif
+
 void SYSTEM_DelayUs(uint32_t us)
 {
+#ifndef CORE_BUILD
+	/* 0.5: the time a wait of 10 us or more takes, as not work (the bus delays of 1 us are too short to time) */
+	uint16_t at = (uint16_t)(s_timer && us >= 10u ? T2_CNT : 0u);
+#endif
 	for (volatile uint32_t i = us * LOOPS_PER_US; i; i--)
 		;
+#ifndef CORE_BUILD
+	if (s_timer && us >= 10u)
+		gSystemWaited += (uint16_t)((uint16_t)T2_CNT - at);
+#endif
 }
 
 void SYSTEM_DelayMs(uint32_t ms)
