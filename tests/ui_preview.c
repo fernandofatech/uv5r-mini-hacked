@@ -20,6 +20,7 @@
 #include "app/apps.h"
 #include "app/app.h"
 #include "app/keys.h"
+#include "app/keymap.h"
 #include "app/version.h"
 #include "driver/system.h"
 
@@ -339,13 +340,6 @@ static int v03_scenes(const char *dir)
 	fails += same_as_full(&w, "typing");
 	snprintf(path, sizeof path, "%s/v03_digitando.ppm", dir);
 	dump(path);
-	w = v;
-	w.fkey = UI_F_KEY;
-	w.hint = UI_HINT_F;
-	UI_MainDraw(&w, false);
-	fails += same_as_full(&w, "F on");
-	snprintf(path, sizeof path, "%s/v03_funcao.ppm", dir);
-	dump(path);
 
 	/* 7. transmitting: the time, the microphone, the time-out of 2:00; then its last seconds */
 	v03_home(&v);
@@ -440,6 +434,139 @@ static int v03_scenes(const char *dir)
 			dump(path);
 		}
 	}
+	return fails;
+}
+
+/* ---------------------------------------------------------------- Hacked Edition 0.4: menus and keys */
+/* the English names the app gives the rows shown here (app.c MENU_NAMES, SET_ITEMS); UI_MenuDraw puts them in
+ * Portuguese */
+static const char *v04_name(uint8_t c)
+{
+	if (KM_IS_PAGE(c))
+		return KM_PAGES[c - KM_PAGE0].name;
+	if (KM_IS_ACT(c))
+		return KM_ACT_NAME[c - KM_ACT0];
+	switch (c) {
+	case M_SQL: return "SQUELCH";        case M_POWER: return "TX POWER";   case M_MOD: return "MODULATION";
+	case M_STEP: return "STEP";          case M_DW: return "WATCH MODE";    case M_CHSAVE: return "SAVE CH";
+	case M_BSAVE: return "BAT SAVE";     case SI(2): return "TX TIMEOUT";   case SI(31): return "MIC GAIN";
+	case SI(4): return "ROGER";          case SI(32): return "MIC METER";   case SI(3): return "BUSY LOCK";
+	case SI(9): return "VOX";            case SI(10): return "VOX LEVEL";   case SI(11): return "VOX DELAY";
+	case M_NAME: return "RADIO NAME";    case M_HOME: return "HOME APP";    case M_TASKS: return "TASK MANAGER";
+	case SI(28): return "AM FIX";        case M_ABOUT: return "ABOUT";      case M_TSCAN: return "TONE SCAN";
+	case M_RXTONE: return "RX TONE";     case M_TXTONE: return "TX TONE";   case M_TSCANSAVE: return "TSCAN SAVE";
+	default: return "?";
+	}
+}
+
+/* a page as app.c's draw_menu fills it: the digit of each row, ">" at a page's, the path in the corner */
+static void v04_page(const char *dir, const char *file, int pg, const char *title, int sel, const char *value,
+                     const char *note, bool edit)
+{
+	char path[512];
+	UiMenu_t m;
+	const KmPage_t *g = &KM_PAGES[pg];
+
+	memset(&m, 0, sizeof m);
+	m.title = title ? title : g->name;
+	m.count = (uint8_t)(g->n - (g->hidden ? g->hidden : 0));
+	m.sel = (uint8_t)sel;
+	m.top = UI_MenuTop(m.sel);
+	m.cursor = -1;
+	m.edit = edit;
+	for (int r = 0; r < UI_MENU_ROWS && m.top + r < m.count; r++) {
+		uint8_t c = g->rows[m.top + r];
+		m.name[r] = v04_name(c);
+		m.num[r] = (uint8_t)UI_MENU_DIGIT(km_digit_of(pg, m.top + r));
+		m.right[r] = KM_IS_PAGE(c) ? ">" : 0;
+	}
+	km_path(pg, sel, m.corner);
+	m.value = value;
+	m.note = note;
+	UI_MenuDraw(&m, true);
+	snprintf(path, sizeof path, "%s/%s.ppm", dir, file);
+	dump(path);
+}
+
+static void v04_help(const char *dir, const char *file, const char *title, const char *text, const char *more, unsigned top)
+{
+	char path[512];
+
+	UI_HelpBegin(title, top);
+	UI_HelpAdd(text);
+	UI_HelpAdd(more);
+	UI_HelpEnd();
+	snprintf(path, sizeof path, "%s/%s.ppm", dir, file);
+	dump(path);
+}
+
+static int v04_scenes(const char *dir)
+{
+	static const struct { uint8_t digit; const char *value; const char *file; } POP[] = {
+		{ 2, "Alta", "v04_atalho_2_potencia" }, { 4, "Ligada", "v04_atalho_4_escuta" },
+		{ 6, "12.5K", "v04_atalho_6_passo" },   { 7, "Ligado", "v04_atalho_7_vox" },
+		{ 8, "Trocado", "v04_atalho_8_reverso" }, { 9, "Ligado", "v04_atalho_9_monitor" },
+	};
+	static const struct { uint8_t hint; const char *file; } HINT[] = {
+		{ UI_HINT_VFO, "v04_dicas_vfo" }, { UI_HINT_MR, "v04_dicas_canal" }, { UI_HINT_ENTRY, "v04_dicas_digitando" },
+		{ UI_HINT_SCAN, "v04_dicas_varrendo" }, { UI_HINT_LOCKED, "v04_dicas_travado" },
+	};
+	char path[512];
+	int fails = 0;
+	UiMain_t v, w;
+	UiStatus_t keep = gUiStatus;
+
+	theme(THEME_PRESET_DARK);
+	memset(&gUiStatus, 0, sizeof gUiStatus);
+	gUiStatus.battery = 3;
+	strcpy(gUiStatus.battery_text, "84%");
+
+	/* MENU: the quick settings of side A; MENU 0 on its tenth row */
+	v04_page(dir, "v04_menu_ajustes", PG_QUICK, "AJUSTES A", 0, "3", 0, false);
+	v04_page(dir, "v04_menu_ajustes_mais", PG_QUICK, "AJUSTES A", 9, "ABRIR", 0, false);
+	v04_page(dir, "v04_menu_ajustes_tons", PG_TONES, 0, 0, "88.5", 0, false);
+	/* MENU 0: the nine groups; MENU 0 8, its rows; MENU 0 8 2 1, VOX being changed */
+	v04_page(dir, "v04_menu_mais", PG_MORE, 0, 7, "ABRIR", 0, false);
+	v04_page(dir, "v04_menu_grupo_8", PG_G8, 0, 1, "ABRIR", 0, false);
+	v04_page(dir, "v04_menu_0821_vox", PG_VOX, 0, 0, "LIG", 0, true);
+	v04_page(dir, "v04_menu_grupo_3", PG_G3, 0, 1, "ABRIR", 0, false);
+	v04_page(dir, "v04_menu_grupo_9", PG_G9, 0, 0, "ABRIR", 0, false);
+
+	/* the held digits' box, over the home screen */
+	v03_home(&v);
+	UI_MainDraw(&v, true);
+	for (unsigned i = 0; i < sizeof POP / sizeof POP[0]; i++) {
+		w = v;
+		w.kind = UI_LINE_POPUP;
+		w.popup = POP[i].digit;
+		strcpy(w.bottom, POP[i].value);
+		UI_MainDraw(&w, false);
+		fails += same_as_full(&w, POP[i].file);
+		snprintf(path, sizeof path, "%s/%s.ppm", dir, POP[i].file);
+		dump(path);
+	}
+	/* the hints bar of each state of the main screen */
+	for (unsigned i = 0; i < sizeof HINT / sizeof HINT[0]; i++) {
+		v03_home(&v);
+		v.hint = HINT[i].hint;
+		if (HINT[i].hint == UI_HINT_ENTRY)
+			strcpy(v.entry, "145.5--  ");
+		if (HINT[i].hint == UI_HINT_SCAN)
+			v.scan = true;
+		if (HINT[i].hint == UI_HINT_LOCKED)
+			v.locked = true;
+		UI_MainDraw(&v, true);
+		snprintf(path, sizeof path, "%s/%s.ppm", dir, HINT[i].file);
+		dump(path);
+	}
+	/* the help: the main screen's (two pages), the menu's, an app's */
+	v04_help(dir, "v04_ajuda_principal", "PRINCIPAL", KM_HELP_MAIN, 0, 0);
+	v04_help(dir, "v04_ajuda_principal_2", "PRINCIPAL", KM_HELP_MAIN, 0, 9);
+	v04_help(dir, "v04_ajuda_principal_3", "PRINCIPAL", KM_HELP_MAIN, 0, 18);
+	v04_help(dir, "v04_ajuda_menu", "MENU", KM_HELP_MENU, 0, 0);
+	v04_help(dir, "v04_ajuda_menu_2", "MENU", KM_HELP_MENU, 0, 9);
+	v04_help(dir, "v04_ajuda_app", "CALC", "0-9  DIGITOS\n#  LIMPA\n", KM_HELP_APP, 0);
+	gUiStatus = keep;
 	return fails;
 }
 
@@ -1294,6 +1421,8 @@ m.battery = 3;
 	if (v03_scenes(dir))
 		return 1;
 	v031_scenes(dir);
+	if (v04_scenes(dir))
+		return 1;
 	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);
 		return 1;
