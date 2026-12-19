@@ -1,6 +1,6 @@
 # Site da Hacked Edition
 
-Fonte do site publicado em <https://fernandofatech.github.io/uv5r-mini-hacked/>. Markdown em `src/`, gerado por um
+Fonte do site publicado em <https://mini.moretes.com/>. Markdown em `src/`, gerado por um
 script em Python sem dependências (`gen.py`). Nada de framework, CDN ou build de JavaScript.
 
 ## Estrutura
@@ -25,6 +25,16 @@ python3 -m http.server -d site/_site 8000
 ```
 
 O gerador falha se achar o caractere travessão em qualquer página.
+
+Endereços: todos os links e buscas (busca.json, videos.json, firmware/) são relativos, então o site funciona na raiz
+do domínio próprio ou numa subpasta. `url` em `site.json` é o endereço público (canônico, Open Graph, sitemap);
+`base` é a raiz no servidor, usada só pela 404 (que o GitHub serve em qualquer caminho). Com domínio próprio, `"/"`.
+
+Visual: `static/css/site.css` e `static/js/site.js` são os mesmos nos dois sites da Hacked Edition (UV-5R Mini e
+UV-32); só a cor (`accent`, `accent2`, `accent_light`) muda em `site.json`. Fontes Inter e JetBrains Mono em
+`static/fonts/` (SIL OFL 1.1, licenças ao lado). Imagens 3D em `src/img/hero/` (AVIF, WebP e JPEG) e as de
+compartilhamento por página em `src/img/og/og-<nav>.jpg`. Páginas aceitam no cabeçalho `banner:` (mini, uv32 ou duo),
+`kicker:` e `layout: timeline`.
 
 Cabeçalho das páginas:
 

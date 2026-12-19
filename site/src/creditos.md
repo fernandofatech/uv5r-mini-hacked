@@ -2,6 +2,8 @@
 title: Créditos e como contribuir
 description: Quem fez a Hacked Edition do UV-5R Mini, os projetos em que ela se apoia, as licenças e como ajudar com testes e relatos.
 nav: creditos
+banner: duo
+kicker: Quem faz
 ---
 # Créditos e como contribuir
 
@@ -18,6 +20,7 @@ A **Hacked Edition** é feita por **Fernando Moretes, PU2TQF**, radioamador e ar
 | [MM9PDY](https://github.com/pskillen/mm9pdy-firmware) (Patrick Skillen) | os patches que põem o carregador de atualização no firmware de fábrica de cada um | termos dos patches: cópia sem modificação, com o aviso |
 | [JieLi fw-AC63_BT_SDK](https://github.com/Jieli-Tech/fw-AC63_BT_SDK) | bibliotecas do receptor de FM e do Bluetooth, sem modificação | Apache-2.0 (vai junto na release como `LICENSE.jieli`) |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | os dígitos grandes da frequência, redesenhados como "HX Digitos" | SIL Open Font License 1.1 |
+| [Inter](https://github.com/rsms/inter) e [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | as fontes deste site, recortadas para os caracteres usados (textos da licença em [fonts/](fonts/OFL-Inter.txt)) | SIL Open Font License 1.1 |
 | [pi32v2-llvm](https://github.com/jvitkauskas/pi32v2-llvm) | o compilador que roda no navegador na ferramenta | Apache-2.0 com exceções LLVM |
 
 Aprendidos sem copiar código: o firmware APRS do TA1JS e o firmware do egzumer para o UV-K5 (registros do BK4819), e o protocolo do Bitchat.

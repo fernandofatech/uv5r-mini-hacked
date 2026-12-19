@@ -3,6 +3,8 @@ title: Instalar pelo navegador
 description: Assistente passo a passo para fazer o backup, instalar a Hacked Edition, atualizar e voltar ao firmware de fábrica do UV-5R Mini direto no navegador, pelo cabo K1.
 nav: instalar
 head: <script type="module" src="js/instalar-mini.js"></script>
+banner: mini
+kicker: Assistente pelo navegador
 ---
 # Instalar pelo navegador <span class="selo beta">beta</span>
 
@@ -13,7 +15,14 @@ Este assistente faz tudo no seu navegador, pelo cabo K1, sem instalar programa n
 
 <div id="sem-serial" class="aviso perigo" hidden><p class="aviso-tit">Este navegador não fala com o cabo</p><p>Use o <strong>Chrome</strong> ou o <strong>Edge</strong> num computador (Windows, macOS ou Linux). Celular e Firefox não têm Web Serial.</p></div>
 
-<p>Você vai precisar de: um UV-5R Mini com <strong>Hardware V1.7</strong>, o <strong>cabo K1</strong> (a USB-C do rádio só carrega), a bateria carregada e uns 15 minutos. Feche o CHIRP e outras abas que usem o cabo.</p>
+<div id="suporte" class="suporte" hidden></div>
+
+<ul class="precisa" aria-label="Você vai precisar de">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="14" rx="2"/><path d="M9 8V2M9 13h6M9 17h6"/></svg><span>UV-5R Mini com <strong>Hardware V1.7</strong></span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg><span><strong>Cabo K1</strong> (a USB-C só carrega)</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg><span>Bateria carregada</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Uns 15 minutos, CHIRP fechado</span></li>
+</ul>
 
 <ol class="passos">
 <li class="passo" id="passo-backup" data-estado="aberto">
@@ -50,7 +59,28 @@ Este assistente faz tudo no seu navegador, pelo cabo K1, sem instalar programa n
 <ul id="l-checks" class="pequeno"></ul>
 <label class="marca-check"><input type="checkbox" id="c-risco"> <span>Entendo que gravar firmware pode deixar o rádio sem funcionar, que faço isso por minha conta, e que este firmware só transmite em 144-148 e 430-440 MHz.</span></label>
 <label class="marca-check"><input type="checkbox" id="c-tipo"> <span>Conferi o tipo do rádio segurando 8 ao ligar, e ele é o que escolhi acima.</span></label>
-<p><strong>Agora o modo de atualização:</strong> desligue o rádio, segure <strong>PTT-A</strong> e <kbd>=</kbd>, ligue e solte quando aparecer <code>UPDATE...</code>. Então clique em Gravar e escolha a porta do cabo.</p>
+<div class="combo">
+<svg viewBox="0 0 150 230" role="img" aria-label="Rádio visto de frente: segure PTT-A e a tecla = na lateral esquerda e gire o botão de liga no alto">
+<rect x="58" y="2" width="7" height="44" rx="3" fill="#2a313b"/>
+<rect x="30" y="40" width="96" height="182" rx="16" fill="#151a21" stroke="#3a434f" stroke-width="2"/>
+<rect x="42" y="54" width="72" height="62" rx="5" fill="#05070a" stroke="#2a313b"/>
+<rect x="48" y="62" width="60" height="8" rx="2" fill="#1d2836"/><text x="78" y="96" fill="#8fb3d9" font-family="monospace" font-size="11" text-anchor="middle">UPDATE...</text>
+<g fill="#2a313b"><rect x="44" y="132" width="20" height="10" rx="3"/><rect x="68" y="132" width="20" height="10" rx="3"/><rect x="92" y="132" width="20" height="10" rx="3"/><rect x="44" y="150" width="20" height="10" rx="3"/><rect x="68" y="150" width="20" height="10" rx="3"/><rect x="92" y="150" width="20" height="10" rx="3"/><rect x="44" y="168" width="20" height="10" rx="3"/><rect x="68" y="168" width="20" height="10" rx="3"/><rect x="92" y="168" width="20" height="10" rx="3"/></g>
+<g class="seg"><rect x="20" y="70" width="12" height="34" rx="4" fill="var(--acento)"/><text x="16" y="91" fill="var(--acento)" font-family="sans-serif" font-size="10" font-weight="700" text-anchor="end" transform="rotate(-90 16 91)" dx="20">PTT-A</text></g>
+<rect x="21" y="110" width="10" height="24" rx="4" fill="#3a434f"/>
+<g class="seg"><rect x="21" y="142" width="10" height="16" rx="4" fill="var(--acento)"/><text x="12" y="154" fill="var(--acento)" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">=</text></g>
+<g><circle cx="108" cy="30" r="10" fill="#2a313b" stroke="var(--ok)" stroke-width="2"/><text x="132" y="22" fill="var(--ok)" font-family="sans-serif" font-size="9" font-weight="700" text-anchor="middle">ligar</text></g>
+</svg>
+<div>
+<p><strong>Agora o modo de atualização:</strong></p>
+<ol class="combo-passos">
+<li>Desligue o rádio.</li>
+<li>Segure <kbd>PTT-A</kbd> e <kbd>=</kbd> (a teclinha da lateral).</li>
+<li>Ligue e solte quando aparecer <code>UPDATE...</code>.</li>
+<li>Clique em <strong>Gravar</strong> e escolha a porta do cabo.</li>
+</ol>
+</div>
+</div>
 <div class="linha"><button class="botao principal" id="b-gravar" disabled>Gravar</button><button class="botao" id="b-cancelar" hidden>Parar</button><span class="msg" id="m-gravar"></span></div>
 <progress id="p-gravar" value="0" max="1" hidden></progress>
 <pre class="log" id="log-gravar" hidden></pre>

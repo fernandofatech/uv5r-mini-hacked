@@ -1,70 +1,123 @@
 ---
 title: UV-5R Mini Hacked Edition
-description: Firmware aberto em português para o Baofeng UV-5R Mini. Telas novas em cartões, teclas sem a F, menu numerado, varredura por faixa e transmissão só nas faixas de radioamador do Brasil.
+description: Firmware aberto em português para o UV-5R Mini. Telas novas em cartões, teclas sem a F, menu numerado, varredura por faixa, instalação pelo navegador e transmissão só nas faixas de radioamador do Brasil.
 nav: inicio
 wide: yes
 ---
-<section class="hero">
-  <div>
-    <p><span class="selo teste">Versão 0.4.1 em teste</span> <span class="selo ok">0.3.1 testada no rádio</span></p>
-    <h1>O seu UV-5R Mini, em português e do jeito do radioamador brasileiro</h1>
-    <p class="lead">A Hacked Edition é um firmware aberto para o Baofeng UV-5R Mini, feito sobre o Open UV-5R Mini. Telas novas, teclas mais simples, menu com números fixos e uma trava que só deixa transmitir em 144-148 e 430-440 MHz.</p>
-    <div class="acoes">
-      <a class="botao principal" href="instalar.html">Como instalar</a>
-      <a class="botao" href="manual/index.html">Ler o manual</a>
-      <a class="botao" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.4.1" rel="noopener" target="_blank">Baixar</a>
-    </div>
-    <p class="pequeno">Para o UV-5R Mini com <strong>Hardware V1.7</strong>. Grave só com o cabo K1 de dois pinos: a porta USB-C do rádio só carrega a bateria.</p>
-  </div>
-  <figure class="hero-img">
-    <img class="tela" src="img/telas/v04_dicas_vfo.png" width="380" height="380" alt="Tela principal da versão 0.4: lado A no VFO em 146.520 MHz, cartão grande com modo FM, tom 88.5 e potência alta; lado B no canal 12, repetidora em 439.500 MHz; barra de dicas embaixo.">
-    <figcaption>Tela principal da 0.4, desenhada pelo próprio código do firmware.</figcaption>
-  </figure>
+<section class="hero-cine">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grade-fundo" aria-hidden="true"></div>
+<div class="hero-in">
+<div class="hero-txt">
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versão 0.4.1</b> em teste · 0.3.1 testada no rádio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<h1>O UV-5R Mini <span class="grad">em português</span>, do jeito do radioamador</h1>
+<p class="lead">Telas novas, teclas mais simples e um menu com números fixos. Você instala pelo navegador, com backup antes, e o rádio só transmite nas faixas de radioamador do Brasil.</p>
+<div class="acoes">
+<a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar pelo navegador</a>
+<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.4.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
+</div>
+<ul class="hero-nota">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis e aberto</li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Backup antes de gravar</li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Volta ao firmware de fábrica</li>
+</ul>
+</div>
+<div class="palco">
+<div class="palco-in">
+<picture><source type="image/avif" srcset="img/hero/hero-mini-560.avif 560w, img/hero/hero-mini-960.avif 960w" sizes="(max-width: 900px) 80vw, 500px"><source type="image/webp" srcset="img/hero/hero-mini-560.webp 560w, img/hero/hero-mini-960.webp 960w" sizes="(max-width: 900px) 80vw, 500px"><img src="img/hero/hero-mini-960.jpg" width="960" height="1080" alt="O UV-5R Mini em 3D, com a tela da Hacked Edition acesa." fetchpriority="high"></picture>
+<div class="tela-ciclo" style="--x:38.44%;--y:35.93%;--w:23.13%;--h:19.26%" aria-hidden="true">
+<img class="ativo" src="img/telas/v04_dicas_vfo.png" alt="" width="512" height="512" data-leg="Tela principal">
+<img data-src="img/telas/v04_menu_mais.png" alt="" width="512" height="512" data-leg="MENU 0: os nove grupos">
+<img data-src="img/telas/app_spectrum.png" alt="" width="512" height="512" data-leg="Espectro (segure 1)">
+<img data-src="img/telas/v03_tx.png" alt="" width="512" height="512" data-leg="Transmitindo">
+<img data-src="img/telas/app_fm_rds.png" alt="" width="512" height="512" data-leg="Rádio FM com RDS">
+<img data-src="img/telas/v03_home_noite.png" alt="" width="512" height="512" data-leg="Tema Noite">
+<img data-src="img/telas/v03_recusado.png" alt="" width="512" height="512" data-leg="Fora da faixa: não transmite">
+</div>
+</div>
+<p class="palco-leg" aria-hidden="true">Tela real do firmware: <b>Tela principal</b></p>
+</div>
+</div>
+<div class="numeros" data-revelar-grupo>
+<div class="numero" data-revelar><b data-contar="26">26</b><span>apps no rádio</span></div>
+<div class="numero" data-revelar><b data-contar="9">9</b><span>grupos no menu, com caminho fixo</span></div>
+<div class="numero" data-revelar><b data-contar="8">8</b><span>versões publicadas</span></div>
+<div class="numero" data-revelar><b data-contar="2">2</b><span>faixas de TX: 2 m e 70 cm</span></div>
+</div>
 </section>
 
 <section class="faixa">
-  <h2>O que ele traz</h2>
-  <div class="destaques">
-    <div class="destaque"><img src="img/telas/v04_dicas_canal.png" alt="Tela principal em modo canal, com os dois lados em cartões"><div><h3>Tela em cartões</h3><p>O lado em uso vira um cartão grande, com a frequência em dígitos lisos, os chips de modo, tom, desvio e potência sempre no mesmo lugar e um S-meter de 20 segmentos com marca de pico.</p></div></div>
-    <div class="destaque"><img src="img/telas/v04_atalho_2_potencia.png" alt="Caixa do atalho Segure 2, potência alta"><div><h3>Sem tecla F</h3><p>Os atalhos agora são dígitos segurados: 1 espectro, 2 potência, 3 silenciador, 4 escuta dupla, 5 tons, 6 passo, 7 VOX, 8 reverso, 9 monitor, 0 rádio FM.</p></div></div>
-    <div class="destaque"><img src="img/telas/v04_menu_ajustes.png" alt="Menu AJUSTES do lado A com itens numerados"><div><h3>Menu com números fixos</h3><p>MENU abre os ajustes rápidos do lado ativo. MENU 0 abre o menu inteiro em nove grupos. O caminho de cada item não muda: MENU 0 8 2 1 é sempre o VOX.</p></div></div>
-    <div class="destaque"><img src="img/telas/v04_dicas_varrendo.png" alt="Tela principal durante a varredura"><div><h3>Varredura no <kbd>=</kbd></h3><p>Um toque na tecla <kbd>=</kbd> liga e desliga a varredura. Escolha a faixa (aviação, 2 m, marítimo, 70 cm e outras) e o VFO já vai com o modo e o passo certos.</p></div></div>
-    <div class="destaque"><img src="img/telas/v03_tx.png" alt="Tela de transmissão com tempo, medidor de microfone e barra do tempo limite"><div><h3>Tela de transmissão</h3><p>Ao apertar o PTT você vê o tempo no ar, o nível do microfone e quanto falta para o tempo limite. Se o rádio não pode transmitir, ele diz o motivo por extenso.</p></div></div>
-    <div class="destaque"><img src="img/telas/v03_home_noite.png" alt="Tela principal no tema Noite, todo em vermelho"><div><h3>Temas</h3><p>Escuro, Dia para o sol forte, Noite em vermelho para não ofuscar, Cyber e mais dez tons de uma cor só. Tudo em MENU 0 7 1.</p></div></div>
-  </div>
+<div class="faixa-tit" data-revelar><p class="kicker">O que muda</p><h2>Feito para usar na rua, não para decorar manual</h2><p>Cada tela abaixo foi desenhada pelo próprio código do firmware, no emulador.</p></div>
+<div class="recursos" data-revelar-grupo>
+<article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_dicas_canal.png" alt="Tela principal em modo canal, com os dois lados em cartões" width="512" height="512" loading="lazy"></span><h3>Tela em cartões</h3><p>O lado em uso vira um cartão grande: frequência em dígitos lisos, modo, tom e potência sempre no mesmo lugar, e um S-meter de 20 segmentos.</p></article>
+<article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_atalho_2_potencia.png" alt="Caixa do atalho Segure 2, potência alta" width="512" height="512" loading="lazy"></span><h3>Sem a tecla F</h3><p>Segure um número e pronto: 1 espectro, 2 potência, 4 escuta dupla, 7 VOX, 0 rádio FM. Nada de combinação de duas teclas.</p></article>
+<article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_menu_ajustes.png" alt="Menu AJUSTES do lado A com itens numerados" width="512" height="512" loading="lazy"></span><h3>Menu com números fixos</h3><p>MENU abre os ajustes rápidos do lado ativo. MENU 0 abre tudo, em nove grupos. MENU 0 8 2 1 é sempre o VOX.</p></article>
+<article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v04_dicas_varrendo.png" alt="Tela principal durante a varredura" width="512" height="512" loading="lazy"></span><h3>Varredura num toque</h3><p>A tecla <kbd>=</kbd> liga e desliga. Escolha a faixa (aviação, 2 m, marítimo, 70 cm) e o VFO já vai com o modo e o passo certos.</p></article>
+<article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v03_tx.png" alt="Tela de transmissão com tempo, medidor de microfone e barra do tempo limite" width="512" height="512" loading="lazy"></span><h3>Transmissão clara</h3><p>No PTT você vê o tempo no ar, o nível do microfone e quanto falta para o tempo limite. Se não pode transmitir, ele diz por quê.</p></article>
+<article class="recurso" data-revelar><span class="moldura"><img src="img/telas/v03_home_noite.png" alt="Tela principal no tema Noite, toda em vermelho" width="512" height="512" loading="lazy"></span><h3>Temas para cada hora</h3><p>Escuro, Dia para o sol forte, Noite em vermelho para não ofuscar, Cyber e mais dez tons de uma cor só.</p></article>
+</div>
 </section>
 
 <section class="faixa">
-  <div class="nao-faz">
-    <h2>O que ele NÃO faz, de propósito</h2>
-    <p><strong>Ele não transmite fora das faixas de radioamador do Brasil.</strong> O PTT só funciona em <strong>144 a 148 MHz</strong> e <strong>430 a 440 MHz</strong>. Em qualquer outra frequência o rádio só escuta: aviação, marítimo, PMR446, FRS/GMRS e serviços.</p>
-    <ul>
-      <li>A região é fixa no Brasil. Não existe modo "destravado" nem menu escondido que libere outras faixas.</li>
-      <li>O transmissor de FM comercial foi retirado do firmware.</li>
-      <li>Nenhum app consegue ligar o transmissor por fora da trava. Toda transmissão (PTT, desvio de repetidora, CW, tons, APRS) é conferida na frequência em que sai de verdade.</li>
-      <li>A recepção continua igual: tudo o que o rádio consegue ouvir, de 18 a 660 e de 840 a 1300 MHz.</li>
-    </ul>
-    <p>Isso é uma escolha de segurança e de legalidade. Transmitir em faixa de serviço (polícia, aviação, empresas) é crime e pode atrapalhar quem está salvando vidas. Para transmitir nas faixas de radioamador você precisa do certificado de operador (COER) e do indicativo emitidos pela Anatel.</p>
-  </div>
+<div class="faixa-tit" data-revelar><p class="kicker">Como funciona</p><h2>Três passos, uns 15 minutos</h2><p>Tudo pelo navegador, com o cabo K1. Nada do seu rádio sai do seu computador.</p></div>
+<ol class="como" data-revelar-grupo>
+<li data-revelar><h3>Backup</h3><p>O assistente lê canais e ajustes pelo cabo e salva no seu computador. O passo seguinte só abre depois que o arquivo confere.</p><a class="link-seta" href="instalar-navegador.html#passo-backup">Fazer o backup <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+<li data-revelar><h3>Gravar</h3><p>Escolha o tipo do rádio, segure <kbd>PTT-A</kbd> e <kbd>=</kbd> ao ligar e clique em Gravar. O arquivo é montado na hora, com o seu firmware de fábrica.</p><a class="link-seta" href="instalar-navegador.html#passo-instalar">Ver a gravação <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+<li data-revelar><h3>Usar</h3><p>O rádio volta com os seus canais. O mapa das teclas e o menu inteiro estão no manual, tela por tela.</p><a class="link-seta" href="manual/teclas.html">Mapa das teclas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+</ol>
 </section>
 
 <section class="faixa">
-  <h2>Comece por aqui</h2>
-  <div class="grade">
-    <div class="cartao"><h3>1. Descubra o seu rádio</h3><p>Segure a tecla 8 ao ligar e veja se aparece 5RMINI NRF ou NRFB. Arquivo de um tipo nunca vai no outro.</p><a class="mais" href="instalar.html#qual-e-o-seu-radio">Ver como</a></div>
-    <div class="cartao"><h3>2. Faça o backup</h3><p>Canais e ajustes saem pelo cabo, direto no navegador ou com o CHIRP. Guarde o arquivo antes de qualquer coisa.</p><a class="mais" href="instalar-navegador.html">Backup pelo navegador</a></div>
-    <div class="cartao"><h3>3. Instale</h3><p>Cabo K1, rádio ligado em modo de atualização (PTT-A e <kbd>=</kbd>) e o gravador. Leva poucos minutos.</p><a class="mais" href="instalar.html">Passo a passo</a></div>
-    <div class="cartao"><h3>4. Aprenda as teclas</h3><p>A 0.4 muda as teclas. O mapa completo, tela por tela, está no manual.</p><a class="mais" href="manual/teclas.html">Mapa das teclas</a></div>
-  </div>
+<div class="seguranca" data-revelar>
+<span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+<div>
+<h2>Só transmite onde o radioamador pode</h2>
+<p><strong>O PTT só funciona nas faixas de radioamador do Brasil.</strong> Em qualquer outra frequência o rádio só escuta.</p>
+<div class="faixas-tx"><span>144 a 148 MHz</span><span>430 a 440 MHz</span><span class="rx">o resto: só recepção</span></div>
+<ul>
+<li>A região é fixa no Brasil. Não existe modo destravado nem menu escondido.</li>
+<li>Toda transmissão (PTT, repetidora, CW, tons, APRS) é conferida na frequência em que sai de verdade.</li>
+<li>Transmitir em faixa de serviço é crime e atrapalha quem trabalha em emergência. Para transmitir nas faixas de radioamador você precisa do certificado e do indicativo da Anatel.</li>
+</ul>
+</div>
+</div>
 </section>
 
 <section class="faixa">
-  <h2>Mais telas</h2>
-  <div class="telas">
-    <figure><img class="tela" src="img/telas/v04_menu_mais.png" alt="Menu MAIS com os nove grupos"><figcaption>MENU 0: os nove grupos</figcaption></figure>
-    <figure><img class="tela" src="img/telas/v03_recusado.png" alt="Tela explicando que 450,000 MHz está fora das faixas de radioamador do Brasil"><figcaption>PTT fora da faixa: o motivo por extenso</figcaption></figure>
-    <figure><img class="tela" src="img/telas/app_spectrum.png" alt="App de espectro mostrando picos em torno de 145.520 MHz"><figcaption>ESPECTRO (segure 1)</figcaption></figure>
-    <figure><img class="tela" src="img/telas/app_fm_rds.png" alt="Rádio FM em 101.5 MHz com dados de RDS"><figcaption>Rádio FM com RDS (segure 0)</figcaption></figure>
-  </div>
-  <p><a href="manual/telas.html">Ver todas as telas</a></p>
+<div class="dois" data-revelar-grupo>
+<div class="painel" data-revelar>
+<p class="kicker">Versões</p>
+<h3>O que mudou por último</h3>
+<p>Tudo o que foi testado num rádio de verdade está marcado.</p>
+<ul class="mini-versoes">
+<li><b>0.4.1</b><span>Firmware neutro: nada dentro dele é de uma estação</span><span class="selo teste">em teste</span></li>
+<li><b>0.4</b><span>Teclas novas, sem a F</span><span class="selo teste">em teste</span></li>
+<li><b>0.3.1</b><span>Correções da cara nova</span><span class="selo ok">no rádio</span></li>
+</ul>
+<a class="link-seta" href="versoes.html">Todas as versões <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+<div class="painel faq-curta" data-revelar>
+<p class="kicker">Perguntas</p>
+<h3>As que mais aparecem</h3>
+<details><summary>Dá para liberar a transmissão em outras faixas?</summary><p>Não. A trava faz parte do firmware e não tem ajuste que a desligue.</p></details>
+<details><summary>Perco os meus canais?</summary><p>Não. Canais e ajustes ficam no rádio, e o assistente faz o backup antes de qualquer gravação.</p></details>
+<details><summary>Posso voltar ao firmware de fábrica?</summary><p>Pode. O próprio assistente grava de volta o firmware de fábrica do seu tipo de rádio.</p></details>
+<a class="link-seta" href="manual/faq.html">Todas as perguntas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+</div>
+</section>
+
+<section class="faixa" data-se-tiver hidden>
+<div class="faixa-tit"><p class="kicker">Vídeos</p><h2>Veja o passo a passo</h2><p>Tutoriais com legendas e capítulos.</p></div>
+<div id="videos-teaser" class="videos-teaser" data-dir="mini" data-max="3"></div>
+<a class="link-seta" href="videos.html">Todos os vídeos <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</section>
+
+<section class="faixa">
+<div class="chamada" data-revelar>
+<div class="aurora" aria-hidden="true"><i></i><i></i></div>
+<h2>Pronto para começar?</h2>
+<p>Abra o assistente no Chrome ou no Edge de um computador, com o cabo K1 e a bateria carregada.</p>
+<div class="acoes"><a class="botao principal grande" href="instalar-navegador.html">Instalar pelo navegador</a><a class="botao grande" href="manual/index.html">Ler o manual</a></div>
+</div>
 </section>

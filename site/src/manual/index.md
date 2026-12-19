@@ -3,6 +3,8 @@ title: Visão geral
 description: Manual da Hacked Edition do UV-5R Mini: como usar este manual, o que mudou na 0.4 e onde achar cada assunto.
 group: Começo
 order: 0
+banner: mini
+kicker: Manual
 ---
 # Manual da Hacked Edition
 

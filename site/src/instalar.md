@@ -2,6 +2,8 @@
 title: Instalar
 description: Como gravar a Hacked Edition no Baofeng UV-5R Mini com o cabo K1, passo a passo, com backup antes e o caminho de volta ao firmware de fábrica.
 nav: instalar
+banner: mini
+kicker: Instalação
 ---
 # Instalar
 

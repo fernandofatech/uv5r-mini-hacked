@@ -2,6 +2,9 @@
 title: Versões
 description: Histórico de versões da Hacked Edition do UV-5R Mini, do 0.1 ao 0.4.1, com o que mudou e o que foi testado num rádio de verdade.
 nav: versoes
+banner: duo
+kicker: Histórico
+layout: timeline
 ---
 # Versões
 
