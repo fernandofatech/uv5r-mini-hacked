@@ -22,6 +22,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "radio/scan.h"                  /* ScanHit_t: plain data, no radio calls */
 
 enum { UI_STATE_IDLE = 0, UI_STATE_RX = 1, UI_STATE_TX = 2 };
 enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
@@ -92,7 +93,18 @@ typedef struct {
 	uint16_t tot_s;         /* the transmit time-out, seconds, 0 = off */
 	uint8_t  tot_left;      /* the last seconds before it, 0 = not yet */
 	uint32_t txf;           /* transmitting or refused: the transmit frequency */
+	/* Hacked Edition 0.5 */
+	uint8_t  other_slot;    /* what the compact card shows: 0 A, 1 B, 2 C (triple watch, while C is heard) */
+	bool     triple;        /* triple watch: "TW" in the status bar instead of "DW" */
+	bool     lowpow;        /* the low power screen: an amber frame (the app draws less often) */
+	uint8_t  layout;        /* 1: the mini spectrum under the active card instead of the compact card */
+	uint8_t  spec_ver;      /* layout 1: changes with every new bar */
+	const uint8_t *spec;    /* layout 1: UI_SPEC_BARS heights 0..UI_SPEC_H, the middle one the working frequency */
+	uint8_t  hit_n, hits_ver;   /* scanning: how many hits, and a count that changes with them */
+	const ScanHit_t *hits;  /* scanning: what the scan stopped on, the latest first (radio/scan.h) */
 } UiMain_t;
+#define UI_SPEC_BARS 30u
+#define UI_SPEC_H    20u
 
 /* Draw what differs from the last call; full = everything (after another screen was shown). */
 void UI_MainDraw(const UiMain_t *v, bool full);

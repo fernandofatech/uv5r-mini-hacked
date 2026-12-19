@@ -5,6 +5,7 @@
 #include "store/name.h"
 #include "ui/font4.h"
 #include "ui/helper.h"
+#include "ui/lang.h"                     /* 0.5: Portuguese, English or Spanish */
 #include "ui/icons.h"
 #include "ui/smeter.h"
 #include "ui/status.h"
@@ -130,11 +131,12 @@ static uint8_t print_cut(const char *t, unsigned n, uint8_t x, uint8_t y, uint16
 	return UI_PrintString(b, x, y, fg, bg, scale);
 }
 
-/* A slot's badge, 9 x 9: its letter on its colour on the big card, in an outline of it on the compact one */
+/* A slot's badge, 9 x 9: its letter on its colour on the big card, in an outline of it on the compact one. n: the
+ * slot, 0 A, 1 B, 2 C (Hacked Edition 0.5, violet) */
 static void badge(uint8_t x, uint8_t y, uint8_t n, bool filled)
 {
-	uint16_t c = n ? COLOR_WARN : COLOR_ACCENT;
-	const char *l = n ? "B" : "A";
+	uint16_t c = n == 2u ? COLOR_VIOLET : n ? COLOR_WARN : COLOR_ACCENT;
+	const char *l = n == 2u ? "C" : n ? "B" : "A";
 
 	if (filled) {
 		ST7735S_FillRect(x, y, 9, 9, c);
@@ -232,10 +234,10 @@ static void draw_status(const UiMain_t *v, bool full)
 	}
 	if (full || v->fkey != o->fkey)
 		UI_DrawFKey(v->fkey);
-	if (full || v->dual_watch != o->dual_watch) {
+	if (full || v->dual_watch != o->dual_watch || v->triple != o->triple) {
 		ST7735S_FillRect(12, 1, 15, 9, COLOR_BAR);
 		if (v->dual_watch)
-			chip(12, 1, "DW", COLOR_INFO, COLOR_BAR);
+			chip(12, 1, v->triple ? "TW" : "DW", v->triple ? COLOR_VIOLET : COLOR_INFO, COLOR_BAR);
 	}
 	if (full || v->locked != o->locked)
 		flag_icon(&ICON_STATUS_LOCK, 29, v->locked, COLOR_WARN);
@@ -258,6 +260,12 @@ static uint8_t card_y(const UiMain_t *v, uint8_t n)
 	if (v->single || n == v->active)
 		return v->single || v->active == 0 ? CARD_Y0 : (uint8_t)(CARD_Y0 + SMALL_H + 3u);
 	return v->active == 1 ? CARD_Y0 : (uint8_t)(CARD_Y0 + BIG_H + 3u);
+}
+
+/* the slot a card shows: its side, or C on the compact card (Hacked Edition 0.5) */
+static uint8_t slot_of(const UiMain_t *v, uint8_t n)
+{
+	return n != v->active && v->other_slot == 2u ? 2u : n;
 }
 
 static bool scan_card(const UiMain_t *v, uint8_t n)
@@ -297,7 +305,7 @@ static uint16_t freq_color(const UiSide_t *s, bool active)
 static void header_text(const UiMain_t *v, uint8_t n, char *b)
 {
 	const UiSide_t *s = &v->side[n];
-	const char *l = scan_card(v, n) ? "VARRENDO" : s->label[0] ? s->label : "VFO";
+	const char *l = scan_card(v, n) ? LANG_Pt("VARRENDO") : s->label[0] ? s->label : "VFO";
 	unsigned i = 0;
 
 	while (*l && i < HEAD_MAX)
@@ -379,7 +387,7 @@ static void draw_header(const UiMain_t *v, uint8_t n, uint8_t y, bool big)
 	char h[HEAD_MAX + 1u];
 
 	header_text(v, n, h);
-	badge(4, y, n, big);
+	badge(4, y, slot_of(v, n), big);
 	ST7735S_FillRect(14, y, (uint8_t)(RIGHT_X - 14u), 9, COLOR_SURFACE);
 	UI_PrintString(h, 16, (uint8_t)(y + 1u), scan_card(v, n) ? COLOR_WARN : big ? COLOR_TEXT : COLOR_DIM, COLOR_SURFACE, 1);
 }
@@ -390,7 +398,7 @@ static bool header_changed(const UiMain_t *v, const UiMain_t *o, uint8_t n)
 
 	header_text(v, n, a);
 	header_text(o, n, b);
-	return differ(a, b) || scan_card(v, n) != scan_card(o, n);
+	return differ(a, b) || scan_card(v, n) != scan_card(o, n) || slot_of(v, n) != slot_of(o, n);
 }
 
 /* the chips' texts */
@@ -476,10 +484,11 @@ static void draw_chips(const UiSide_t *s, uint8_t y, bool active, uint16_t tone_
 		chip(61, y, t, c, COLOR_SURFACE);
 	}
 	if (notx)
-		chip(85, y, "SEM TX", COLOR_WARN, COLOR_SURFACE);
-	else if (!s->wfm)
-		chip(s->high_power ? 97u : 91u, y, s->high_power ? "ALTA" : "BAIXA",
-		     active && s->high_power ? COLOR_WARN : c, COLOR_SURFACE);
+		chip(85, y, LANG_Pt("SEM TX"), COLOR_WARN, COLOR_SURFACE);
+	else if (!s->wfm) {
+		const char *p = LANG_Pt(s->high_power ? "ALTA" : "BAIXA");   /* 0.5: ending at x 121 in any language */
+		chip((uint8_t)(121u - 6u * length(p)), y, p, active && s->high_power ? COLOR_WARN : c, COLOR_SURFACE);
+	}
 }
 
 static bool chips_changed(const UiSide_t *s, const UiSide_t *o)
@@ -634,6 +643,93 @@ static void draw_small_card(const UiMain_t *v, uint8_t n, bool full)
 	}
 }
 
+/* ------------------------------------------------------------------------------------------- 0.5 panes */
+/* Hacked Edition 0.5: in the compact card's place, the scan's hits while scanning, or the mini spectrum (LAYOUT) */
+enum { PANE_CARD, PANE_HITS, PANE_SPEC };
+
+static uint8_t pane_of(const UiMain_t *v)
+{
+	if (v->scan && v->hits)
+		return PANE_HITS;
+	return v->layout == 1u && v->spec ? PANE_SPEC : PANE_CARD;
+}
+
+/* where a pane goes: the compact card's place, or with one side only (SINGLE VFO) the same place under the card */
+static uint8_t pane_y(const UiMain_t *v)
+{
+	return v->single ? (uint8_t)(CARD_Y0 + BIG_H + 3u) : card_y(v, (uint8_t)(v->active ^ 1u));
+}
+
+/* "ACHADOS 3", then the latest two: "012 145.52000 3X" (a channel) or "145.52000 3X" */
+static void draw_hits(const UiMain_t *v, bool full)
+{
+	uint8_t y = pane_y(v);
+	char b[22];
+
+	if (!full && v->hits_ver == s_shown.hits_ver && v->hit_n == s_shown.hit_n)
+		return;
+	if (full) {
+		ST7735S_FillRect(CARD_X, y, CARD_W, SMALL_H, COLOR_SURFACE);
+		frame(CARD_X, y, CARD_W, SMALL_H, COLOR_BAR);
+	}
+	{
+		char *p = b;
+		const char *t = LANG_Pt("ACHADOS ");
+		while (*t && p < b + 18)
+			*p++ = *t++;
+		p[0] = (char)('0' + (v->hit_n % 10u));
+		p[1] = 0;
+		UI_PrintPadded(v->hit_n ? b : LANG_Pt("NADA AINDA"), 5, (uint8_t)(y + 3u), COLOR_WARN, COLOR_SURFACE, 19);
+	}
+	for (unsigned i = 0; i < 2u; i++) {
+		const ScanHit_t *h = i < v->hit_n ? &v->hits[i] : 0;
+		char f[10], *p = b;
+		b[0] = 0;
+		if (h) {
+			if (h->ch >= 0) {
+				unsigned c = (unsigned)h->ch + 1u;
+				*p++ = (char)('0' + c / 100u % 10u);
+				*p++ = (char)('0' + c / 10u % 10u);
+				*p++ = (char)('0' + c % 10u);
+				*p++ = ' ';
+			}
+			UI_FormatFreq(f, h->freq);
+			for (const char *q = f[0] == ' ' ? f + 1 : f; *q; q++)
+				*p++ = *q;
+			*p++ = ' ';
+			if (h->n >= 100u)
+				*p++ = (char)('0' + h->n / 100u);
+			if (h->n >= 10u)
+				*p++ = (char)('0' + h->n / 10u % 10u);
+			*p++ = (char)('0' + h->n % 10u);
+			*p++ = 'X';
+			*p = 0;
+		}
+		UI_PrintPadded(b, 5, (uint8_t)(y + 11u + 8u * i), i ? COLOR_DIM : COLOR_TEXT, COLOR_SURFACE, 19);
+	}
+}
+
+/* the mini spectrum: UI_SPEC_BARS bars 3 pixels wide, the working frequency's in the middle in the accent */
+static void draw_spec(const UiMain_t *v, bool full)
+{
+	uint8_t y = pane_y(v), base = (uint8_t)(y + SMALL_H - 3u);
+
+	if (!full && v->spec_ver == s_shown.spec_ver)
+		return;
+	if (full) {
+		ST7735S_FillRect(CARD_X, y, CARD_W, SMALL_H, COLOR_SURFACE);
+		frame(CARD_X, y, CARD_W, SMALL_H, COLOR_BAR);
+	}
+	for (unsigned i = 0; i < UI_SPEC_BARS; i++) {
+		uint8_t h = v->spec[i] > UI_SPEC_H ? UI_SPEC_H : v->spec[i], x = (uint8_t)(4u + 4u * i);
+		ST7735S_FillRect(x, (uint8_t)(base - UI_SPEC_H), 3, (uint8_t)(UI_SPEC_H - h), COLOR_SURFACE);
+		if (h)
+			ST7735S_FillRect(x, (uint8_t)(base - h), 3, h, i == UI_SPEC_BARS / 2u ? COLOR_ACCENT : COLOR_INFO);
+		else                                 /* the noise floor: a dim line, so the pane shows it is working */
+			ST7735S_FillRect(x, (uint8_t)(base - 1u), 3, 1, i == UI_SPEC_BARS / 2u ? COLOR_ACCENT : COLOR_BAR);
+	}
+}
+
 /* ------------------------------------------------------------------------------------------- bottom */
 /* What each hints bar says: pairs split by two spaces, the key (to the first space) in the text's colour, what it
  * does dimmer. Arrows are ui/font_ext.h's 0x80-0x83. */
@@ -650,7 +746,7 @@ static const char *const HINTS[] = {
 
 static void draw_hints(uint8_t hint)
 {
-	UI_HintBar(hint < sizeof HINTS / sizeof HINTS[0] ? HINTS[hint] : "");
+	UI_HintBar(hint < sizeof HINTS / sizeof HINTS[0] ? LANG_Pt(HINTS[hint]) : "");
 }
 
 /* a message over the hints bar for its 3 s */
@@ -696,19 +792,23 @@ static const char *const POPUP_NAMES[11] = {
 
 static void draw_popup(const UiMain_t *v)
 {
-	const char *name = v->popup < 11u ? POPUP_NAMES[v->popup] : "";
-	char k[10] = "Segure 0";             /* 0.4: the digit held (app/keymap.h KM_MAIN) */
-	unsigned n = length(v->bottom);
+	const char *name = LANG_Pt(v->popup < 11u ? POPUP_NAMES[v->popup] : ""), *val = LANG_Pt(v->bottom);
+	char k[14], *p = k;                  /* 0.4: the digit held (app/keymap.h KM_MAIN), "Segure 7" */
+	unsigned n = length(val);
 
-	k[7] = (char)('0' + v->popup % 10u);
+	for (const char *q = LANG_Pt("Segure"); *q && p < k + 11; )
+		*p++ = *q++;
+	*p++ = ' ';
+	*p++ = (char)('0' + v->popup % 10u);
+	*p = 0;
 	ST7735S_FillRect(POP_X, POP_Y, POP_W, POP_H, COLOR_FOCUS);
 	frame(POP_X, POP_Y, POP_W, POP_H, COLOR_ACCENT);
 	UI_PrintString(k, (uint8_t)(POP_X + 5u), (uint8_t)(POP_Y + 5u), COLOR_DIM, COLOR_FOCUS, 1);
 	UI_PrintString(name, (uint8_t)(POP_X + 5u), (uint8_t)(POP_Y + 15u), COLOR_TEXT, COLOR_FOCUS, 1);
 	if (n <= 8u)
-		print_cut(v->bottom, n, (uint8_t)(POP_X + (POP_W - 12u * n) / 2u), (uint8_t)(POP_Y + 27u), COLOR_ACCENT, COLOR_FOCUS, 2);
+		print_cut(val, n, (uint8_t)(POP_X + (POP_W - 12u * n) / 2u), (uint8_t)(POP_Y + 27u), COLOR_ACCENT, COLOR_FOCUS, 2);
 	else
-		print_cut(v->bottom, 15, (uint8_t)(POP_X + 5u), (uint8_t)(POP_Y + 31u), COLOR_ACCENT, COLOR_FOCUS, 1);
+		print_cut(val, 15, (uint8_t)(POP_X + 5u), (uint8_t)(POP_Y + 31u), COLOR_ACCENT, COLOR_FOCUS, 1);
 }
 
 /* ------------------------------------------------------------------------------------------- transmitting */
@@ -733,7 +833,7 @@ static void tx_band(const UiMain_t *v)
 	char t[8];
 
 	put_time(t, v->tx_s);
-	band(v->bottom[0] ? "TOM 1750 Hz" : "TRANSMITINDO", t, COLOR_TX);
+	band(LANG_Pt(v->bottom[0] ? "TOM 1750 Hz" : "TRANSMITINDO"), t, COLOR_TX);
 }
 
 static void draw_mic(const UiMain_t *v)
@@ -754,7 +854,7 @@ static void draw_tot(const UiMain_t *v)
 
 	ST7735S_FillRect(28, (uint8_t)(TX_TOT_Y - 1u), 100, 9, COLOR_BG);
 	if (!v->tot_s) {
-		UI_PrintString("desligado", 28, TX_TOT_Y, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(LANG_Pt("desligado"), 28, TX_TOT_Y, COLOR_DIM, COLOR_BG, 1);
 		return;
 	}
 	left = v->tx_s >= v->tot_s ? 0u : (unsigned)(v->tot_s - v->tx_s) * w / v->tot_s;
@@ -769,8 +869,9 @@ static void draw_tot(const UiMain_t *v)
 		*p = 0;
 		UI_PrintString(t, 84, TX_TOT_Y, COLOR_TX, COLOR_BG, 1);
 	} else {
-		*p++ = 'd';
-		*p++ = 'e';
+		const char *de = LANG_Pt("de");  /* 0.5: "of 2:00" in English */
+		*p++ = de[0];
+		*p++ = de[1];
 		*p++ = ' ';
 		put_time(p, v->tot_s);
 		UI_PrintString(t, 84, TX_TOT_Y, COLOR_DIM, COLOR_BG, 1);
@@ -817,10 +918,11 @@ static void draw_tx(const UiMain_t *v, bool full)
 		char big[10], small[4];
 		uint8_t x;
 		freq_parts(v->side[n].freq, big, small);
-		UI_PrintString(n ? "B" : "A", 4, (uint8_t)(TX_OTHER_Y + 1u), COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(v->other_slot == 2u ? "C" : n ? "B" : "A", 4, (uint8_t)(TX_OTHER_Y + 1u), COLOR_DIM, COLOR_BG, 1);
 		x = UI_Digits(&gFont4_10, big, 14, TX_OTHER_Y, COLOR_DIM, COLOR_BG);
 		UI_Digits(&gFont4_10, small, (uint8_t)(x + 1u), TX_OTHER_Y, COLOR_FAINT, COLOR_BG);
-		UI_PrintString("pausado", 82, (uint8_t)(TX_OTHER_Y + 1u), COLOR_FAINT, COLOR_BG, 1);
+		const char *ps = LANG_Pt("pausado");
+		UI_PrintString(ps, (uint8_t)(124u - 6u * length(ps)), (uint8_t)(TX_OTHER_Y + 1u), COLOR_FAINT, COLOR_BG, 1);
 	}
 }
 
@@ -874,7 +976,7 @@ static void reason(const UiMain_t *v, char *out, unsigned max)
 
 	for (unsigned i = 0; i < sizeof WHY / sizeof WHY[0]; i++)
 		if (!differ(WHY[i].code, v->bottom)) {
-			t = WHY[i].text;
+			t = LANG_Pt(WHY[i].text);   /* 0.5: in the language chosen */
 			break;
 		}
 	for (; *t && p < out + max - 12u; t++) {
@@ -914,10 +1016,10 @@ static void draw_refused(const UiMain_t *v, bool full)
 		return;
 	if (!full)
 		ST7735S_FillRect(0, BAR_H, LCD_WIDTH, (uint8_t)(HINT_LINE - BAR_H), COLOR_BG);
-	band("N\303O TRANSMITE", "", COLOR_TX);
+	band(LANG_Pt("N\303O TRANSMITE"), "", COLOR_TX);
 	reason(v, b, sizeof b);
 	draw_wrapped(b, 30, 7);
-	UI_PrintString(v->bottom, 1, 106, COLOR_DIM, COLOR_BG, 1);
+	UI_PrintString(LANG_Pt(v->bottom), 1, 106, COLOR_DIM, COLOR_BG, 1);
 }
 
 /* ------------------------------------------------------------------------------------------- whole screen */
@@ -935,7 +1037,8 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 	bool popped = showing(&s_shown) == SHOW_CARDS && s_shown.kind == UI_LINE_POPUP && s_shown.popup;
 	bool content = full;
 
-	if (show != showing(&s_shown) || v->single != s_shown.single || v->active != s_shown.active || popup != popped)
+	if (show != showing(&s_shown) || v->single != s_shown.single || v->active != s_shown.active || popup != popped
+	    || pane_of(v) != pane_of(&s_shown) || v->lowpow != s_shown.lowpow)
 		content = true;
 	if (full)
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
@@ -952,13 +1055,26 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 		break;
 	default:
 		draw_big_card(v, v->active, content);
-		if (!v->single)
-			draw_small_card(v, (uint8_t)(v->active ^ 1u), content);
+		switch (pane_of(v)) {
+		case PANE_HITS: draw_hits(v, content); break;
+		case PANE_SPEC: draw_spec(v, content); break;
+		default:
+			if (!v->single)
+				draw_small_card(v, (uint8_t)(v->active ^ 1u), content);
+			break;
+		}
+		if (content && v->lowpow) {      /* 0.5: the low power screen's amber frame */
+			ST7735S_FillRect(0, BAR_H, LCD_WIDTH, 1, COLOR_WARN);
+			ST7735S_FillRect(0, BAR_H, 1, (uint8_t)(HINT_LINE - BAR_H), COLOR_WARN);
+			ST7735S_FillRect((uint8_t)(LCD_WIDTH - 1u), BAR_H, 1, (uint8_t)(HINT_LINE - BAR_H), COLOR_WARN);
+		}
 		draw_activity(v, content);
 		if (popup && (content || s_touched || differ(v->bottom, s_shown.bottom) || v->popup != s_shown.popup))
 			draw_popup(v);
 		break;
 	}
 	draw_bottom(v, full);
+	if (full || v->lowpow != s_shown.lowpow)
+		ST7735S_FillRect(0, HINT_LINE, LCD_WIDTH, 1, v->lowpow ? COLOR_WARN : COLOR_BAR);
 	s_shown = *v;
 }
