@@ -2,6 +2,10 @@
 
 Hacked Edition by PU2TQF.
 
+**Site:** manual, instalação pelo navegador e versões em <https://fernandofatech.github.io/uv5r-mini-hacked/>.
+**Website (English):** manual, browser installer and releases at <https://fernandofatech.github.io/uv5r-mini-hacked/en/>.
+**Sitio (español):** manual, instalación desde el navegador y versiones en <https://fernandofatech.github.io/uv5r-mini-hacked/es/>.
+
 ## About this fork
 
 This is a fork of [Open UV-5R Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) by MegaTheLEGEND and its
