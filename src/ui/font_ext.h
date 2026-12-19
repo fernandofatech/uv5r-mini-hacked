@@ -4,7 +4,7 @@
  *   0x60-0x7E   ` a-z { | } ~
  *   0x80-0x83   arrows: up, down, left, right (our own codes, for the hints bar)
  *   0xAA 0xB0 0xB7 0xBA   a, degree, middle dot, o (ordinals)
- *   0xC0-0xFC   the Portuguese letters: A with grave, acute, circumflex and tilde, C cedilla, E acute and circumflex,
+ *   0xC0-0xFC   the Portuguese and Spanish letters (0.5: N tilde, inverted ! and ?): A with grave, acute, circumflex and tilde, C cedilla, E acute and circumflex,
  *               I acute, O acute, circumflex and tilde, U acute, in capitals and small letters, and u with dieresis
  *
  * Made by tools/mkfont5x7.py from assets/fonts/hx5x7.txt. */
