@@ -159,7 +159,7 @@ static void v03_home(UiMain_t *v)
 	strcpy(v->side[0].band, "2M");
 	v->side[0].high_power = true;
 	side(&v->side[1], 43950000u, "012 \xB7 RPT", UI_TONE_NONE, "");
-	strcpy(v->side[1].big, "RPT SBC");
+	strcpy(v->side[1].big, "RPT CLUBE");
 	v->side[1].shift = -1;
 	v->side[1].shift_khz = 5000;
 	v->dual_watch = true;
