@@ -4,14 +4,48 @@
 
 static uint8_t s_raw;
 static int32_t s_acc;            /* the value in 1/16 steps, smoothed */
+static BattSteady_t s_steady;    /* the percentage shown (Hacked Edition 0.5) */
+static uint8_t percent_now(void);
+bool BATTERY_Charging(void);
 
 void BATTERY_Set(uint16_t adc10)
 {
 	int32_t v = adc10 == 0xFFFFu ? 0 : (int32_t)(adc10 >> 2) * 16;
 
+	if (!s_raw)
+		s_steady.set = false;            /* the first reading (or after none): shown as it is */
 	/* a little smoothing: the voltage sags while transmitting and with the speaker */
 	s_acc = s_raw ? s_acc + (v - s_acc) / 4 : v;
 	s_raw = (uint8_t)((s_acc + 8) / 16);
+	if (s_raw)
+		(void)BATTERY_Steady(&s_steady, percent_now(), BATTERY_Charging());
+}
+
+uint8_t BATTERY_Steady(BattSteady_t *st, uint8_t now, bool charging)
+{
+	int8_t side = now + BATT_BAND < st->shown ? -1 : now > st->shown + BATT_BAND ? 1 : 0;
+	unsigned d = now > st->shown ? now - st->shown : st->shown - now;
+
+	if (!st->set || d >= BATT_JUMP) {
+		st->set = true;
+		st->shown = now;
+		st->secs = 0;
+		st->side = 0;
+		return now;
+	}
+	if (!side || side != st->side) {     /* back in the band, or over to the other side: count again */
+		st->side = side;
+		st->secs = side ? 1u : 0u;
+		return st->shown;
+	}
+	if (st->secs < 255u)
+		st->secs++;
+	if (st->secs >= (side < 0 || charging ? BATT_DOWN_S : BATT_UP_S)) {
+		st->shown = now;
+		st->secs = 0;
+		st->side = 0;
+	}
+	return st->shown;
 }
 
 uint8_t BATTERY_Raw(void) { return s_raw; }
@@ -94,6 +128,11 @@ static int32_t full_acc(void) { return ((int32_t)BATTERY_Full() - 1) * 16; }
  * thresholds were 6.09 / 6.31 / 6.74 / 7.18 / 7.96 / 8.92 V: a two-cell pack, so a one-cell table showed 100 % at
  * 6.2 V. Without calibration: a typical Li-ion curve per cell, two cells above 5 V. */
 uint8_t BATTERY_Percent(void)
+{
+	return !s_raw ? 0 : s_steady.set ? s_steady.shown : percent_now();
+}
+
+static uint8_t percent_now(void)
 {
 	static const uint16_t MV[] = { 4150, 4050, 3950, 3850, 3780, 3720, 3680, 3600, 3450, 3300 };
 	static const uint8_t  PC[] = {  100,   90,   80,   65,   50,   35,   20,   10,    3,    0 };
