@@ -1,6 +1,6 @@
 # CI da Hacked Edition: em todo push e pull request compila o firmware NRFB com o pi32v2-llvm fixado (o mesmo de
 # release.yml e pages.yml) e roda os testes de PC que não precisam do site em wasm (esses ficam no pages.yml).
-# rf_example_host.mjs e pin_example_host.mjs precisam do compilador da página (build/site): rodam no pages.yml.
+# rf_example_host.mjs e pin_example_host.mjs ficam de fora: precisam do compilador da página (build/site, só no pages.yml).
 # Sobe só o firmware-nrfb.bin como artefato, nunca um .ufw: o .ufw leva o firmware de fábrica da Baofeng.
 # Não publica nada: versões continuam sendo feitas à mão (tags hx-*).
 name: HX CI
