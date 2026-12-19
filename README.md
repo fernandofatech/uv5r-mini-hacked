@@ -36,7 +36,21 @@ Version 0.2 adds, without touching the rules above:
   with the right mode and step. **VARRE FAIXA** keeps a VFO scan inside the band it starts in.
 - **APPS by group**: radio, scan, listen, tools, system. App numbers don't change.
 
-Status: version 0.1 runs on my own radio (NRFB V0.05, HW 1.7). Version 0.2 is tested on the PC only so far.
+Version 0.2.1 fixes what showed up on the radio:
+
+- **A steady S-meter.** With DW on it flipped between S6 and S7 several times a second, because it showed whichever
+  side the radio had just looked at. Now it shows the side that is really receiving, holds the reading for 1.5 s when
+  the signal goes, then clears. With the squelch closed under DW or scan it stays blank. Readings are averaged over
+  250 ms, rise at once, fall 3 dB a step, and the top bar is redrawn only when the text changes
+  ([src/ui/smeter.c](src/ui/smeter.c), `tests/smeter_host.py`).
+- **INFO SISTEMA readable.** Values no longer run into their labels, the build name is shown whole, and the rows are
+  in Portuguese (`972 USADOS`, `TRAVA RADIOAMADOR BR`).
+- **The rest in Portuguese.** Task manager, HEARD, weather and FM radio screens and help, menu values such as
+  `VFO: NENHUMA`, and `1 ITEM` in the singular.
+- `tools/radio_update.py shelf` puts apps on the external flash over the cable, as the Apps page does.
+
+Status: version 0.2 runs on my own radio (NRFB V0.05, HW 1.7). Version 0.2.1 is tested on the PC and in the emulator
+only so far.
 
 ### Flashing (only with the cable)
 
