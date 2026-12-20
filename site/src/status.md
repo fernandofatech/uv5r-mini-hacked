@@ -11,8 +11,8 @@ O que cada versão já passou. "Num rádio" quer dizer um UV-5R Mini **NRFB V0.0
 
 | Versão | Como foi testada |
 | --- | --- |
-| 0.1, 0.2, 0.2.1, 0.3, 0.3.1 | <span class="selo ok">sim, num rádio</span> |
-| 0.2.2, 0.4, 0.4.1, 0.5 | <span class="selo teste">só no emulador</span> |
+| 0.1, 0.2, 0.2.1, 0.3, 0.3.1, 0.5 | <span class="selo ok">sim, num rádio</span> |
+| 0.2.2, 0.4, 0.4.1 | <span class="selo teste">só no emulador</span> |
 
 ## Ferramentas do site {#ferramentas}
 

@@ -11,8 +11,8 @@ What each version has been through. "On a radio" means a UV-5R Mini **NRFB V0.05
 
 | Version | How it was tested |
 | --- | --- |
-| 0.1, 0.2, 0.2.1, 0.3, 0.3.1 | <span class="selo ok">yes, on a radio</span> |
-| 0.2.2, 0.4, 0.4.1, 0.5 | <span class="selo teste">emulator only</span> |
+| 0.1, 0.2, 0.2.1, 0.3, 0.3.1, 0.5 | <span class="selo ok">yes, on a radio</span> |
+| 0.2.2, 0.4, 0.4.1 | <span class="selo teste">emulator only</span> |
 
 ## Site tools {#ferramentas}
 
