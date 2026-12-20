@@ -9,7 +9,7 @@ wide: yes
 <div class="grade-fundo" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-txt">
-<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versão 0.5</b> testada no emulador, ainda não num rádio · 0.3.1 testada no rádio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versão 0.5</b> testada num rádio de verdade</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>O UV-5R Mini <span class="grad">em português</span>, do jeito do radioamador</h1>
 <p class="lead">Telas novas, teclas mais simples e um menu com números fixos. Você instala pelo navegador, com backup antes, e o rádio só transmite nas faixas de radioamador do Brasil.</p>
 <div class="acoes">
@@ -90,8 +90,8 @@ wide: yes
 <h3>O que mudou por último</h3>
 <p>Tudo o que foi testado num rádio de verdade está marcado.</p>
 <ul class="mini-versoes">
-<li><b>0.5</b><span>Três lados, varredura melhor e três idiomas</span><span class="selo teste">só no emulador</span></li>
-<li><b>0.4.1</b><span>Firmware neutro: nada dentro dele é de uma estação</span><span class="selo teste">em teste</span></li>
+<li><b>0.5</b><span>Três lados, varredura melhor e três idiomas</span><span class="selo ok">testado num rádio</span></li>
+<li><b>0.4.1</b><span>Firmware neutro: nada dentro dele é de uma estação</span><span class="selo ok">testado num rádio</span></li>
 <li><b>0.3.1</b><span>Correções da cara nova</span><span class="selo ok">no rádio</span></li>
 </ul>
 <a class="link-seta" href="versoes.html">Todas as versões <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

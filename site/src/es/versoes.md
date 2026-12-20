@@ -12,12 +12,12 @@ Los archivos de cada versión están en la [página de versiones de GitHub](http
 
 | Versión | Fecha | Nombre | ¿Probada en un radio? |
 | --- | --- | --- | --- |
-| [0.5](#v0-5) | 19/12/2026 | Tres lados y tres idiomas | <span class="selo teste">en el ordenador y el emulador, aún no en un radio</span> |
-| [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo teste">solo en la computadora</span> |
-| [0.4](#v0-4) | 19/12/2026 | Teclas nuevas | <span class="selo teste">solo en la computadora</span> |
+| [0.5](#v0-5) | 19/12/2026 | Tres lados y tres idiomas | <span class="selo ok">probado en un radio</span> |
+| [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo ok">probado en un radio (dentro de la 0.5)</span> |
+| [0.4](#v0-4) | 19/12/2026 | Teclas nuevas | <span class="selo ok">probado en un radio (dentro de la 0.5)</span> |
 | [0.3.1](#v0-3-1) | 19/12/2026 | Correcciones de la 0.3 | <span class="selo ok">sí</span> |
 | [0.3](#v0-3) | 19/12/2026 | Nueva apariencia | <span class="selo ok">sí</span> |
-| [0.2.2](#v0-2-2) | 19/12/2026 | Textos | <span class="selo teste">en el emulador</span> |
+| [0.2.2](#v0-2-2) | 19/12/2026 | Textos | <span class="selo ok">probado en un radio (dentro de la 0.5)</span> |
 | [0.2.1](#v0-2-1) | 19/12/2026 | Correcciones de la 0.2 | <span class="selo ok">sí, pantalla por pantalla</span> |
 | [0.2](#v0-2) | 18/12/2026 | Portugués | <span class="selo ok">sí</span> |
 | [0.1](#v0-1) | 18/12/2026 | Base segura | <span class="selo ok">sí</span> |
@@ -26,7 +26,7 @@ Todas las pruebas en un radio se hicieron en un único UV-5R Mini NRFB V0.05, Ha
 
 ## 0.5: tres lados y tres idiomas {#v0-5}
 
-Probada en el ordenador y en el emulador, **aún no en un radio**. El bloqueo de transmisión, la confirmación física en MENU del actualizador y los canales y ajustes del radio no cambian; un radio que viene de la 0.4 empieza con los valores por defecto, que se comportan como la 0.4.
+Probada en el ordenador, en el emulador y **en un radio real**. El bloqueo de transmisión, la confirmación física en MENU del actualizador y los canales y ajustes del radio no cambian; un radio que viene de la 0.4 empieza con los valores por defecto, que se comportan como la 0.4.
 
 - **Lado C y vigilancia triple** (MENU 7): el radio mira A, B, A, C. `C = ATIVO` (MENU 7 5) y `TROCA C` (MENU 7 6).
 - **Canal prioritario** (MENU 7 7, intervalo de 2 a 15 s en MENU 7 8).

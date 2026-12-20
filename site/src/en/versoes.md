@@ -12,12 +12,12 @@ The files for each version are on the [GitHub releases page](https://github.com/
 
 | Version | Date | Name | Tested on a radio? |
 | --- | --- | --- | --- |
-| [0.5](#v0-5) | 19/12/2026 | Three slots and three languages | <span class="selo teste">computer and emulator, not on a radio yet</span> |
-| [0.4.1](#v0-4-1) | 19/12/2026 | Neutral firmware | <span class="selo teste">computer only</span> |
-| [0.4](#v0-4) | 19/12/2026 | New keys | <span class="selo teste">computer only</span> |
+| [0.5](#v0-5) | 19/12/2026 | Three slots and three languages | <span class="selo ok">tested on a radio</span> |
+| [0.4.1](#v0-4-1) | 19/12/2026 | Neutral firmware | <span class="selo ok">tested on a radio (as part of 0.5)</span> |
+| [0.4](#v0-4) | 19/12/2026 | New keys | <span class="selo ok">tested on a radio (as part of 0.5)</span> |
 | [0.3.1](#v0-3-1) | 19/12/2026 | 0.3 fixes | <span class="selo ok">yes</span> |
 | [0.3](#v0-3) | 19/12/2026 | New look | <span class="selo ok">yes</span> |
-| [0.2.2](#v0-2-2) | 19/12/2026 | Texts | <span class="selo teste">in the emulator</span> |
+| [0.2.2](#v0-2-2) | 19/12/2026 | Texts | <span class="selo ok">tested on a radio (as part of 0.5)</span> |
 | [0.2.1](#v0-2-1) | 19/12/2026 | 0.2 fixes | <span class="selo ok">yes, screen by screen</span> |
 | [0.2](#v0-2) | 18/12/2026 | Portuguese | <span class="selo ok">yes</span> |
 | [0.1](#v0-1) | 18/12/2026 | Safe base | <span class="selo ok">yes</span> |
@@ -26,7 +26,7 @@ All on-radio tests were done on a single UV-5R Mini NRFB V0.05, Hardware 1.7.
 
 ## 0.5: three slots and three languages {#v0-5}
 
-Tested on the computer and in the emulator, **not on a radio yet**. The transmit lock, the updater's physical MENU confirmation and the channels and settings on the radio do not change; a radio coming from 0.4 starts with the defaults, which behave as 0.4 did.
+Tested on the computer, in the emulator and **on a real radio**. The transmit lock, the updater's physical MENU confirmation and the channels and settings on the radio do not change; a radio coming from 0.4 starts with the defaults, which behave as 0.4 did.
 
 - **Slot C and triple watch** (MENU 7): the radio looks at A, B, A, C. `C = ATIVO` (MENU 7 5) and `TROCA C` (MENU 7 6).
 - **Priority channel** (MENU 7 7, interval 2 to 15 s in MENU 7 8).

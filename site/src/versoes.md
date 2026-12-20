@@ -12,12 +12,12 @@ Os arquivos de cada versão ficam na [página de versões do GitHub](https://git
 
 | Versão | Data | Nome | Testada num rádio? |
 | --- | --- | --- | --- |
-| [0.5](#v0-5) | 19/12/2026 | Três lados e três idiomas | <span class="selo teste">no computador e no emulador, ainda não num rádio</span> |
-| [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo teste">só no computador</span> |
-| [0.4](#v0-4) | 19/12/2026 | Teclas novas | <span class="selo teste">só no computador</span> |
+| [0.5](#v0-5) | 19/12/2026 | Três lados e três idiomas | <span class="selo ok">testado num rádio</span> |
+| [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo ok">testado num rádio (dentro da 0.5)</span> |
+| [0.4](#v0-4) | 19/12/2026 | Teclas novas | <span class="selo ok">testado num rádio (dentro da 0.5)</span> |
 | [0.3.1](#v0-3-1) | 19/12/2026 | Correções da 0.3 | <span class="selo ok">sim</span> |
 | [0.3](#v0-3) | 19/12/2026 | Cara nova | <span class="selo ok">sim</span> |
-| [0.2.2](#v0-2-2) | 19/12/2026 | Textos | <span class="selo teste">no emulador</span> |
+| [0.2.2](#v0-2-2) | 19/12/2026 | Textos | <span class="selo ok">testado num rádio (dentro da 0.5)</span> |
 | [0.2.1](#v0-2-1) | 19/12/2026 | Correções da 0.2 | <span class="selo ok">sim, tela por tela</span> |
 | [0.2](#v0-2) | 18/12/2026 | Português | <span class="selo ok">sim</span> |
 | [0.1](#v0-1) | 18/12/2026 | Base segura | <span class="selo ok">sim</span> |
@@ -26,7 +26,7 @@ Todos os testes num rádio foram feitos num único UV-5R Mini NRFB V0.05, Hardwa
 
 ## 0.5: três lados e três idiomas {#v0-5}
 
-Testada no computador e no emulador, **ainda não num rádio**. A trava de transmissão, a confirmação física no MENU do atualizador e os canais e ajustes do rádio não mudam; um rádio que vem da 0.4 começa com o padrão, que se comporta como a 0.4.
+Testada no computador, no emulador e **num rádio de verdade**. A trava de transmissão, a confirmação física no MENU do atualizador e os canais e ajustes do rádio não mudam; um rádio que vem da 0.4 começa com o padrão, que se comporta como a 0.4.
 
 - **Lado C e vigia tripla** (MENU 7): o rádio olha A, B, A, C. `C = ATIVO` (MENU 7 5) e `TROCA C` (MENU 7 6).
 - **Canal prioritário** (MENU 7 7, intervalo de 2 a 15 s em MENU 7 8).

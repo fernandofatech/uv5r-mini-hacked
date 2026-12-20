@@ -7,7 +7,7 @@ order: 16
 # Novedades de la 0.5 <span class="selo teste">0.5</span>
 
 > [!AVISO]
-> La 0.5 se probó en el ordenador y en el emulador, **aún no en un radio**. Si quieres lo que ya pasó en un radio, quédate en la 0.3.1. Puedes probarlo todo en el [simulador](../simulador.html).
+> La 0.5 se probó en el ordenador, en el emulador y **en un radio real**. Puedes probarlo todo en el [simulador](../simulador.html).
 
 Todo lo que añade la 0.5, con su camino en el menú. El bloqueo de transmisión, los canales y los ajustes de tu radio no cambian; un radio que viene de la 0.4 empieza con los valores por defecto, que se comportan como la 0.4.
 

@@ -9,7 +9,7 @@ wide: yes
 <div class="grade-fundo" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-txt">
-<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versión 0.5</b> probada en el emulador, aún no en un radio · 0.3.1 probada en el radio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versión 0.5</b> probada en un radio real</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>El UV-5R Mini, <span class="grad">a la manera del radioaficionado</span></h1>
 <p class="lead">Pantallas nuevas, teclas más simples y un menú con números fijos. Se instala desde el navegador, con respaldo previo, y el radio solo transmite en las bandas de radioaficionado de Brasil.</p>
 <div class="acoes">
@@ -91,8 +91,8 @@ wide: yes
 <h3>Lo último que cambió</h3>
 <p>Todo lo que se probó en un radio de verdad está marcado.</p>
 <ul class="mini-versoes">
-<li><b>0.5</b><span>Tres lados, mejor barrido y tres idiomas</span><span class="selo teste">solo en el emulador</span></li>
-<li><b>0.4.1</b><span>Firmware neutro: nada dentro de él es de una estación</span><span class="selo teste">en prueba</span></li>
+<li><b>0.5</b><span>Tres lados, mejor barrido y tres idiomas</span><span class="selo ok">probado en un radio</span></li>
+<li><b>0.4.1</b><span>Firmware neutro: nada dentro de él es de una estación</span><span class="selo ok">probado en un radio</span></li>
 <li><b>0.3.1</b><span>Correcciones de la nueva apariencia</span><span class="selo ok">en el radio</span></li>
 </ul>
 <a class="link-seta" href="versoes.html">Todas las versiones <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

@@ -8,7 +8,7 @@ kicker: Manual
 ---
 # Manual da Hacked Edition
 
-Este manual cobre a **versão 0.4** ("Teclas novas"), que está **em teste**: ela foi conferida no computador, mas ainda não num rádio. Onde a 0.3.1 (testada no rádio) é diferente, o texto avisa.
+Este manual cobre a **versão 0.4** ("Teclas novas"), que já foi **testada num rádio** (junto com a 0.5). Onde a 0.3.1 (testada no rádio) é diferente, o texto avisa.
 
 > [!TESTE]
 > A 0.4 muda as teclas e o menu. A trava de transmissão, os canais, os ajustes e o MAPA DE BOTÕES são os mesmos da 0.3.1 e continuam valendo depois da atualização.

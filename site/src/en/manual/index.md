@@ -8,7 +8,7 @@ kicker: Manual
 ---
 # Hacked Edition manual
 
-This manual covers **version 0.4** ("New keys"), which is **in testing**: it has been checked on the computer, but not yet on a radio. Where 0.3.1 (tested on the radio) is different, the text says so.
+This manual covers **version 0.4** ("New keys"), which has been **tested on a radio** (together with 0.5). Where 0.3.1 (tested on the radio) is different, the text says so.
 
 Since v0.5 the radio's screens can be shown in Portuguese (the default), English or Spanish: MENU 0 9 7. This manual still shows the Portuguese screens. Screen text appears here as the radio shows it, with the English meaning in parentheses where it helps.
 

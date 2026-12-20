@@ -7,7 +7,7 @@ order: 16
 # What is new in 0.5 <span class="selo teste">0.5</span>
 
 > [!AVISO]
-> 0.5 was tested on the computer and in the emulator, **not on a radio yet**. If you want what already passed on a radio, stay on 0.3.1. You can try everything in the [simulator](../simulador.html).
+> 0.5 was tested on the computer, in the emulator and **on a real radio**. You can try everything in the [simulator](../simulador.html).
 
 Everything 0.5 adds, with its menu path. The transmit lock, the channels and the settings on your radio do not change; a radio coming from 0.4 starts with the defaults, which behave as 0.4 did.
 

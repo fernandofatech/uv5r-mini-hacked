@@ -8,7 +8,7 @@ kicker: Manual
 ---
 # Manual de la Hacked Edition
 
-Este manual cubre la **versión 0.4** ("Teclas novas", teclas nuevas), que está **en prueba**: fue verificada en la computadora, pero todavía no en un radio. Donde la 0.3.1 (probada en el radio) es diferente, el texto lo indica.
+Este manual cubre la **versión 0.4** ("Teclas novas", teclas nuevas), que ya fue **probada en un radio** (junto con la 0.5). Donde la 0.3.1 (probada en el radio) es diferente, el texto lo indica.
 
 Desde la v0.5 las pantallas del radio pueden estar en portugués (por defecto), inglés o español: MENU 0 9 7. Este manual todavía muestra las pantallas en portugués.
 
