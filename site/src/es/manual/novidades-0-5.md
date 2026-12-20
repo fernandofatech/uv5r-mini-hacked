@@ -2,7 +2,7 @@
 title: Novedades de la 0.5
 description: Lo que añade la Hacked Edition 0.5 del UV-5R Mini: lado C y vigilancia triple, canal prioritario, barrido por lista, espectro mini, batería, CW ID, TAREFAS e idioma.
 group: Uso diario
-order: 16
+order: 17
 ---
 # Novedades de la 0.5 <span class="selo teste">0.5</span>
 

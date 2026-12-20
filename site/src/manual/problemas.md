@@ -10,7 +10,7 @@ order: 31
 
 | O que acontece | Por quê e o que fazer |
 | --- | --- |
-| `NAO TRANSMITE` e uma frase sobre as faixas | a frequência (já com o desvio) está fora de 144-148 ou 430-440 MHz. Confira o desvio em MENU 5 |
+| `NAO TRANSMITE` e uma frase sobre as faixas | a frequência (já com o desvio) está fora das faixas de radioamador da região escolhida (Brasil de fábrica: 144-148 e 430-440 MHz). Confira o desvio em MENU 5 e a região em MENU 0 9 8 |
 | `SEM TX` no cartão | o mesmo motivo, avisado antes de você apertar o PTT |
 | `SEM TX: BATERIA FRACA` | bateria abaixo de 5 %: carregue |
 | `SEM TX: OCUPADO` | a trava de canal ocupado (MENU 0 8 7) está ligada e há sinal |

@@ -8,10 +8,11 @@ layout: timeline
 ---
 # Versions
 
-The files for each version are on the [GitHub releases page](https://github.com/fernandofatech/uv5r-mini-hacked/releases). The transmit lock (only 144-148 and 430-440 MHz) is the same in all of them.
+The files for each version are on the [GitHub releases page](https://github.com/fernandofatech/uv5r-mini-hacked/releases). All of them transmit only on amateur bands. Up to 0.5 the region was fixed to Brazil (144-148 and 430-440 MHz); since 0.6 you can pick the amateur region, with Brazil as the default. Everyone operates within their own licence.
 
 | Version | Date | Name | Tested on a radio? |
 | --- | --- | --- | --- |
+| [0.6](#v0-6) | 20/12/2026 | Amateur region | <span class="selo teste">tested on the computer and in the emulator</span> |
 | [0.5](#v0-5) | 19/12/2026 | Three slots and three languages | <span class="selo ok">tested on a radio</span> |
 | [0.4.1](#v0-4-1) | 19/12/2026 | Neutral firmware | <span class="selo ok">tested on a radio (as part of 0.5)</span> |
 | [0.4](#v0-4) | 19/12/2026 | New keys | <span class="selo ok">tested on a radio (as part of 0.5)</span> |
@@ -23,6 +24,20 @@ The files for each version are on the [GitHub releases page](https://github.com/
 | [0.1](#v0-1) | 18/12/2026 | Safe base | <span class="selo ok">yes</span> |
 
 All on-radio tests were done on a single UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.6: amateur region {#v0-6}
+
+Tested on the computer and in the emulator, **not yet flashed on a radio**. Channels and settings survive the update; a radio coming from 0.5 stays on Brazil.
+
+- **REGION** (MENU 0 9 8): `BRASIL` (default, 144-148 and 430-440 MHz), `R1 EUROPA/AFRICA` (144-146 and 430-440), `R2 AMERICAS` (144-148 and 420-450), `R3 ASIA/OCEANIA` (144-148 and 430-440).
+- The lock stays: TX is still only on amateur bands, only the table changes. Receive stays open.
+- Changing it asks to confirm: `OPERE SO DENTRO DA SUA LICENCA` (operate only within your licence); MENU confirms, EXIT gives up. Neither apps nor the PC link can change the region.
+- The PTT refusal text now speaks of "the region chosen".
+- Tests: the lock in every region (inside accepted, outside refused, edges and a sweep from 18 to 1300 MHz) and the region menu in the emulator.
+
+All explained in [What is new in 0.6](manual/novidades-0-6.html) and in [Transmitting](manual/transmitir.html#regiao).
+
+File: `uv5r-mini-hacked-edition-v0.6.0-nrfb.bin` (NRFB radios V0.04 and V0.05), in [release hx-v0.6.0](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.0).
 
 ## 0.5: three slots and three languages {#v0-5}
 

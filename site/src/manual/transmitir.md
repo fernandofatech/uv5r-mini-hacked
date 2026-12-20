@@ -1,6 +1,6 @@
 ---
 title: Transmitir
-description: A trava de transmissão da Hacked Edition do UV-5R Mini (144-148 e 430-440 MHz), repetidoras e desvio automático, tons, potência, VOX, tempo limite e a tela de transmissão.
+description: A trava de transmissão da Hacked Edition do UV-5R Mini (faixas de radioamador da região escolhida, Brasil de fábrica: 144-148 e 430-440 MHz), repetidoras e desvio automático, tons, potência, VOX, tempo limite e a tela de transmissão.
 group: Uso diário
 order: 14
 ---
@@ -8,7 +8,7 @@ order: 14
 
 ## A trava
 
-O rádio só transmite em **144 a 148 MHz** e **430 a 440 MHz**, as faixas de radioamador do Brasil que ele cobre. A trava confere a frequência em que a transmissão sai de verdade: com o desvio da repetidora, com o reverso, com o canal de TX separado. Ela vale também para CW, tons, DTMF, APRS e para qualquer app.
+O rádio só transmite nas faixas de radioamador da região escolhida. De fábrica a região é o Brasil: **144 a 148 MHz** e **430 a 440 MHz**. A trava confere a frequência em que a transmissão sai de verdade: com o desvio da repetidora, com o reverso, com o canal de TX separado. Ela vale também para CW, tons, DTMF, APRS e para qualquer app.
 
 Fora dessas faixas o PTT é recusado e a tela explica o motivo enquanto o PTT estiver apertado e por mais 3 s:
 
@@ -22,6 +22,23 @@ Outros motivos de recusa: canal ocupado com a trava de ocupado ligada (`SEM TX: 
 
 > [!NOTA]
 > Para transmitir em radioamador você precisa do certificado de operador e do indicativo da Anatel. Use o seu indicativo nos contatos.
+
+### Região de radioamador {#regiao}
+
+Desde a 0.6, **MENU 0 9 8 (REGIÃO)** escolhe qual tabela de faixas de radioamador a trava usa. A trava não sai: o rádio continua transmitindo só dentro de faixas de radioamador, e só muda a tabela. A recepção continua livre em todas.
+
+| Região | Transmite em |
+| --- | --- |
+| BRASIL (padrão de fábrica) | 144-148 e 430-440 MHz |
+| R1 EUROPA/AFRICA | 144-146 e 430-440 MHz |
+| R2 AMERICAS | 144-148 e 420-450 MHz |
+| R3 ASIA/OCEANIA | 144-148 e 430-440 MHz |
+
+Para trocar: **MENU 0 9 8**, <kbd>▲</kbd>/<kbd>▼</kbd> até a região e **MENU**. O rádio mostra `OPERE SO DENTRO DA SUA LICENCA`: **MENU** de novo confirma, **EXIT** desiste e fica a região de antes. A região fica gravada e vale também para CW, tons, APRS e qualquer app.
+
+50-54 MHz e 222-225 MHz também são faixas de radioamador em alguns lugares, mas este rádio não tem caminho de transmissão nelas, então nenhuma região as libera. Não existe região, menu ou senha que libere transmissão fora de faixas de radioamador.
+
+**Cada um opera dentro da própria licença.** A região só diz quais faixas de radioamador o rádio aceita; quem define o que você pode usar é a sua licença. No Brasil, isso é o certificado de operador e o indicativo da Anatel, e a sua classe.
 
 ## A tela de transmissão
 

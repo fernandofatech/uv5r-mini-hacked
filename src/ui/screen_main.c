@@ -933,7 +933,7 @@ typedef struct {
 } Why_t;
 
 static const Why_t WHY[] = {
-	{ "SEM TX: FORA DA FAIXA", "\001 MHz est\341 fora das faixas de radioamador do Brasil (144-148 e 430-440 MHz)." },
+	{ "SEM TX: FORA DA FAIXA", "\001 MHz est\341 fora das faixas de radioamador da regi\343o escolhida (SISTEMA, REGI\303O)." },
 	{ "SEM TX NESTA FREQ",     "\001 MHz est\341 fora das faixas em que este r\341dio transmite." },
 	{ "SEM TX: TRAVADO",       "A transmiss\343o est\341 travada no menu (TX LOCK). S\363 recep\347\343o." },
 	{ "CANAL SO RECEPCAO",     "Este canal foi gravado como s\363 recep\347\343o." },

@@ -138,12 +138,14 @@ Esas tres páginas listan lo que está instalado en su radio: las apps de escuch
 | 0 9 4 | tareas (apps abiertas en segundo plano) |
 | 0 9 5 | corrección de AM |
 | 0 9 6 | SOBRE (acerca de): edición, versión, build, tipo de radio y créditos. <kbd>1</kbd> abre INFO SISTEMA |
+| 0 9 7 | idioma de las pantallas |
+| 0 9 8 | REGIAO, la región de radioaficionado (0.6): BRASIL de fábrica, R1, R2 o R3. Pide confirmación: `OPERE SO DENTRO DA SUA LICENCA`. Vea [la región](transmitir.html#regiao) |
 
 <figure><img class="tela" src="../img/telas/v04_menu_grupo_9.png" alt="Grupo SISTEMA" width="240"><figcaption>MENU 0 9</figcaption></figure>
 
 ## Ítems ocultos
 
-Si enciende el radio con <kbd>=</kbd> mantenido, el final de SISTEMA muestra los ítems ocultos: región, bloqueo de transmisión, instalación por PC y batería. En la Hacked Edition la región es fija en Brasil y ninguno de esos ítems habilita la transmisión fuera de 144-148 y 430-440 MHz.
+Si enciende el radio con <kbd>=</kbd> mantenido, el final de SISTEMA muestra los ítems ocultos: bloqueo de transmisión, instalación por PC y batería. Desde la 0.6 la región de radioaficionado ya no está oculta: es MENU 0 9 8. Ninguno de esos ítems habilita la transmisión fuera de las bandas de radioaficionado de la región elegida.
 
 ## Para quien usa el enlace de ajustes por PC
 

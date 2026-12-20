@@ -8,11 +8,11 @@ order: 32
 
 ## Dá para liberar a transmissão em outras faixas?
 
-Não. A trava faz parte do firmware e não tem menu, senha nem truque para desligar. É uma escolha de segurança: este firmware é para radioamadores no Brasil.
+Não. A trava faz parte do firmware e não tem menu, senha nem truque para desligar. Desde a 0.6 dá para escolher a **região de radioamador** (MENU 0 9 8: Brasil, que é o padrão, Região 1, 2 ou 3), mas toda região transmite só em faixas de radioamador; só muda a tabela. Veja [a região](transmitir.html#regiao). Cada um opera dentro da própria licença.
 
 ## Preciso de licença?
 
-Para ouvir, não. Para transmitir em 144-148 e 430-440 MHz você precisa do certificado de operador de estação de radioamador e do indicativo emitidos pela Anatel.
+Para ouvir, não. Para transmitir (no Brasil, 144-148 e 430-440 MHz) você precisa do certificado de operador de estação de radioamador e do indicativo emitidos pela Anatel.
 
 ## Funciona no UV-5R comum, no UV-K5 ou no UV-5R Mini com Hardware V1.0?
 
@@ -46,9 +46,9 @@ As teclas novas passaram em todos os testes no computador mas ainda não foram u
 
 Teste e conte o que aconteceu num [relato no GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): modelo, tipo (NRF ou NRFB), versão e o passo a passo. Veja [Créditos](../creditos.html).
 
-## A 0.5 já foi testada num rádio? {#v05-segura}
+## A 0.6 já foi testada num rádio? {#v06-segura}
 
-Ainda não. A 0.5 passou nos testes de computador (trava de transmissão, teclas e todos os textos nos três idiomas) e no emulador. O que já foi testado num rádio de verdade vai até a 0.3.1; veja o [status dos testes](../status.html). Dá para experimentar a 0.5 no [simulador](../simulador.html) sem gravar nada.
+Ainda não. A 0.6 passou nos testes de computador (a trava em cada região: dentro aceita, fora recusa, nas bordas certo) e no emulador. A 0.5 foi testada num rádio de verdade; veja o [status dos testes](../status.html). Se prefere o caminho testado, fique na 0.5 por enquanto.
 
 ## Como mudo o idioma das telas? {#idioma}
 

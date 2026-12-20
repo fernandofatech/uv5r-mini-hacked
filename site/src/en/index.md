@@ -11,10 +11,10 @@ wide: yes
 <div class="hero-txt">
 <a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Version 0.5</b> tested on a real radio</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>The UV-5R Mini, <span class="grad">the radio amateur's way</span></h1>
-<p class="lead">New screens, simpler keys and a menu with fixed numbers. You install it from the browser, with a backup first, and the radio only transmits on Brazilian amateur bands.</p>
+<p class="lead">New screens, simpler keys and a menu with fixed numbers. You install it from the browser, with a backup first, and the radio only transmits on amateur bands (Brazil by default).</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Install from the browser</a>
-<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.5.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
+<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Free and open</li>
@@ -72,10 +72,10 @@ wide: yes
 <span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
 <div>
 <h2>Transmits only where hams are allowed</h2>
-<p><strong>PTT only works on Brazilian amateur bands.</strong> On any other frequency the radio only listens.</p>
+<p><strong>PTT only works on the amateur bands of the region chosen (Brazil from the factory).</strong> On any other frequency the radio only listens.</p>
 <div class="faixas-tx"><span>144 to 148 MHz</span><span>430 to 440 MHz</span><span class="rx">everything else: receive only</span></div>
 <ul>
-<li>The region is fixed to Brazil. There is no unlocked mode and no hidden menu.</li>
+<li>From the factory the region is Brazil. Since 0.6 you can pick the amateur region (Brazil, Region 1, 2 or 3) in MENU 0 9 8, with a warning to confirm: only the table of amateur bands changes. There is no unlocked mode.</li>
 <li>Every transmission (PTT, repeater, CW, tones, APRS) is checked against the frequency it actually goes out on.</li>
 <li>Transmitting on service bands is a crime and gets in the way of people working emergencies. To transmit on the amateur bands you need the Anatel certificate and callsign.</li>
 <li>Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.</li>
@@ -91,6 +91,7 @@ wide: yes
 <h3>What changed most recently</h3>
 <p>Everything tested on a real radio is marked.</p>
 <ul class="mini-versoes">
+<li><b>0.6</b><span>Amateur region (Brazil by default)</span><span class="selo teste">computer and emulator</span></li>
 <li><b>0.5</b><span>Three slots, a better scan and three languages</span><span class="selo ok">tested on a radio</span></li>
 <li><b>0.4.1</b><span>Neutral firmware: nothing inside it belongs to any station</span><span class="selo ok">tested on a radio</span></li>
 <li><b>0.3.1</b><span>Fixes for the new look</span><span class="selo ok">on the radio</span></li>
@@ -100,7 +101,7 @@ wide: yes
 <div class="painel faq-curta" data-revelar>
 <p class="kicker">Questions</p>
 <h3>The ones we hear most</h3>
-<details><summary>Can transmit be unlocked on other bands?</summary><p>No. The lock is part of the firmware and no setting turns it off.</p></details>
+<details><summary>Can transmit be unlocked on other bands?</summary><p>No. The lock is part of the firmware and no setting turns it off. The amateur region (MENU 0 9 8) only switches the table of amateur bands; everyone operates within their own licence.</p></details>
 <details><summary>Will I lose my channels?</summary><p>No. Channels and settings stay on the radio, and the wizard makes a backup before any flashing.</p></details>
 <details><summary>Can I go back to the stock firmware?</summary><p>Yes. The same wizard flashes back the stock firmware for your radio type.</p></details>
 <a class="link-seta" href="manual/faq.html">All questions <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

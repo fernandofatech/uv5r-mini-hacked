@@ -10,7 +10,7 @@ Desde la v0.5 las pantallas del radio pueden estar en portugués (por defecto), 
 
 ## ¿Se puede habilitar la transmisión en otras bandas?
 
-No. El bloqueo es parte del firmware y no tiene menú, contraseña ni truco para desactivarlo. Es una decisión de seguridad: este firmware es para radioaficionados en Brasil.
+No. El bloqueo es parte del firmware y no tiene menú, contraseña ni truco para desactivarlo. Desde la 0.6 se puede elegir la **región de radioaficionado** (MENU 0 9 8: Brasil, que es el valor de fábrica, o Región 1, 2 o 3), pero toda región transmite solo en bandas de radioaficionado; solo cambia la tabla. Vea [la región](transmitir.html#regiao). Cada uno opera dentro de su propia licencia.
 
 ¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.
 
@@ -50,9 +50,9 @@ Es gratis. La licencia del proyecto original (MIT con Commons Clause) no permite
 
 Pruebe y cuente qué pasó en un [reporte en GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): modelo, tipo (NRF o NRFB), versión y el paso a paso. Vea [Créditos](../creditos.html).
 
-## ¿La 0.5 ya se probó en un radio? {#v05-segura}
+## ¿La 0.6 ya se probó en un radio? {#v06-segura}
 
-Aún no. La 0.5 pasó las pruebas de ordenador (bloqueo de transmisión, teclas y todos los textos en los tres idiomas) y el emulador. Lo que se probó en un radio de verdad llega hasta la 0.3.1; mira el [estado de las pruebas](../status.html). Puedes probar la 0.5 en el [simulador](../simulador.html) sin grabar nada.
+Aún no. La 0.6 pasó las pruebas de ordenador (el bloqueo en cada región: dentro acepta, fuera rechaza, bordes correctos) y el emulador. La 0.5 se probó en un radio de verdad; mira el [estado de las pruebas](../status.html). Si prefieres el camino probado, quédate en la 0.5 por ahora.
 
 ## ¿Cómo cambio el idioma de las pantallas? {#idioma}
 

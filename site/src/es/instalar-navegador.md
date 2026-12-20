@@ -57,7 +57,7 @@ Este asistente hace todo en su navegador, por el cable K1, sin instalar ningún 
 <input type="file" id="f-stock" accept=".ufw">
 </details>
 <ul id="l-checks" class="pequeno"></ul>
-<label class="marca-check"><input type="checkbox" id="c-risco"> <span>Entiendo que grabar firmware puede dejar el radio sin funcionar, que lo hago bajo mi propia cuenta, y que este firmware solo transmite en 144-148 y 430-440 MHz.</span></label>
+<label class="marca-check"><input type="checkbox" id="c-risco"> <span>Entiendo que grabar firmware puede dejar el radio sin funcionar, que lo hago bajo mi propia cuenta, y que este firmware solo transmite en bandas de radioaficionado (de fábrica, las de Brasil: 144-148 y 430-440 MHz), dentro de mi licencia.</span></label>
 <label class="marca-check"><input type="checkbox" id="c-tipo"> <span>Verifiqué el tipo de radio manteniendo 8 al encender, y es el que elegí arriba.</span></label>
 <p class="pequeno">¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.</p>
 <div class="combo">

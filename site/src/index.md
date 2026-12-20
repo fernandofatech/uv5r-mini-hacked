@@ -11,10 +11,10 @@ wide: yes
 <div class="hero-txt">
 <a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versão 0.5</b> testada num rádio de verdade</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>O UV-5R Mini <span class="grad">em português</span>, do jeito do radioamador</h1>
-<p class="lead">Telas novas, teclas mais simples e um menu com números fixos. Você instala pelo navegador, com backup antes, e o rádio só transmite nas faixas de radioamador do Brasil.</p>
+<p class="lead">Telas novas, teclas mais simples e um menu com números fixos. Você instala pelo navegador, com backup antes, e o rádio só transmite nas faixas de radioamador (Brasil de fábrica).</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar pelo navegador</a>
-<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.5.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
+<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis e aberto</li>
@@ -72,10 +72,10 @@ wide: yes
 <span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
 <div>
 <h2>Só transmite onde o radioamador pode</h2>
-<p><strong>O PTT só funciona nas faixas de radioamador do Brasil.</strong> Em qualquer outra frequência o rádio só escuta.</p>
+<p><strong>O PTT só funciona nas faixas de radioamador da região escolhida (Brasil de fábrica).</strong> Em qualquer outra frequência o rádio só escuta.</p>
 <div class="faixas-tx"><span>144 a 148 MHz</span><span>430 a 440 MHz</span><span class="rx">o resto: só recepção</span></div>
 <ul>
-<li>A região é fixa no Brasil. Não existe modo destravado nem menu escondido.</li>
+<li>De fábrica a região é o Brasil. Desde a 0.6 dá para escolher a região de radioamador (Brasil, Região 1, 2 ou 3) no MENU 0 9 8, com um aviso para confirmar: muda só a tabela de faixas de radioamador. Não existe modo destravado.</li>
 <li>Toda transmissão (PTT, repetidora, CW, tons, APRS) é conferida na frequência em que sai de verdade.</li>
 <li>Transmitir em faixa de serviço é crime e atrapalha quem trabalha em emergência. Para transmitir nas faixas de radioamador você precisa do certificado e do indicativo da Anatel.</li>
 </ul>
@@ -90,6 +90,7 @@ wide: yes
 <h3>O que mudou por último</h3>
 <p>Tudo o que foi testado num rádio de verdade está marcado.</p>
 <ul class="mini-versoes">
+<li><b>0.6</b><span>Região de radioamador (Brasil de fábrica)</span><span class="selo teste">computador e emulador</span></li>
 <li><b>0.5</b><span>Três lados, varredura melhor e três idiomas</span><span class="selo ok">testado num rádio</span></li>
 <li><b>0.4.1</b><span>Firmware neutro: nada dentro dele é de uma estação</span><span class="selo ok">testado num rádio</span></li>
 <li><b>0.3.1</b><span>Correções da cara nova</span><span class="selo ok">no rádio</span></li>
@@ -99,7 +100,7 @@ wide: yes
 <div class="painel faq-curta" data-revelar>
 <p class="kicker">Perguntas</p>
 <h3>As que mais aparecem</h3>
-<details><summary>Dá para liberar a transmissão em outras faixas?</summary><p>Não. A trava faz parte do firmware e não tem ajuste que a desligue.</p></details>
+<details><summary>Dá para liberar a transmissão em outras faixas?</summary><p>Não. A trava faz parte do firmware e não tem ajuste que a desligue. A região de radioamador (MENU 0 9 8) só troca a tabela de faixas de radioamador; cada um opera dentro da própria licença.</p></details>
 <details><summary>Perco os meus canais?</summary><p>Não. Canais e ajustes ficam no rádio, e o assistente faz o backup antes de qualquer gravação.</p></details>
 <details><summary>Posso voltar ao firmware de fábrica?</summary><p>Pode. O próprio assistente grava de volta o firmware de fábrica do seu tipo de rádio.</p></details>
 <a class="link-seta" href="manual/faq.html">Todas as perguntas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

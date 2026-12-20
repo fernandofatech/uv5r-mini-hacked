@@ -11,6 +11,7 @@ O que cada versão já passou. "Num rádio" quer dizer um UV-5R Mini **NRFB V0.0
 
 | Versão | Como foi testada |
 | --- | --- |
+| 0.6 | testada no computador e no emulador; ainda não num rádio |
 | 0.1, 0.2, 0.2.1, 0.3, 0.3.1, 0.5 | <span class="selo ok">sim, num rádio</span> |
 | 0.2.2, 0.4, 0.4.1 | <span class="selo ok">testado num rádio</span> |
 
@@ -25,7 +26,7 @@ O que cada versão já passou. "Num rádio" quer dizer um UV-5R Mini **NRFB V0.0
 
 ## CI {#ci}
 
-Cada envio para o ramo `hacked-br` compila o firmware e roda os testes de computador (trava de transmissão, teclas, textos nos três idiomas). Os selos abaixo vêm direto do GitHub Actions.
+Cada envio para o ramo `hacked-br` compila o firmware e roda os testes de computador (trava de transmissão em cada região de radioamador, teclas, textos nos três idiomas). Os selos abaixo vêm direto do GitHub Actions.
 
 <div class="selos-ci"><a href="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/hx-ci.yml"><img src="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/hx-ci.yml/badge.svg?branch=hacked-br" alt="HX CI" width="120" height="20" loading="lazy"></a><a href="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/build.yml"><img src="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/build.yml/badge.svg?branch=hacked-br" alt="Build" width="120" height="20" loading="lazy"></a><a href="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/guard.yml"><img src="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/guard.yml/badge.svg?branch=hacked-br" alt="Guard" width="120" height="20" loading="lazy"></a><a href="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/pages.yml"><img src="https://github.com/fernandofatech/uv5r-mini-hacked/actions/workflows/pages.yml/badge.svg?branch=hacked-br" alt="Pages" width="120" height="20" loading="lazy"></a></div>
 

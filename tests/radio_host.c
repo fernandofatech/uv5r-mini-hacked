@@ -687,12 +687,14 @@ int main(void)
 	} else
 		CHECK(!RADIO_ENABLE_TX, "TX at 145.52 MHz");
 
-	/* transmit guard */
+	/* transmit guard (Hacked Edition 0.6: in Region 2, edges included; BR is the default) */
 	gVfo.power = POWER_LOW;
+	CHECK(TXLOCK_Region() == REGION_BR, "BR by default");
+	TXLOCK_Set(TXL_HAM, REGION_US);
 	{
 		static const struct { uint32_t f; int ok; } T[] = {
-			{ 14400000u, 1 }, { 14552000u, 1 }, { 14799999u, 1 }, { 14800000u, 0 }, { 14399999u, 0 },
-			{ 42000000u, 1 }, { 44600000u, 1 }, { 45000000u, 0 }, { 46256250u, 0 }, { 12000000u, 0 },
+			{ 14400000u, 1 }, { 14552000u, 1 }, { 14800000u, 1 }, { 14801250u, 0 }, { 14399999u, 0 },
+			{ 42000000u, 1 }, { 44600000u, 1 }, { 45000000u, 1 }, { 45001250u, 0 }, { 46256250u, 0 }, { 12000000u, 0 },
 			{ 15600000u, 0 }, { 22300000u, 0 }, { 35000000u, 0 },
 		};
 		for (unsigned i = 0; i < sizeof T / sizeof T[0]; i++) {
@@ -742,8 +744,9 @@ int main(void)
 			{ TXL_HAM,       REGION_EU, 14700000u, true,  false, 0 },   /* 2 m ends at 146 in Europe */
 			{ TXL_HAM,       REGION_EU, 43500000u, true,  false, 1 },
 			{ TXL_HAM,       REGION_EU, 44600000u, true,  false, 0 },
-			{ TXL_HAM,       REGION_ITU, 14552000u, true, false, 1 },
-			{ TXL_HAM,       REGION_ITU, 42500000u, true, false, 0 },
+			{ TXL_HAM,       REGION_BR, 14552000u, true,  false, 1 },   /* 0.6: ITU is not a choice, BR is */
+			{ TXL_HAM,       REGION_BR, 42500000u, true,  false, 0 },
+			{ TXL_HAM,       REGION_AU, 42500000u, true,  false, 0 },   /* 0.6: Region 3 is 430-440 here */
 			{ TXL_LOCAL,     REGION_US, 46256250u, false, false, 1 },   /* GMRS 1 */
 			{ TXL_LOCAL,     REGION_US, 46272500u, false, false, 1 },   /* GMRS 22 */
 			{ TXL_LOCAL,     REGION_US, 46256000u, true,  true,  0 },   /* off channel */

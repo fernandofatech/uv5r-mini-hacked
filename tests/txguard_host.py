@@ -4,8 +4,9 @@ r"""The Hacked Edition's transmit rules, on the PC.
     python tests/txguard_host.py
 
 1. Builds and runs tests/txguard_host.c (src/radio/radio.c, txlock.c and txguard.c with tests/radio_host.c's stand-in
-   drivers) as the edition is built: REGION=4 (BR), ENABLE_TX_UNLOCK=0.
-2. Checks the build switches: features.mk has REGION 4 and no UNLOCKED, and FM broadcast transmit stays out even when
+   drivers) as the edition is built: REGION=0 (0.6: the amateur region chosen in the menu, BR by default),
+   ENABLE_TX_UNLOCK=0, no local service. Every region is checked: inside, outside and at the edges.
+2. Checks the build switches: features.mk has REGION 0 and no UNLOCKED, and FM broadcast transmit stays out even when
    make is asked for it.
 3. Checks the app interface: an app's BK4819_WriteRegister and BK4819_SetFrequency are the guards (modules.def, api.S),
    and the FMTX_* calls are the empty stubs that refuse. With a built image (build/fw/firmware-nrfb.elf or
@@ -44,7 +45,7 @@ def run_c():
             'store/channels.c', 'radio/tones.c', 'app/battery.c', 'radio/scan.c', 'radio/dualwatch.c', 'radio/vox.c',
             'radio/dtmfseq.c', 'radio/ax25.c', 'radio/brband.c', 'radio/morse.c']
     subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-DRADIO_ENABLE_TX=1', '-DKIND_NRFB',
-                    '-DTXLOCK_REGIONS=1', '-DTXLOCK_REGION=4', '-DTXLOCK_UNLOCK=0', '-DCHANNELS_HOST_TEST',
+                    '-DTXLOCK_REGIONS=1', '-DTXLOCK_REGION=0', '-DTXLOCK_UNLOCK=0', '-DCHANNELS_HOST_TEST',
                     '-I', os.path.join(ROOT, 'tests', 'stubs'), '-I', os.path.join(ROOT, 'tests'), '-I', SRC,
                     os.path.join(ROOT, 'tests', 'txguard_host.c')] + [os.path.join(SRC, s) for s in srcs] +
                    ['-o', exe], check=True)
@@ -67,13 +68,16 @@ def make_var(name, *args):
 
 def switches():
     fm = open(os.path.join(ROOT, 'features.mk')).read()
-    check(re.search(r'^REGION\s*\?=\s*4\b', fm, re.M), 'features.mk: REGION ?= 4 (BR)')
+    check(re.search(r'^REGION\s*\?=\s*0\b', fm, re.M), 'features.mk: REGION ?= 0 (amateur region in the menu)')
+    tl = open(os.path.join(SRC, 'radio', 'txlock.h')).read()
+    check(re.search(r'#define TXLOCK_LOCAL 0\b', tl) is not None, 'txlock.h: no local service (TXLOCK_LOCAL 0)')
+    check(re.search(r'#define REGION_DEFAULT REGION_BR\b', tl) is not None, 'txlock.h: BR by default')
     check(re.search(r'^ENABLE_TX_UNLOCK\s*\?=\s*0\b', fm, re.M), 'features.mk: ENABLE_TX_UNLOCK ?= 0')
     check(re.search(r'^override ENABLE_APP_FMTX := 0\s*$', fm, re.M), 'features.mk: FM transmit forced off')
     check(not re.search(r'^ENABLE_APP_FMTX\s*\?=', fm, re.M), 'features.mk: no FM transmit switch')
     flags = make_var('FEATURE_FLAGS', 'ENABLE_APP_FMTX=1') or ''
     check('-DAPP_FMTX_ENABLE=0' in flags, 'make ENABLE_APP_FMTX=1 still builds without FM transmit')
-    check('-DTXLOCK_REGION=4' in flags and '-DTXLOCK_UNLOCK=0' in flags, 'the default build is BR without UNLOCKED')
+    check('-DTXLOCK_REGION=0' in flags and '-DTXLOCK_UNLOCK=0' in flags, 'the default build: region in the menu, no UNLOCKED')
     fw = make_var('FW_SRC', 'ENABLE_APP_FMTX=1') or ''
     check('fmtx.c' not in fw, 'fmtx.c is never built')
 

@@ -1358,6 +1358,7 @@ static int8_t  s_menu_sec = PG_QUICK;    /* Hacked Edition 0.4: the page open (P
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
 static bool    s_menu_rst;               /* BATT RESET asks: MENU does it */
+static bool    s_reg_ask;                /* Hacked Edition 0.6: a new REGION waits on its warning: MENU sets it */
 
 /* Hacked Edition: the APPS page in groups (Radio, Scan, Listen, Tools, System), each app's group by its id
  * (module/modules.def keeps ids for ever; apps repo ids included). An id not listed is a tool. The menu ids stay
@@ -1963,7 +1964,12 @@ static const char *menu_value(int i, char *b)
 		}
 		return UI_FormatFreq(b, gVfo.freq);
 	case M_ABOUT:   return VERSION_Show();
-	case M_REGION:  return TXLOCK_RegionName(TXLOCK_Region());
+	case M_REGION: {                     /* Hacked Edition 0.6: the amateur region, or the one being picked */
+		static const char *const N[REGION_COUNT] = { "ITU", "R2 AMERICAS", "R1 EUROPE/AFRICA", "R3 ASIA/OCEANIA",
+		                                             "BRAZIL" };
+		int r = s_menu_edit && s_menu_sel == M_REGION ? s_ch_pick : (int)TXLOCK_Region();
+		return r >= 0 && r < REGION_COUNT ? N[r] : "?";
+	}
 	case M_TXLOCK:  return TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region());
 	case M_PCINST:  return gUpdAuto >= 2u ? "APPS+SYS" : gUpdAuto ? "APPS" : "ASK";
 	case M_BATRST: {                     /* the voltage that reads 100 % now: "FULL 8.2V" */
@@ -2137,11 +2143,13 @@ static void menu_change(int i, int dir)
 			vfo_retune(f);
 		break;
 	}
-	case M_REGION:                       /* fixed by the build: no change */
-		if (TXLOCK_RegionFixed())
+	case M_REGION:                       /* Hacked Edition 0.6: only picked here; MENU and its warning set it */
+		if (TXLOCK_RegionFixed() || !s_menu_edit || s_menu_sel != M_REGION)
 			RADIO_Beep(400, 120);
-		else
-			TXLOCK_Set(TXLOCK_Mode(), (Region_t)((TXLOCK_Region() + REGION_COUNT + dir) % REGION_COUNT));
+		else {
+			s_reg_ask = false;
+			s_ch_pick = (int)TXLOCK_NextRegion((Region_t)s_ch_pick, dir);
+		}
 		return;
 	case M_TXLOCK: {                     /* the next mode this build and region have */
 		int m = TXLOCK_Mode();
@@ -2308,7 +2316,7 @@ static void draw_menu(void)
 		m.name[r] = menu_name(id);
 		if (row < 10 && (row < 9 || pg == PG_QUICK))
 			m.num[r] = (uint8_t)UI_MENU_DIGIT(km_digit_of(pg, row));
-		m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST || id == M_BATRST;
+		m.hidden[r] = id == M_TXLOCK || id == M_PCINST || id == M_BATRST;   /* 0.6: REGION is a normal row */
 		if (KM_IS_PAGE(id))
 			m.right[r] = ">";
 		else if (KM_PAGES[pg].kind == PK_APPS)   /* Hacked Edition: each app's group at the right */
@@ -2349,6 +2357,10 @@ static void draw_menu(void)
 		m.value = "DELETE?";
 		m.note = "MENU YES   EXIT NO";
 		m.warn = true;
+	} else if (s_reg_ask) {              /* Hacked Edition 0.6: the warning before a new region */
+		m.value = "OPERE SO DENTRO";
+		m.note = "DA SUA LICENCA";
+		m.warn = true;
 	} else if (s_menu_say) {
 		m.value = s_menu_say;
 		m.note = 0;
@@ -2358,7 +2370,7 @@ static void draw_menu(void)
 		bool own = naming() || s_menu_sel == M_NAME || (s_menu_sel == M_CALL && s_call[0]) || (s_menu_sel == M_PRIO && s_hx.prio_ch)
 		           || (s_menu_sel == M_CHNAME && (m.value == s_ch_name || m.value == s_name_buf))
 		           || (s_menu_sel == M_ZONE && s_zones && s_mr && zone_of(s_active));
-		if (s_menu_rst || s_menu_del || s_menu_say || !own)
+		if (s_menu_rst || s_menu_del || s_reg_ask || s_menu_say || !own)
 			m.value = LANG_Pt(m.value);
 	}
 	if (naming())
@@ -2397,7 +2409,7 @@ static void go(Screen_t s)
 		s_menu_sec = PG_QUICK;           /* the menu opens at the quick settings */
 		s_menu_sel = M_SQL;
 	}
-	s_menu_del = s_menu_rst = false;
+	s_menu_del = s_menu_rst = s_reg_ask = false;
 	s_menu_say = 0;
 	s_screen = s;
 	s_redraw = true;
@@ -3921,6 +3933,30 @@ static void menu_enter(void)
 		PRIO_Reset();
 		hx_save();
 		return;
+	case M_REGION:                       /* 0.6: MENU, UP/DOWN to the region, MENU, MENU again on the warning */
+		if (TXLOCK_RegionFixed()) {
+			RADIO_Beep(400, 120);
+			return;
+		}
+		if (!s_menu_edit) {
+			s_ch_pick = (int)TXLOCK_Region();
+			s_reg_ask = false;
+			s_menu_edit = 1;
+			return;
+		}
+		if (!s_reg_ask && s_ch_pick != (int)TXLOCK_Region()) {
+			s_reg_ask = true;                /* "OPERE SO DENTRO DA SUA LICENCA": MENU sets it, EXIT keeps the old */
+			return;
+		}
+		if (s_reg_ask) {
+			TXLOCK_Set(TXLOCK_Mode(), (Region_t)s_ch_pick);
+#if SETTINGS_ENABLE_SAVE
+			save_soon();
+#endif
+		}
+		s_reg_ask = false;
+		s_menu_edit = 0;
+		return;
 	case M_CALL:                         /* 0.5: CW ID's callsign, typed as a name is; empty: no CW ID */
 #if SETTINGS_ENABLE_SAVE
 		if (!s_xf_ok) {
@@ -4218,6 +4254,7 @@ static void key_menu(KEY_Code_t k)
 				TEXT_End();
 			s_menu_edit = 0;                 /* a name or typed frequency being edited is dropped */
 			s_freq_n = 0;
+			s_reg_ask = false;               /* 0.6: a region not confirmed is not set */
 		} else {
 			menu_up();
 			if (s_screen != SCREEN_MENU)
@@ -5076,7 +5113,7 @@ void APP_Init(void)
 	if (hidden_menu) {
 		s_menu_hidden = true;
 		s_menu_sec = PG_G9;                  /* SISTEMA (MENU 0 9), at the first hidden item */
-		s_menu_sel = M_REGION;
+		s_menu_sel = M_TXLOCK;
 		s_menu_edit = 0;
 		s_wait_release = true;               /* the = still held is not a press */
 		go(SCREEN_MENU);
@@ -7045,8 +7082,8 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 		return SETTINGS_ENABLE_SAVE && s_xf_ok;
 	case M_CHNAME: case M_SCANADD:       /* the channel the radio is on */
 		return SETTINGS_ENABLE_SAVE && s_xf_ok && s_mr && s_ch >= 0;
-	case M_REGION:
-		return !TXLOCK_RegionFixed();
+	case M_REGION:                       /* 0.6: on the radio only, where its warning is shown */
+		return false;
 	default:
 		return true;
 	}

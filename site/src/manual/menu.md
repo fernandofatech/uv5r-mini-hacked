@@ -136,12 +136,14 @@ Essas três páginas listam o que está instalado no seu rádio: os apps de escu
 | 0 9 4 | tarefas (apps abertos em segundo plano) |
 | 0 9 5 | correção de AM |
 | 0 9 6 | SOBRE: edição, versão, build, tipo do rádio e créditos. <kbd>1</kbd> abre INFO SISTEMA |
+| 0 9 7 | idioma das telas |
+| 0 9 8 | REGIÃO de radioamador (0.6): BRASIL de fábrica, R1, R2 ou R3. Pede confirmação: `OPERE SO DENTRO DA SUA LICENCA`. Veja [a região](transmitir.html#regiao) |
 
 <figure><img class="tela" src="../img/telas/v04_menu_grupo_9.png" alt="Grupo SISTEMA" width="240"><figcaption>MENU 0 9</figcaption></figure>
 
 ## Itens ocultos
 
-Ligando o rádio com <kbd>=</kbd> segurado, o fim de SISTEMA ganha os itens ocultos: região, trava de transmissão, instalação pelo PC e bateria. Na Hacked Edition a região é fixa no Brasil e nenhum desses itens libera transmissão fora de 144-148 e 430-440 MHz.
+Ligando o rádio com <kbd>=</kbd> segurado, o fim de SISTEMA ganha os itens ocultos: trava de transmissão, instalação pelo PC e bateria. Desde a 0.6 a região de radioamador não é mais oculta: é o MENU 0 9 8. Nenhum desses itens libera transmissão fora das faixas de radioamador da região escolhida.
 
 ## Para quem usa o link de ajustes pelo PC
 

@@ -78,7 +78,7 @@ Además de las que vienen en el firmware, la comunidad del proyecto original man
 3. Conecte, elija las apps y mande instalar.
 4. Presione **MENU en el radio** cuando lo pida.
 
-Desde la terminal, `tools/radio_update.py shelf` hace lo mismo. Toda app pasa por el mismo bloqueo de transmisión: ninguna puede transmitir fuera de 144-148 y 430-440 MHz.
+Desde la terminal, `tools/radio_update.py shelf` hace lo mismo. Toda app pasa por el mismo bloqueo de transmisión: ninguna puede transmitir fuera de las bandas de radioaficionado de la región elegida, y ninguna app puede cambiar la región.
 
 ## App inicial
 

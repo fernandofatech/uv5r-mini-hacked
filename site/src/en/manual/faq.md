@@ -10,7 +10,7 @@ Since v0.5 the radio's screens can be shown in Portuguese (the default), English
 
 ## Can transmit be unlocked on other bands?
 
-No. The lock is part of the firmware and there is no menu, password or trick to turn it off. It is a safety choice: this firmware is for radio amateurs in Brazil. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.
+No. The lock is part of the firmware and there is no menu, password or trick to turn it off. Since 0.6 you can pick the **amateur region** (MENU 0 9 8: Brazil, the default, or Region 1, 2 or 3), but every region transmits only on amateur bands; only the table changes. See [the region](transmitir.html#regiao). Everyone operates within their own licence.
 
 ## Do I need a license?
 
@@ -48,9 +48,9 @@ It is free. The original project's license (MIT with Commons Clause) does not al
 
 Test it and tell what happened in a [report on GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): model, type (NRF or NRFB), version and the steps. See [Credits](../creditos.html).
 
-## Has 0.5 been tested on a radio? {#v05-segura}
+## Has 0.6 been tested on a radio? {#v06-segura}
 
-Not yet. 0.5 passed the computer tests (transmit lock, keys and every text in the three languages) and the emulator. What was tested on a real radio goes up to 0.3.1; see the [test status](../status.html). You can try 0.5 in the [simulator](../simulador.html) without flashing anything.
+Not yet. 0.6 passed the computer tests (the lock in every region: inside accepted, outside refused, edges right) and the emulator. 0.5 was tested on a real radio; see the [test status](../status.html). If you prefer the tested path, stay on 0.5 for now.
 
 ## How do I change the screen language? {#idioma}
 

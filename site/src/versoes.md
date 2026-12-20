@@ -8,10 +8,11 @@ layout: timeline
 ---
 # Versões
 
-Os arquivos de cada versão ficam na [página de versões do GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/releases). A trava de transmissão (só 144-148 e 430-440 MHz) é a mesma em todas.
+Os arquivos de cada versão ficam na [página de versões do GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/releases). Todas transmitem só em faixas de radioamador. Até a 0.5 a região era fixa no Brasil (144-148 e 430-440 MHz); desde a 0.6 dá para escolher a região de radioamador, com o Brasil de padrão. Cada um opera dentro da própria licença.
 
 | Versão | Data | Nome | Testada num rádio? |
 | --- | --- | --- | --- |
+| [0.6](#v0-6) | 20/12/2026 | Região de radioamador | <span class="selo teste">testada no computador e no emulador</span> |
 | [0.5](#v0-5) | 19/12/2026 | Três lados e três idiomas | <span class="selo ok">testado num rádio</span> |
 | [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo ok">testado num rádio (dentro da 0.5)</span> |
 | [0.4](#v0-4) | 19/12/2026 | Teclas novas | <span class="selo ok">testado num rádio (dentro da 0.5)</span> |
@@ -23,6 +24,20 @@ Os arquivos de cada versão ficam na [página de versões do GitHub](https://git
 | [0.1](#v0-1) | 18/12/2026 | Base segura | <span class="selo ok">sim</span> |
 
 Todos os testes num rádio foram feitos num único UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.6: região de radioamador {#v0-6}
+
+Testada no computador e no emulador, **ainda não gravada num rádio**. Canais e ajustes passam pela atualização; um rádio que vem da 0.5 fica no Brasil.
+
+- **REGIÃO** (MENU 0 9 8): BRASIL (padrão, 144-148 e 430-440 MHz), R1 EUROPA/AFRICA (144-146 e 430-440), R2 AMERICAS (144-148 e 420-450), R3 ASIA/OCEANIA (144-148 e 430-440).
+- A trava não sai: o TX continua só em faixas de radioamador, só muda a tabela. A recepção continua livre.
+- Trocar pede confirmação: `OPERE SO DENTRO DA SUA LICENCA`, MENU confirma e EXIT desiste. Nem os apps nem o link do PC trocam a região.
+- O motivo de recusa do PTT agora fala da "região escolhida".
+- Testes: a trava em cada região (dentro aceita, fora recusa, bordas e varredura de 18 a 1300 MHz) e o menu da região no emulador.
+
+Tudo explicado em [Novidades da 0.6](manual/novidades-0-6.html) e em [Transmitir](manual/transmitir.html#regiao).
+
+Arquivo: `uv5r-mini-hacked-edition-v0.6.0-nrfb.bin` (rádios NRFB V0.04 e V0.05), na [versão hx-v0.6.0](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.0).
 
 ## 0.5: três lados e três idiomas {#v0-5}
 

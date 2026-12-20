@@ -6,11 +6,13 @@ typedef struct { uint32_t lo, hi; } Range_t;
 /* Amateur bands this radio can transmit on (2 m and 70 cm), by region. ITU: the part common to regions 1-3. */
 static const Range_t HAM_ITU[] = { { 14400000u, 14600000u }, { 43000000u, 44000000u } };
 #if TXLOCK_REGIONS
-static const Range_t HAM_US[] = { { 14400000u, 14800000u }, { 42000000u, 45000000u } };   /* FCC part 97 */
-static const Range_t HAM_EU[] = { { 14400000u, 14600000u }, { 43000000u, 44000000u } };   /* CEPT, UK */
-static const Range_t HAM_AU[] = { { 14400000u, 14800000u }, { 42000000u, 45000000u } };   /* ACMA LCD */
-/* Hacked Edition: the Brazilian amateur bands this radio can transmit on (Anatel), 2 m and 70 cm, the same table
- * as the UV-32 Hacked Edition. Everything else the radio hears is receive only. */
+/* Hacked Edition 0.6: the amateur bands of each region that this radio can transmit on, edges included. The lock is
+ * the same for all: only the table changes. 50-54 and 222-225 MHz are amateur bands too, but this radio has no
+ * transmit path there (radio.c refuses BAND_220 and everything under 136 MHz has no PA calibration of its own). */
+static const Range_t HAM_R2[] = { { 14400000u, 14800001u }, { 42000000u, 45000001u } };   /* Region 2: Americas */
+static const Range_t HAM_R1[] = { { 14400000u, 14600001u }, { 43000000u, 44000001u } };   /* Region 1: Europe, Africa */
+/* Brazil (Anatel), the default, and Region 3 (Asia, Oceania): 2 m and 70 cm, the same table as the UV-32 Hacked
+ * Edition. Everything else the radio hears is receive only. */
 static const Range_t HAM_BR[] = { { 14400000u, 14800001u }, { 43000000u, 44000001u } };
 #endif
 
@@ -30,7 +32,7 @@ bool TXLOCK_Available(TxLock_t mode, Region_t region)
 		return true;
 	case TXL_LOCAL:
 	case TXL_HAM_LOCAL:
-		return TXLOCK_REGIONS && region != REGION_ITU && region != REGION_BR && region < REGION_COUNT;
+		return TXLOCK_LOCAL && TXLOCK_REGIONS && region != REGION_ITU && region != REGION_BR && region < REGION_COUNT;
 	case TXL_UNLOCKED:
 		return TXLOCK_UNLOCK != 0;
 	default:
@@ -44,7 +46,7 @@ void TXLOCK_Set(TxLock_t mode, Region_t region)
 		region = REGION_ITU;
 	else if (TXLOCK_REGION)
 		region = (Region_t)TXLOCK_REGION;
-	else if (region >= REGION_COUNT)
+	else if (region >= REGION_COUNT || region == REGION_ITU)   /* ITU is the build without regions */
 		region = REGION_DEFAULT;
 	s_region = region;
 	s_mode = mode < TXL_COUNT && TXLOCK_Available(mode, region) ? mode : TXL_HAM;
@@ -55,8 +57,18 @@ Region_t TXLOCK_Region(void) { return s_region; }
 
 const char *TXLOCK_RegionName(Region_t region)
 {
-	static const char *const N[REGION_COUNT] = { "ITU", "US", "EU/UK", "AU", "BR" };
+	static const char *const N[REGION_COUNT] = { "ITU", "R2", "R1", "R3", "BR" };   /* Hacked Edition 0.6 */
 	return region < REGION_COUNT ? N[region] : "?";
+}
+
+Region_t TXLOCK_NextRegion(Region_t r, int dir)
+{
+	static const uint8_t ORDER[4] = { REGION_BR, REGION_EU, REGION_US, REGION_AU };
+	unsigned i = 0;
+
+	while (i < 4 && ORDER[i] != r)
+		i++;
+	return i == 4 ? REGION_DEFAULT : (Region_t)ORDER[(i + (dir < 0 ? 3u : 1u)) % 4u];
 }
 
 /* the region's local service, for names and messages */
@@ -100,9 +112,9 @@ static bool ham(uint32_t f)
 {
 #if TXLOCK_REGIONS
 	switch (s_region) {
-	case REGION_US: return in(HAM_US, 2, f);
-	case REGION_EU: return in(HAM_EU, 2, f);
-	case REGION_AU: return in(HAM_AU, 2, f);
+	case REGION_US: return in(HAM_R2, 2, f);
+	case REGION_EU: return in(HAM_R1, 2, f);
+	case REGION_AU:
 	case REGION_BR: return in(HAM_BR, 2, f);
 	default:        break;
 	}
@@ -110,7 +122,7 @@ static bool ham(uint32_t f)
 	return in(HAM_ITU, 2, f);
 }
 
-#if TXLOCK_REGIONS
+#if TXLOCK_REGIONS && TXLOCK_LOCAL
 /* The channel number (0-based) of f on a grid of count channels from base, step apart; or -1. */
 static int grid(uint32_t f, uint32_t base, uint32_t step, int count)
 {
@@ -169,7 +181,7 @@ const char *TXLOCK_Check(uint32_t f, bool low_power, bool narrow)
 		return "SEM TX: TRAVADO";
 	case TXL_HAM:
 		return ham(f) ? 0 : "SEM TX: FORA DA FAIXA";
-#if TXLOCK_REGIONS
+#if TXLOCK_REGIONS && TXLOCK_LOCAL
 	case TXL_LOCAL:
 	case TXL_HAM_LOCAL: {
 		const char *why;

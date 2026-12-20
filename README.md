@@ -7,16 +7,19 @@ Hacked Edition by PU2TQF.
 **Sitio (español):** manual, instalación desde el navegador y versiones en <https://mini.moretes.com/es/>.
 
 **Português.** Firmware aberto para o Baofeng UV-5R Mini, ajustado para o radioamadorismo no Brasil: transmite só
-em 144-148 e 430-440 MHz, recebe tudo o que o rádio escuta. Desde a 0.5 a tela fala português (o padrão), inglês ou
+em faixas de radioamador (de fábrica as do Brasil, 144-148 e 430-440 MHz; desde a 0.6 dá para escolher a região de
+radioamador em MENU 0 9 8), recebe tudo o que o rádio escuta. Desde a 0.5 a tela fala português (o padrão), inglês ou
 espanhol: MENU 0 9 7. Detalhes de cada versão abaixo, em inglês; o mapa de teclas está em
 [docs/teclas-v0.4.md](docs/teclas-v0.4.md).
 
 **English.** An open firmware for the Baofeng UV-5R Mini, set up for amateur radio in Brazil: it transmits only on
-144-148 and 430-440 MHz and receives everything the radio can hear. Since 0.5 the screens are in Portuguese (the
+amateur bands (Brazil's by default, 144-148 and 430-440 MHz; since 0.6 the amateur region is chosen in MENU 0 9 8) and
+receives everything the radio can hear. Since 0.5 the screens are in Portuguese (the
 default), English or Spanish: MENU 0 9 7. What each version brings is below.
 
 **Español.** Un firmware abierto para el Baofeng UV-5R Mini, preparado para la radioafición en Brasil: transmite
-solo en 144-148 y 430-440 MHz y recibe todo lo que el radio escucha. Desde la 0.5 la pantalla está en portugués (por
+solo en bandas de radioaficionado (de fábrica las de Brasil, 144-148 y 430-440 MHz; desde la 0.6 la región de
+radioaficionado se elige en MENU 0 9 8) y recibe todo lo que el radio escucha. Desde la 0.5 la pantalla está en portugués (por
 defecto), inglés o español: MENU 0 9 7. Lo que trae cada versión está abajo, en inglés.
 
 ## About this fork
@@ -28,9 +31,11 @@ may not sell it, and anything you share from it must credit Open UV-5R Mini and 
 
 What this fork changes, on top of upstream:
 
-- **Transmit only on the Brazilian amateur bands, 144-148 MHz and 430-440 MHz.** The region is fixed to BR in the
-  build (`REGION=4`), there is no UNLOCKED mode and no local service (GMRS, PMR446, UHF CB). Receive is unchanged:
-  everything the radio can hear.
+- **Transmit only on amateur bands.** By default Brazil's, 144-148 MHz and 430-440 MHz. Since 0.6 the AMATEUR region is
+  chosen in MENU 0 9 8 (`REGION=0`), with a warning to confirm ("operate only within your licence"): BR, R1 (144-146,
+  430-440), R2 (144-148, 420-450) or R3 (144-148, 430-440). The lock stays, only the table changes. There is no UNLOCKED
+  mode and no local service (GMRS, PMR446, UHF CB; `TXLOCK_LOCAL 0`). Receive is unchanged: everything the radio can
+  hear.
 - **No FM broadcast transmitter.** It is forced off in `features.mk`, whatever make is given.
 - **Apps cannot get around it.** The raw BK4819 calls of the app interface go through guards
   ([src/radio/txguard.h](src/radio/txguard.h)): no app can turn the PA on, put the chip in transmit, or move the

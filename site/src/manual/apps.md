@@ -78,7 +78,7 @@ Além dos que vêm no firmware, a comunidade do projeto original mantém dezenas
 3. Conecte, escolha os apps e mande instalar.
 4. Aperte **MENU no rádio** quando ele pedir.
 
-Pelo terminal, `tools/radio_update.py shelf` faz o mesmo. Todo app passa pela mesma trava de transmissão: nenhum consegue transmitir fora de 144-148 e 430-440 MHz.
+Pelo terminal, `tools/radio_update.py shelf` faz o mesmo. Todo app passa pela mesma trava de transmissão: nenhum consegue transmitir fora das faixas de radioamador da região escolhida, e nenhum app pode trocar a região.
 
 ## App inicial
 

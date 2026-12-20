@@ -48,7 +48,8 @@ enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD,
 #define M_CALL     (M_ABOUT + 2)         /* 0.5: CW ID's callsign (typed as RADIO NAME is) */
 #define M_NORMAL   (M_ABOUT + 3)         /* the normal menu: items 1..M_NORMAL */
 /* Hidden items: shown only when the radio was switched on with = held (the update mode's key without PTT-A), which
- * opens the menu at the first of them. They go again when the menu is left. */
+ * opens the menu at the first of them. They go again when the menu is left. Hacked Edition 0.6: REGION (the amateur
+ * region, set with a warning to confirm) is a normal row of SISTEMA, just before them. */
 #define M_REGION   M_NORMAL
 #define M_TXLOCK   (M_NORMAL + 1)
 #define M_PCINST   (M_NORMAL + 2)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
@@ -70,7 +71,7 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(36), SI(0), SI(35), 
                                    M_KEYTEST,
 #endif
                                    SI(40), SI(46), SI(47), SI(49), M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
-#define HIDDEN_N 4                       /* the hidden items at the end of SEC_SYS (and of the SISTEMA page) */
+#define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS (and of the SISTEMA page); 0.6: REGION is shown */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
 /* ------------------------------------------------------------------------------------------- the 0.4 menu */

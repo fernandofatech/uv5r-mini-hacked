@@ -42,9 +42,9 @@ DRIVER = r'''
 int main(void)
 {
 	char p[8];
-	printf("ids KEY_EQUALS=%u KEY_HASH=%u KEY_STAR=%u KEY_LAMP=%u KEY_MENU=%u KEY_AB=%u KEY_VM=%u M_BTNMAP=%u M_APP0=%u ACT0=%u PAGE0=%u PG_COUNT=%u PG_QUICK=%u PG_MAP=%u PG_G9=%u M_REGION=%u\n",
+	printf("ids KEY_EQUALS=%u KEY_HASH=%u KEY_STAR=%u KEY_LAMP=%u KEY_MENU=%u KEY_AB=%u KEY_VM=%u M_BTNMAP=%u M_APP0=%u ACT0=%u PAGE0=%u PG_COUNT=%u PG_QUICK=%u PG_MAP=%u PG_G9=%u M_REGION=%u M_TXLOCK=%u\n",
 	       KEY_EQUALS, KEY_HASH, KEY_STAR, KEY_LAMP, KEY_MENU, KEY_AB, KEY_VM, M_BTNMAP, M_APP0, KM_ACT0, KM_PAGE0,
-	       PG_COUNT, PG_QUICK, PG_MAP, PG_G9, M_REGION);
+	       PG_COUNT, PG_QUICK, PG_MAP, PG_G9, M_REGION, M_TXLOCK);
 	for (int d = 0; d <= 9; d++)
 		for (unsigned k = 0; k < 0x40u; k++)
 			if (KEY_Digit((KEY_Code_t)k) == d)
@@ -171,7 +171,9 @@ def one(keytest):
                 continue
             check(it in on_pages, tag + '%s row %d is on a page of the 0.4 menu' % (sec, it))
     g9 = pages[ids['PG_G9']]
-    check(g9['hidden'] == 4 and g9['rows'][-4] == ids['M_REGION'], tag + 'the hidden rows are the last of SISTEMA')
+    # 0.6: REGION (the amateur region, with its warning) is a normal row just before the three hidden ones
+    check(g9['hidden'] == 3 and g9['rows'][-3] == ids['M_TXLOCK'] and g9['rows'][-4] == ids['M_REGION'],
+          tag + 'the hidden rows are the last of SISTEMA, REGION just before them')
 
     # the help names every held digit
     help_main = re.search(r'^helpmain\|(.*)', out, re.M | re.S).group(1)

@@ -150,12 +150,14 @@ System.
 | 0 9 4 | tasks (apps open in the background) |
 | 0 9 5 | AM correction |
 | 0 9 6 | `SOBRE` (about): edition, version, build, radio type and credits. <kbd>1</kbd> opens `INFO SISTEMA` (system info) |
+| 0 9 7 | screen language |
+| 0 9 8 | `REGIAO`, the amateur region (0.6): `BRASIL` by default, R1, R2 or R3. Asks to confirm: `OPERE SO DENTRO DA SUA LICENCA`. See [the region](transmitir.html#regiao) |
 
 <figure><img class="tela" src="../img/telas/v04_menu_grupo_9.png" alt="SISTEMA group" width="240"><figcaption>MENU 0 9</figcaption></figure>
 
 ## Hidden items
 
-If you power on the radio with <kbd>=</kbd> held, the end of `SISTEMA` gets the hidden items: region, transmit lock, PC install and battery. In the Hacked Edition the region is fixed to Brazil and none of these items enables transmitting outside 144-148 and 430-440 MHz. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.
+If you power on the radio with <kbd>=</kbd> held, the end of `SISTEMA` gets the hidden items: transmit lock, PC install and battery. Since 0.6 the amateur region is no longer hidden: it is MENU 0 9 8. None of these items enables transmitting outside the amateur bands of the region chosen. Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.
 
 ## If you use the settings link from the PC
 

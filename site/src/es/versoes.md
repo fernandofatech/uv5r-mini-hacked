@@ -8,10 +8,11 @@ layout: timeline
 ---
 # Versiones
 
-Los archivos de cada versión están en la [página de versiones de GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/releases). El bloqueo de transmisión (solo 144-148 y 430-440 MHz) es el mismo en todas. ¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.
+Los archivos de cada versión están en la [página de versiones de GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/releases). Todas transmiten solo en bandas de radioaficionado. Hasta la 0.5 la región era fija en Brasil (144-148 y 430-440 MHz); desde la 0.6 se puede elegir la región de radioaficionado, con Brasil por defecto. Cada uno opera dentro de su propia licencia. ¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.
 
 | Versión | Fecha | Nombre | ¿Probada en un radio? |
 | --- | --- | --- | --- |
+| [0.6](#v0-6) | 20/12/2026 | Región de radioaficionado | <span class="selo teste">probada en el ordenador y en el emulador</span> |
 | [0.5](#v0-5) | 19/12/2026 | Tres lados y tres idiomas | <span class="selo ok">probado en un radio</span> |
 | [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo ok">probado en un radio (dentro de la 0.5)</span> |
 | [0.4](#v0-4) | 19/12/2026 | Teclas nuevas | <span class="selo ok">probado en un radio (dentro de la 0.5)</span> |
@@ -23,6 +24,20 @@ Los archivos de cada versión están en la [página de versiones de GitHub](http
 | [0.1](#v0-1) | 18/12/2026 | Base segura | <span class="selo ok">sí</span> |
 
 Todas las pruebas en un radio se hicieron en un único UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.6: región de radioaficionado {#v0-6}
+
+Probada en el ordenador y en el emulador, **aún no grabada en un radio**. Canales y ajustes pasan la actualización; un radio que viene de la 0.5 queda en Brasil.
+
+- **REGIÓN** (MENU 0 9 8): `BRASIL` (por defecto, 144-148 y 430-440 MHz), `R1 EUROPA/AFRICA` (144-146 y 430-440), `R2 AMERICAS` (144-148 y 420-450), `R3 ASIA/OCEANIA` (144-148 y 430-440).
+- El bloqueo no se quita: el TX sigue solo en bandas de radioaficionado, solo cambia la tabla. La recepción sigue libre.
+- Cambiarla pide confirmación: `OPERE SO DENTRO DA SUA LICENCA`; MENU confirma, EXIT desiste. Ni las apps ni el enlace del PC cambian la región.
+- El motivo de rechazo del PTT ahora habla de "la región elegida".
+- Pruebas: el bloqueo en cada región (dentro acepta, fuera rechaza, bordes y un barrido de 18 a 1300 MHz) y el menú de la región en el emulador.
+
+Todo explicado en [Novedades de la 0.6](manual/novidades-0-6.html) y en [Transmitir](manual/transmitir.html#regiao).
+
+Archivo: `uv5r-mini-hacked-edition-v0.6.0-nrfb.bin` (radios NRFB V0.04 y V0.05), en la [versión hx-v0.6.0](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.0).
 
 ## 0.5: tres lados y tres idiomas {#v0-5}
 

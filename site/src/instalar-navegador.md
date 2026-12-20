@@ -57,7 +57,7 @@ Este assistente faz tudo no seu navegador, pelo cabo K1, sem instalar programa n
 <input type="file" id="f-stock" accept=".ufw">
 </details>
 <ul id="l-checks" class="pequeno"></ul>
-<label class="marca-check"><input type="checkbox" id="c-risco"> <span>Entendo que gravar firmware pode deixar o rádio sem funcionar, que faço isso por minha conta, e que este firmware só transmite em 144-148 e 430-440 MHz.</span></label>
+<label class="marca-check"><input type="checkbox" id="c-risco"> <span>Entendo que gravar firmware pode deixar o rádio sem funcionar, que faço isso por minha conta, e que este firmware só transmite em faixas de radioamador (de fábrica, as do Brasil: 144-148 e 430-440 MHz), dentro da minha licença.</span></label>
 <label class="marca-check"><input type="checkbox" id="c-tipo"> <span>Conferi o tipo do rádio segurando 8 ao ligar, e ele é o que escolhi acima.</span></label>
 <div class="combo">
 <svg viewBox="0 0 150 230" role="img" aria-label="Rádio visto de frente: segure PTT-A e a tecla = na lateral esquerda e gire o botão de liga no alto">

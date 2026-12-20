@@ -11,6 +11,7 @@ Lo que cada versión ya pasó. "En un radio" quiere decir un UV-5R Mini **NRFB V
 
 | Versión | Cómo se probó |
 | --- | --- |
+| 0.6 | probada en el ordenador y en el emulador; aún no en un radio |
 | 0.1, 0.2, 0.2.1, 0.3, 0.3.1, 0.5 | <span class="selo ok">sí, en un radio</span> |
 | 0.2.2, 0.4, 0.4.1 | <span class="selo ok">probado en un radio</span> |
 

@@ -57,7 +57,7 @@ This wizard does everything in your browser, over the K1 cable, without installi
 <input type="file" id="f-stock" accept=".ufw">
 </details>
 <ul id="l-checks" class="pequeno"></ul>
-<label class="marca-check"><input type="checkbox" id="c-risco"> <span>I understand that flashing firmware can leave the radio not working, that I do it at my own risk, and that this firmware only transmits on 144-148 and 430-440 MHz.</span></label>
+<label class="marca-check"><input type="checkbox" id="c-risco"> <span>I understand that flashing firmware can leave the radio not working, that I do it at my own risk, and that this firmware only transmits on amateur bands (from the factory, Brazil's: 144-148 and 430-440 MHz), within my licence.</span></label>
 <p class="pequeno">Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.</p>
 <label class="marca-check"><input type="checkbox" id="c-tipo"> <span>I checked the radio type by holding 8 while powering on, and it is the one I chose above.</span></label>
 <div class="combo">

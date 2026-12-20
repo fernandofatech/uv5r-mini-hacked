@@ -78,7 +78,7 @@ Besides the ones that come with the firmware, the community of the original proj
 3. Connect, choose the apps and start the install.
 4. Press **MENU on the radio** when it asks.
 
-From the terminal, `tools/radio_update.py shelf` does the same. Every app goes through the same transmit lock: none of them can transmit outside 144-148 and 430-440 MHz.
+From the terminal, `tools/radio_update.py shelf` does the same. Every app goes through the same transmit lock: none of them can transmit outside the amateur bands of the region chosen, and no app can change the region.
 
 ## Startup app
 

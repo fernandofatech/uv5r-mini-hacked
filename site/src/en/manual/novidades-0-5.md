@@ -2,7 +2,7 @@
 title: What is new in 0.5
 description: What Hacked Edition 0.5 for the UV-5R Mini adds: slot C and triple watch, priority channel, scan by list, mini spectrum, battery, CW ID, TAREFAS and language.
 group: Everyday use
-order: 16
+order: 17
 ---
 # What is new in 0.5 <span class="selo teste">0.5</span>
 

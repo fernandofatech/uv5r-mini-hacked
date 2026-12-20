@@ -8,7 +8,7 @@ order: 14
 
 ## El bloqueo
 
-El radio solo transmite en **144 a 148 MHz** y **430 a 440 MHz**, las bandas de radioaficionado de Brasil que cubre. El bloqueo verifica la frecuencia en la que la transmisión sale de verdad: con el desplazamiento de la repetidora, con el reverso, con el canal de TX separado. Vale también para CW, tonos, DTMF, APRS y para cualquier app.
+El radio solo transmite en las bandas de radioaficionado de la región elegida. De fábrica la región es Brasil: **144 a 148 MHz** y **430 a 440 MHz**. El bloqueo verifica la frecuencia en la que la transmisión sale de verdad: con el desplazamiento de la repetidora, con el reverso, con el canal de TX separado. Vale también para CW, tonos, DTMF, APRS y para cualquier app.
 
 ¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.
 
@@ -24,6 +24,23 @@ Otros motivos de rechazo: canal ocupado con el bloqueo de ocupado encendido (`SE
 
 > [!NOTA]
 > Para transmitir en radioaficionado usted necesita el certificado de operador y el indicativo de Anatel. Use su indicativo en los contactos.
+
+### Región de radioaficionado {#regiao}
+
+Desde la 0.6, **MENU 0 9 8 (`REGIAO`, región)** elige qué tabla de bandas de radioaficionado usa el bloqueo. El bloqueo no se quita: el radio sigue transmitiendo solo dentro de bandas de radioaficionado, solo cambia la tabla. La recepción sigue libre en todas.
+
+| Región | Transmite en |
+| --- | --- |
+| `BRASIL` (de fábrica) | 144-148 y 430-440 MHz |
+| `R1 EUROPA/AFRICA` (Región 1) | 144-146 y 430-440 MHz |
+| `R2 AMERICAS` (Región 2) | 144-148 y 420-450 MHz |
+| `R3 ASIA/OCEANIA` (Región 3) | 144-148 y 430-440 MHz |
+
+Para cambiarla: **MENU 0 9 8**, <kbd>▲</kbd>/<kbd>▼</kbd> hasta la región y **MENU**. El radio muestra `OPERE SO DENTRO DA SUA LICENCA` (en pantallas en español, `OPERE SOLO DENTRO DE SU LICENCIA`): **MENU** otra vez confirma, **EXIT** desiste y queda la región anterior. La región queda grabada y vale también para CW, tonos, APRS y cualquier app.
+
+50-54 MHz y 222-225 MHz también son bandas de radioaficionado en algunos lugares, pero este radio no tiene camino de transmisión en ellas, así que ninguna región las habilita. No existe región, menú ni contraseña que habilite transmitir fuera de bandas de radioaficionado.
+
+**Cada uno opera dentro de su propia licencia.** La región solo dice qué bandas de radioaficionado acepta el radio; lo que usted puede usar lo define su licencia.
 
 ## La pantalla de transmisión
 

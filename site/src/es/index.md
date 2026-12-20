@@ -14,7 +14,7 @@ wide: yes
 <p class="lead">Pantallas nuevas, teclas más simples y un menú con números fijos. Se instala desde el navegador, con respaldo previo, y el radio solo transmite en las bandas de radioaficionado de Brasil.</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar desde el navegador</a>
-<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.5.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar</a>
+<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Gratis y abierto</li>
@@ -72,10 +72,10 @@ wide: yes
 <span class="selo-faixa" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
 <div>
 <h2>Solo transmite donde el radioaficionado puede</h2>
-<p><strong>El PTT solo funciona en las bandas de radioaficionado de Brasil.</strong> En cualquier otra frecuencia el radio solo escucha.</p>
+<p><strong>El PTT solo funciona en las bandas de radioaficionado de la región elegida (Brasil de fábrica).</strong> En cualquier otra frecuencia el radio solo escucha.</p>
 <div class="faixas-tx"><span>144 a 148 MHz</span><span>430 a 440 MHz</span><span class="rx">el resto: solo recepción</span></div>
 <ul>
-<li>La región está fija en Brasil. No existe modo desbloqueado ni menú oculto.</li>
+<li>De fábrica la región es Brasil. Desde la 0.6 se puede elegir la región de radioaficionado (Brasil, Región 1, 2 o 3) en MENU 0 9 8, con un aviso para confirmar: solo cambia la tabla de bandas de radioaficionado. No existe modo desbloqueado.</li>
 <li>Toda transmisión (PTT, repetidora, CW, tonos, APRS) se verifica en la frecuencia en la que sale de verdad.</li>
 <li>Transmitir en una banda de servicio es delito y perjudica a quien trabaja en emergencias. Para transmitir en las bandas de radioaficionado usted necesita el certificado y el indicativo de Anatel.</li>
 <li>¿Fuera de Brasil? El bloqueo es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.</li>
@@ -91,6 +91,7 @@ wide: yes
 <h3>Lo último que cambió</h3>
 <p>Todo lo que se probó en un radio de verdad está marcado.</p>
 <ul class="mini-versoes">
+<li><b>0.6</b><span>Región de radioaficionado (Brasil de fábrica)</span><span class="selo teste">ordenador y emulador</span></li>
 <li><b>0.5</b><span>Tres lados, mejor barrido y tres idiomas</span><span class="selo ok">probado en un radio</span></li>
 <li><b>0.4.1</b><span>Firmware neutro: nada dentro de él es de una estación</span><span class="selo ok">probado en un radio</span></li>
 <li><b>0.3.1</b><span>Correcciones de la nueva apariencia</span><span class="selo ok">en el radio</span></li>
@@ -100,7 +101,7 @@ wide: yes
 <div class="painel faq-curta" data-revelar>
 <p class="kicker">Preguntas</p>
 <h3>Las más frecuentes</h3>
-<details><summary>¿Se puede habilitar la transmisión en otras bandas?</summary><p>No. El bloqueo es parte del firmware y no hay ajuste que lo desactive. ¿Fuera de Brasil? Es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.</p></details>
+<details><summary>¿Se puede habilitar la transmisión en otras bandas?</summary><p>No. El bloqueo es parte del firmware y no hay ajuste que lo desactive. La región de radioaficionado (MENU 0 9 8) solo cambia la tabla de bandas de radioaficionado. ¿Fuera de Brasil? Es el mismo en todas partes: usted es responsable de cumplir las reglas de su país y los privilegios de su licencia.</p></details>
 <details><summary>¿Pierdo mis canales?</summary><p>No. Los canales y ajustes quedan en el radio, y el asistente hace el respaldo antes de cualquier grabación.</p></details>
 <details><summary>¿Puedo volver al firmware de fábrica?</summary><p>Sí. El propio asistente graba de vuelta el firmware de fábrica de su tipo de radio.</p></details>
 <a class="link-seta" href="manual/faq.html">Todas las preguntas <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

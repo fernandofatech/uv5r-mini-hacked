@@ -8,7 +8,7 @@ order: 14
 
 ## The lock
 
-The radio only transmits on **144 to 148 MHz** and **430 to 440 MHz**, the Brazilian amateur bands it covers. The lock checks the frequency the transmission actually goes out on: with the repeater offset, with reverse, with a separate TX frequency on the channel. It also applies to CW, tones, DTMF, APRS and any app.
+The radio only transmits on the amateur bands of the region chosen. From the factory the region is Brazil: **144 to 148 MHz** and **430 to 440 MHz**. The lock checks the frequency the transmission actually goes out on: with the repeater offset, with reverse, with a separate TX frequency on the channel. It also applies to CW, tones, DTMF, APRS and any app.
 
 Outside Brazil? The lock is the same everywhere: you are responsible for following your own country's rules and your license privileges.
 
@@ -24,6 +24,23 @@ Other reasons for refusal: busy channel with busy channel lockout on (`SEM TX: O
 
 > [!NOTA]
 > To transmit on amateur bands in Brazil you need the operator certificate and the callsign issued by Anatel. Use your callsign in your contacts.
+
+### Amateur region {#regiao}
+
+Since 0.6, **MENU 0 9 8 (`REGIAO`, region)** picks which table of amateur bands the lock uses. The lock stays: the radio still transmits only inside amateur bands, only the table changes. Receive stays open in all of them.
+
+| Region | Transmits on |
+| --- | --- |
+| `BRASIL` (factory default) | 144-148 and 430-440 MHz |
+| `R1 EUROPA/AFRICA` (Region 1, Europe/Africa) | 144-146 and 430-440 MHz |
+| `R2 AMERICAS` (Region 2, the Americas) | 144-148 and 420-450 MHz |
+| `R3 ASIA/OCEANIA` (Region 3, Asia/Oceania) | 144-148 and 430-440 MHz |
+
+To change it: **MENU 0 9 8**, <kbd>▲</kbd>/<kbd>▼</kbd> to the region and **MENU**. The radio shows `OPERE SO DENTRO DA SUA LICENCA` (operate only within your licence; in English screens `OPERATE ONLY WITHIN YOUR LICENCE`): **MENU** again confirms, **EXIT** gives up and keeps the old region. The region is saved and also applies to CW, tones, APRS and any app.
+
+50-54 MHz and 222-225 MHz are amateur bands in some places too, but this radio has no transmit path there, so no region enables them. No region, menu or password enables transmitting outside amateur bands.
+
+**Everyone operates within their own licence.** The region only says which amateur bands the radio accepts; your licence decides what you may use.
 
 ## The transmit screen
 

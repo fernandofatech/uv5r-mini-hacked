@@ -27,8 +27,10 @@ ENABLE_LCD_SPI      ?= 1
 ENABLE_REGIONS      ?= 1
 
 # Lock the image to one region: 0 = chosen in the menu's REGION item; 1 US, 2 EU/UK, 3 AU, 4 BR (needs ENABLE_REGIONS=1).
-# Hacked Edition: 4 BR. Transmit only on the Brazilian amateur bands, 144-148 and 430-440 MHz; BR has no local service.
-REGION              ?= 4
+# Hacked Edition 0.6: 0, the AMATEUR region chosen in the menu (SISTEMA, REGIAO, with a warning to confirm): BR (the
+# default, 144-148 and 430-440 MHz), R1 (144-146, 430-440), R2 (144-148, 420-450), R3 (144-148, 430-440). Transmit
+# stays inside the amateur bands of the region chosen; the local services are not in the image (TXLOCK_LOCAL 0).
+REGION              ?= 0
 
 # The UNLOCKED transmit mode (anywhere the radio has a transmit path). Off: the image cannot transmit outside the
 # bands of the other modes. The default mode is always HAM. Hacked Edition: off.

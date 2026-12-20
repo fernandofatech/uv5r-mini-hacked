@@ -1,9 +1,9 @@
-/* PC test of the Hacked Edition's transmit rules (tests/txguard_host.py builds it): the BR region of the TX lock with
- * no UNLOCKED and no local service, every way the radio starts a transmission (voice PTT, a channel's split or
+/* PC test of the Hacked Edition's transmit rules (tests/txguard_host.py builds it): the amateur regions of the TX lock
+ * (0.6: BR by default, R1, R2, R3, chosen in the menu) with no UNLOCKED and no local service, every way the radio starts a transmission (voice PTT, a channel's split or
  * repeater offset, CW), and the app interface's guards on the BK4819 (radio/txguard.c).
  *
- * It reuses tests/radio_host.c's stand-in drivers (its main is renamed and not run). Built with REGION=4 and
- * ENABLE_TX_UNLOCK=0, as features.mk has them. */
+ * It reuses tests/radio_host.c's stand-in drivers (its main is renamed and not run). Built with REGION=0 (chosen in the
+ * menu) and ENABLE_TX_UNLOCK=0, as features.mk has them. */
 #define main radio_host_main
 #include "radio_host.c"
 #undef main
@@ -12,9 +12,22 @@
 #include "radio/brband.h"
 #include "radio/morse.h"
 
-#if TXLOCK_REGION != 4 || TXLOCK_UNLOCK != 0
-#error "build this test as the Hacked Edition: TXLOCK_REGION=4, TXLOCK_UNLOCK=0"
+#if TXLOCK_REGION != 0 || TXLOCK_UNLOCK != 0 || TXLOCK_LOCAL != 0
+#error "build this test as the Hacked Edition: TXLOCK_REGION=0, TXLOCK_UNLOCK=0, no local service"
 #endif
+
+/* 0.6: each amateur region's bands, edges included (MHz x 100000) */
+typedef struct { Region_t r; const char *name; uint32_t lo1, hi1, lo2, hi2; } RegBands_t;
+static const RegBands_t REGS[] = {
+	{ REGION_BR, "BR", 14400000u, 14800000u, 43000000u, 44000000u },
+	{ REGION_EU, "R1", 14400000u, 14600000u, 43000000u, 44000000u },
+	{ REGION_US, "R2", 14400000u, 14800000u, 42000000u, 45000000u },
+	{ REGION_AU, "R3", 14400000u, 14800000u, 43000000u, 44000000u },
+};
+static bool reg_in(const RegBands_t *g, uint32_t f)
+{
+	return (f >= g->lo1 && f <= g->hi1) || (f >= g->lo2 && f <= g->hi2);
+}
 
 static int passed;
 #define OK(c, ...) do { if (c) passed++; else { fails++; printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
@@ -56,23 +69,83 @@ int main(void)
 	gVfo.power = POWER_LOW;
 	gVfo.mod = MOD_AUTO;
 
-	/* 1. the lock itself: BR, fixed, HAM only */
+	/* 1. the lock itself: BR by default, chosen in the menu (0.6), HAM only */
+	OK(TXLOCK_Region() == REGION_BR && TXLOCK_Mode() == TXL_HAM && !TXLOCK_RegionFixed(), "BR by default, HAM, chosen");
 	TXLOCK_Set(TXL_HAM, REGION_BR);
-	OK(TXLOCK_Region() == REGION_BR && TXLOCK_Mode() == TXL_HAM && TXLOCK_RegionFixed(), "BR region, HAM mode, fixed");
-	OK(!TXLOCK_Available(TXL_UNLOCKED, REGION_BR), "no UNLOCKED in the image");
-	OK(!TXLOCK_Available(TXL_LOCAL, REGION_BR) && !TXLOCK_Available(TXL_HAM_LOCAL, REGION_BR), "no local service in BR");
+	OK(TXLOCK_Region() == REGION_BR && TXLOCK_Mode() == TXL_HAM, "BR region, HAM mode");
+	for (int r = 0; r <= REGION_COUNT; r++) {
+		OK(!TXLOCK_Available(TXL_UNLOCKED, (Region_t)r), "no UNLOCKED in the image (region %d)", r);
+		OK(!TXLOCK_Available(TXL_LOCAL, (Region_t)r) && !TXLOCK_Available(TXL_HAM_LOCAL, (Region_t)r),
+		   "no local service in region %d", r);
+	}
 	{
-		static const struct { TxLock_t m; Region_t r; } ASK[] = {
-			{ TXL_UNLOCKED, REGION_BR }, { TXL_UNLOCKED, REGION_US }, { TXL_LOCAL, REGION_US },
-			{ TXL_HAM_LOCAL, REGION_EU }, { TXL_LOCAL, REGION_AU }, { TXL_HAM, REGION_US }, { TXL_HAM, REGION_COUNT },
+		static const struct { TxLock_t m; Region_t r, got; } ASK[] = {
+			{ TXL_UNLOCKED, REGION_BR, REGION_BR }, { TXL_UNLOCKED, REGION_US, REGION_US },
+			{ TXL_LOCAL, REGION_US, REGION_US }, { TXL_HAM_LOCAL, REGION_EU, REGION_EU },
+			{ TXL_LOCAL, REGION_AU, REGION_AU }, { TXL_HAM, REGION_ITU, REGION_BR },
+			{ TXL_HAM, REGION_COUNT, REGION_BR }, { TXL_HAM, (Region_t)200, REGION_BR },
 		};
 		for (unsigned i = 0; i < N(ASK); i++) {
 			TXLOCK_Set(ASK[i].m, ASK[i].r);
-			OK(TXLOCK_Region() == REGION_BR && TXLOCK_Mode() == TXL_HAM, "asked %s %s: got %s %s",
+			OK(TXLOCK_Region() == ASK[i].got && TXLOCK_Mode() == TXL_HAM, "asked %s %s: got %s %s",
 			   TXLOCK_ModeName(ASK[i].m, ASK[i].r), TXLOCK_RegionName(ASK[i].r),
 			   TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region()), TXLOCK_RegionName(TXLOCK_Region()));
 		}
 	}
+	/* the menu's order: BR, R1, R2, R3 and round; ITU (not offered) goes to BR */
+	OK(TXLOCK_NextRegion(REGION_BR, 1) == REGION_EU && TXLOCK_NextRegion(REGION_EU, 1) == REGION_US &&
+	   TXLOCK_NextRegion(REGION_US, 1) == REGION_AU && TXLOCK_NextRegion(REGION_AU, 1) == REGION_BR, "order BR R1 R2 R3");
+	OK(TXLOCK_NextRegion(REGION_BR, -1) == REGION_AU && TXLOCK_NextRegion(REGION_EU, -1) == REGION_BR,
+	   "order backwards");
+	OK(TXLOCK_NextRegion(REGION_ITU, 1) == REGION_BR, "ITU is not offered");
+	OK(!strcmp(TXLOCK_RegionName(REGION_BR), "BR") && !strcmp(TXLOCK_RegionName(REGION_EU), "R1") &&
+	   !strcmp(TXLOCK_RegionName(REGION_US), "R2") && !strcmp(TXLOCK_RegionName(REGION_AU), "R3"), "region names");
+
+	/* 1b. 0.6: each region inside, outside and at its edges, the whole receive range swept at 5 kHz (and 1 kHz at the
+	 * edges), through the lock and through PTT */
+	for (unsigned g = 0; g < N(REGS); g++) {
+		const RegBands_t *G = &REGS[g];
+		unsigned bad = 0, badptt = 0;
+		const uint32_t edge[4] = { G->lo1, G->hi1, G->lo2, G->hi2 };
+		TXLOCK_Set(TXL_HAM, G->r);
+		OK(TXLOCK_Region() == G->r, "%s set", G->name);
+		for (uint32_t f = FREQ_MIN; f <= FREQ_MAX; f += 500u)
+			if ((TXLOCK_Check(f, false, false) == 0) != reg_in(G, f))
+				bad++;
+		OK(!bad, "%s: sweep 18-1300 MHz allows exactly its bands (%u wrong)", G->name, bad);
+		for (unsigned e = 0; e < 4; e++) {
+			OK(TXLOCK_Check(edge[e], false, false) == 0, "%s: edge %lu allowed", G->name, (unsigned long)edge[e]);
+			uint32_t out = e & 1 ? edge[e] + 100u : edge[e] - 100u;   /* 1 kHz outside */
+			OK(TXLOCK_Check(out, true, true) != 0, "%s: %lu just outside refused", G->name, (unsigned long)out);
+			uint32_t in = e & 1 ? edge[e] - 100u : edge[e] + 100u;
+			OK(TXLOCK_Check(in, false, false) == 0, "%s: %lu just inside allowed", G->name, (unsigned long)in);
+		}
+		/* never outside the amateur bands, in any region: these are someone else's */
+		static const uint32_t NEVER[] = { 15000000u, 15680000u, 16255000u, 12150000u, 40600000u, 46256250u, 9800000u,
+		                                  14399000u, 22300000u, 5100000u, 45001250u, 41999000u };
+		for (unsigned i = 0; i < N(NEVER); i++)
+			OK(TXLOCK_Check(NEVER[i], true, true) != 0, "%s: %lu refused", G->name, (unsigned long)NEVER[i]);
+		for (uint32_t f = 13600000u; f <= 48000000u; f += 25000u) {
+			bool on = ptt(f, 0);
+			if (on != (reg_in(G, f) && TXLOCK_Check(f, false, false) == 0 && RADIO_TxRefusalAt(f) == 0))
+				badptt++;
+			if (on && !reg_in(G, f))
+				badptt++;
+			if (on)
+				RADIO_EndTx();
+		}
+		OK(!badptt, "%s: PTT 136-480 MHz keys only inside its bands (%u wrong)", G->name, badptt);
+	}
+	OK(TXLOCK_Check(14550000u, false, false) == 0, "R3 last: 145.500 allowed");
+	TXLOCK_Set(TXL_HAM, REGION_EU);
+	OK(TXLOCK_Check(14700000u, false, false) != 0 && TXLOCK_Check(14600000u, false, false) == 0, "R1: 146 yes, 147 no");
+	TXLOCK_Set(TXL_HAM, REGION_US);
+	OK(TXLOCK_Check(42500000u, false, false) == 0 && TXLOCK_Check(44600625u, false, false) == 0 &&
+	   TXLOCK_Check(22300000u, false, false) != 0, "R2: 425 and 446 yes, 223 no (no 1.25 m path)");
+	OK(RADIO_TxRefusalAt(22300000u) != 0, "R2: the radio refuses 223 MHz too");
+
+	/* the rest is BR, the default */
+	TXLOCK_Set(TXL_HAM, REGION_BR);
 	for (unsigned i = 0; i < N(ALLOWED); i++)
 		OK(TXLOCK_Check(ALLOWED[i], false, false) == 0, "lock allows %lu", (unsigned long)ALLOWED[i]);
 	for (unsigned i = 0; i < N(REFUSED); i++)

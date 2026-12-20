@@ -60,6 +60,7 @@ static const Lang_t T[] = {
 	{ "KEY TEST", "TESTE TECLAS", "TEST TECLAS" },
 	{ "SLEEP NOW", "DORMIR AGORA", "REPOSO YA" }, { "TASK MANAGER", "TAREFAS", "TAREAS" },
 	{ "REGION", "REGIAO", "REGION" }, { "TX LOCK", "TRAVA TX", "BLOQUEO TX" },
+	{ "BRAZIL", "BRASIL", "BRASIL" }, { "R1 EUROPE/AFRICA", "R1 EUROPA/AFRICA", "R1 EUROPA/AFRICA" },   /* 0.6 */
 	{ "PC INSTALL", "INSTALAR PC", "INSTALAR PC" }, { "BATT RESET", "ZERAR BAT", "REINICIA BAT" },
 	{ "WELCOME", "ABERTURA", "BIENVENIDA" },
 	{ "AUTO SHIFT", "DESVIO AUTO", "DUPLEX AUTO" }, { "SCREEN+TUNE", "TELA E SOM", "PANTALLA+SON" },
@@ -251,9 +252,9 @@ static const Lang_t P[] = {
 	{ "NO TX: UPDATING", "SEM TX: ATUALIZANDO", "SIN TX: ACTUALIZANDO" },
 	{ "NO TX: BUSY", "SEM TX: OCUPADO", "SIN TX: OCUPADO" },
 	{ "NO TX: BATTERY LOW", "SEM TX: BATERIA FRACA", "SIN TX: BATERIA BAJA" },
-	{ "\001 MHz is outside Brazil's amateur bands (144-148 and 430-440 MHz).",
-	  "\001 MHz est\341 fora das faixas de radioamador do Brasil (144-148 e 430-440 MHz).",
-	  "\001 MHz est\341 fuera de las bandas de radioaficionado de Brasil (144-148 y 430-440 MHz)." },
+	{ "\001 MHz is outside the amateur bands of the region chosen (SYSTEM, REGION).",
+	  "\001 MHz est\341 fora das faixas de radioamador da regi\343o escolhida (SISTEMA, REGI\303O).",
+	  "\001 MHz est\341 fuera de las bandas de radioaficionado de la regi\363n elegida (SISTEMA, REGI\323N)." },
 	{ "\001 MHz is outside the bands this radio transmits on.",
 	  "\001 MHz est\341 fora das faixas em que este r\341dio transmite.",
 	  "\001 MHz est\341 fuera de las bandas en que este radio transmite." },
@@ -306,6 +307,9 @@ static const Lang_t P[] = {
 	{ "TONE SCAN ", "BUSCA TOM ", "BUSCA TONO " }, { "STEP ", "PASSO ", "PASO " },
 	{ "SQUELCH ", "SILENCIADOR ", "SQUELCH " }, { "FULL 0.0V", "CHEIA 0.0V", "LLENA 0.0V" }, { "HIGH", "ALTA", "ALTA" },
 	{ "LOW", "BAIXA", "BAJA" }, { "EXIT: BACK", "EXIT: VOLTAR", "EXIT: VOLVER" },
+	/* 0.6: the warning before a new amateur region (MENU sets it) */
+	{ "OPERATE ONLY", "OPERE SO DENTRO", "OPERE SOLO DENTRO" },
+	{ "WITHIN YOUR LICENCE", "DA SUA LICENCA", "DE SU LICENCIA" },
 };
 
 #define N  ((unsigned)(sizeof T / sizeof T[0]))

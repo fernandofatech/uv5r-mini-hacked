@@ -10,7 +10,7 @@ order: 31
 
 | What happens | Why, and what to do |
 | --- | --- |
-| `NAO TRANSMITE` (does not transmit) and a sentence about the bands | the frequency (offset included) is outside 144-148 or 430-440 MHz. Check the offset in MENU 5 |
+| `NAO TRANSMITE` (does not transmit) and a sentence about the bands | the frequency (offset included) is outside the amateur bands of the region chosen (Brazil by default: 144-148 and 430-440 MHz). Check the offset in MENU 5 and the region in MENU 0 9 8 |
 | `SEM TX` (no TX) on the card | same reason, shown before you press PTT |
 | `SEM TX: BATERIA FRACA` | battery below 5 %: charge it |
 | `SEM TX: OCUPADO` | busy channel lockout (MENU 0 8 7) is on and there is a signal |

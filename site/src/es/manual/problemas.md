@@ -10,7 +10,7 @@ order: 31
 
 | Qué pasa | Por qué y qué hacer |
 | --- | --- |
-| `NAO TRANSMITE` (no transmite) y una frase sobre las bandas | la frecuencia (ya con el desplazamiento) está fuera de 144-148 o 430-440 MHz. Revise el desplazamiento en MENU 5 |
+| `NAO TRANSMITE` (no transmite) y una frase sobre las bandas | la frecuencia (ya con el desplazamiento) está fuera de las bandas de radioaficionado de la región elegida (Brasil de fábrica: 144-148 y 430-440 MHz). Revise el desplazamiento en MENU 5 y la región en MENU 0 9 8 |
 | `SEM TX` en la tarjeta | el mismo motivo, avisado antes de que usted presione el PTT |
 | `SEM TX: BATERIA FRACA` | batería por debajo del 5 %: cárguela |
 | `SEM TX: OCUPADO` | el bloqueo de canal ocupado (MENU 0 8 7) está encendido y hay señal |
