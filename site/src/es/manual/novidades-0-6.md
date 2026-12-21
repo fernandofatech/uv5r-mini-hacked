@@ -7,7 +7,7 @@ order: 16
 # Novedades de la 0.6 <span class="selo teste">0.6</span>
 
 > [!AVISO]
-> La 0.6 se probó en el ordenador y en el emulador, **aún no en un radio**. Haga un respaldo antes. Si prefiere el camino probado, quédese en la 0.5.
+> La 0.6 se probó **en un radio real**. Use la [0.6.1](../versoes.html#v0-6-1), que corrige los dos detalles encontrados en esa prueba. Haga un respaldo antes de actualizar.
 
 ## Región de radioaficionado (MENU 0 9 8)
 

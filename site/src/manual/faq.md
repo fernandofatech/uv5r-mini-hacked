@@ -48,7 +48,7 @@ Teste e conte o que aconteceu num [relato no GitHub](https://github.com/fernando
 
 ## A 0.6 já foi testada num rádio? {#v06-segura}
 
-Ainda não. A 0.6 passou nos testes de computador (a trava em cada região: dentro aceita, fora recusa, nas bordas certo) e no emulador. A 0.5 foi testada num rádio de verdade; veja o [status dos testes](../status.html). Se prefere o caminho testado, fique na 0.5 por enquanto.
+Sim. A 0.6 e a 0.6.1 foram testadas num rádio de verdade em 21/12/2026: a trava em cada região nas bordas, o aviso de licença, a tela principal, todo o menu, os apps, a varredura, os idiomas, os temas e a atualização por patch. A 0.6.1 corrige os dois detalhes que esse teste achou. Veja o [status dos testes](../status.html).
 
 ## Como mudo o idioma das telas? {#idioma}
 

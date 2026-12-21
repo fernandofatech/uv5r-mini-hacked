@@ -9,12 +9,12 @@ wide: yes
 <div class="grade-fundo" aria-hidden="true"></div>
 <div class="hero-in">
 <div class="hero-txt">
-<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versão 0.5</b> testada num rádio de verdade</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="pilula" href="versoes.html"><span class="pulso" aria-hidden="true"></span><span><b>Versão 0.6.1</b> testada num rádio de verdade</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <h1>O UV-5R Mini <span class="grad">em português</span>, do jeito do radioamador</h1>
 <p class="lead">Telas novas, teclas mais simples e um menu com números fixos. Você instala pelo navegador, com backup antes, e o rádio só transmite nas faixas de radioamador (Brasil de fábrica).</p>
 <div class="acoes">
 <a class="botao principal grande" href="instalar-navegador.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v14M8 6l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></svg>Instalar pelo navegador</a>
-<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.0" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
+<a class="botao grande" href="https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.1" rel="noopener" target="_blank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Baixar</a>
 </div>
 <ul class="hero-nota">
 <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis e aberto</li>
@@ -90,10 +90,10 @@ wide: yes
 <h3>O que mudou por último</h3>
 <p>Tudo o que foi testado num rádio de verdade está marcado.</p>
 <ul class="mini-versoes">
-<li><b>0.6</b><span>Região de radioamador (Brasil de fábrica)</span><span class="selo teste">computador e emulador</span></li>
+<li><b>0.6.1</b><span>Ajuda sem palavra cortada e lista de temas que dá a volta</span><span class="selo ok">testado num rádio</span></li>
+<li><b>0.6</b><span>Região de radioamador (Brasil de fábrica)</span><span class="selo ok">testado num rádio</span></li>
 <li><b>0.5</b><span>Três lados, varredura melhor e três idiomas</span><span class="selo ok">testado num rádio</span></li>
 <li><b>0.4.1</b><span>Firmware neutro: nada dentro dele é de uma estação</span><span class="selo ok">testado num rádio</span></li>
-<li><b>0.3.1</b><span>Correções da cara nova</span><span class="selo ok">no rádio</span></li>
 </ul>
 <a class="link-seta" href="versoes.html">Todas as versões <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>

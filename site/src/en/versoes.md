@@ -1,6 +1,6 @@
 ---
 title: Versions
-description: Version history of the UV-5R Mini Hacked Edition, from 0.1 to 0.5, with what changed and what was tested on a real radio.
+description: Version history of the UV-5R Mini Hacked Edition, from 0.1 to 0.6.1, with what changed and what was tested on a real radio.
 nav: versoes
 banner: duo
 kicker: History
@@ -12,7 +12,8 @@ The files for each version are on the [GitHub releases page](https://github.com/
 
 | Version | Date | Name | Tested on a radio? |
 | --- | --- | --- | --- |
-| [0.6](#v0-6) | 20/12/2026 | Amateur region | <span class="selo teste">tested on the computer and in the emulator</span> |
+| [0.6.1](#v0-6-1) | 21/12/2026 | Fixes for 0.6 | <span class="selo ok">tested on a radio</span> |
+| [0.6](#v0-6) | 20/12/2026 | Amateur region | <span class="selo ok">tested on a radio (within 0.6.1)</span> |
 | [0.5](#v0-5) | 19/12/2026 | Three slots and three languages | <span class="selo ok">tested on a radio</span> |
 | [0.4.1](#v0-4-1) | 19/12/2026 | Neutral firmware | <span class="selo ok">tested on a radio (as part of 0.5)</span> |
 | [0.4](#v0-4) | 19/12/2026 | New keys | <span class="selo ok">tested on a radio (as part of 0.5)</span> |
@@ -25,9 +26,28 @@ The files for each version are on the [GitHub releases page](https://github.com/
 
 All on-radio tests were done on a single UV-5R Mini NRFB V0.05, Hardware 1.7.
 
+## 0.6.1: fixes for 0.6 {#v0-6-1}
+
+Tested **on a real radio** on 21/12/2026, over the cable and without transmitting. It fixes the two details found when 0.6 was tested on the radio:
+
+- The help on the main screen no longer cuts "ESCUTA DUPLA/TRIPLA" in Portuguese and Spanish.
+- The THEME list (MENU 0 7 1 3) now wraps around at both ends.
+
+What was checked on the radio:
+
+- Region and TX lock at the edges: BRASIL allows 144-148 and 430-440 MHz and refuses 148.025, 429.975, 440.025 and 445; R2 allows 420-450; R1 stops above 146. The licence warning shows in all three languages and the region stays the same after the radio is turned off.
+- Main screen, VFO, channel, slots A and B, triple watch and S-meter.
+- Every menu item and the 27 apps.
+- Help, scan in VFO and in channel mode, the three languages and the five themes.
+- Patch update from 0.5 to 0.6 and from 0.6 to 0.6.1.
+
+Channels and settings survive the update.
+
+File: `uv5r-mini-hacked-edition-v0.6.1-nrfb.bin` (NRFB radios V0.04 and V0.05), in [release hx-v0.6.1](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.1).
+
 ## 0.6: amateur region {#v0-6}
 
-Tested on the computer and in the emulator, **not yet flashed on a radio**. Channels and settings survive the update; a radio coming from 0.5 stays on Brazil.
+Tested on the computer, in the emulator and **on a real radio**. The radio test found two details, fixed in [0.6.1](#v0-6-1). Channels and settings survive the update; a radio coming from 0.5 stays on Brazil.
 
 - **REGION** (MENU 0 9 8): `BRASIL` (default, 144-148 and 430-440 MHz), `R1 EUROPA/AFRICA` (144-146 and 430-440), `R2 AMERICAS` (144-148 and 420-450), `R3 ASIA/OCEANIA` (144-148 and 430-440).
 - The lock stays: TX is still only on amateur bands, only the table changes. Receive stays open.

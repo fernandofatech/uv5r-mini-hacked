@@ -1,6 +1,6 @@
 ---
 title: Versões
-description: Histórico de versões da Hacked Edition do UV-5R Mini, do 0.1 ao 0.4.1, com o que mudou e o que foi testado num rádio de verdade.
+description: Histórico de versões da Hacked Edition do UV-5R Mini, da 0.1 à 0.6.1, com o que mudou e o que foi testado num rádio de verdade.
 nav: versoes
 banner: duo
 kicker: Histórico
@@ -12,7 +12,8 @@ Os arquivos de cada versão ficam na [página de versões do GitHub](https://git
 
 | Versão | Data | Nome | Testada num rádio? |
 | --- | --- | --- | --- |
-| [0.6](#v0-6) | 20/12/2026 | Região de radioamador | <span class="selo teste">testada no computador e no emulador</span> |
+| [0.6.1](#v0-6-1) | 21/12/2026 | Correções da 0.6 | <span class="selo ok">testado num rádio</span> |
+| [0.6](#v0-6) | 20/12/2026 | Região de radioamador | <span class="selo ok">testado num rádio (dentro da 0.6.1)</span> |
 | [0.5](#v0-5) | 19/12/2026 | Três lados e três idiomas | <span class="selo ok">testado num rádio</span> |
 | [0.4.1](#v0-4-1) | 19/12/2026 | Firmware neutro | <span class="selo ok">testado num rádio (dentro da 0.5)</span> |
 | [0.4](#v0-4) | 19/12/2026 | Teclas novas | <span class="selo ok">testado num rádio (dentro da 0.5)</span> |
@@ -25,9 +26,28 @@ Os arquivos de cada versão ficam na [página de versões do GitHub](https://git
 
 Todos os testes num rádio foram feitos num único UV-5R Mini NRFB V0.05, Hardware 1.7.
 
+## 0.6.1: correções da 0.6 {#v0-6-1}
+
+Testada **num rádio de verdade** em 21/12/2026, pelo cabo e sem transmitir. Corrige os dois detalhes que o teste da 0.6 no rádio achou:
+
+- A ajuda da tela principal não corta mais "ESCUTA DUPLA/TRIPLA" em português e espanhol.
+- A lista de TEMA (MENU 0 7 1 3) agora dá a volta nas duas pontas.
+
+O que foi conferido no rádio:
+
+- Região e trava de TX nas bordas: BRASIL libera 144-148 e 430-440 MHz e recusa 148,025, 429,975, 440,025 e 445; R2 libera 420-450; R1 corta acima de 146. O aviso de licença aparece nos três idiomas e a região continua a mesma depois de desligar o rádio.
+- Tela principal, VFO, canal, lados A e B, vigia tripla e S-meter.
+- Todos os itens do menu e os 27 apps.
+- Ajuda, varredura em VFO e em canal, os três idiomas e os cinco temas.
+- Atualização por patch da 0.5 para a 0.6 e da 0.6 para a 0.6.1.
+
+Canais e ajustes passam pela atualização.
+
+Arquivo: `uv5r-mini-hacked-edition-v0.6.1-nrfb.bin` (rádios NRFB V0.04 e V0.05), na [versão hx-v0.6.1](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.6.1).
+
 ## 0.6: região de radioamador {#v0-6}
 
-Testada no computador e no emulador, **ainda não gravada num rádio**. Canais e ajustes passam pela atualização; um rádio que vem da 0.5 fica no Brasil.
+Testada no computador, no emulador e **num rádio de verdade**. O teste no rádio achou dois detalhes, corrigidos na [0.6.1](#v0-6-1). Canais e ajustes passam pela atualização; um rádio que vem da 0.5 fica no Brasil.
 
 - **REGIÃO** (MENU 0 9 8): BRASIL (padrão, 144-148 e 430-440 MHz), R1 EUROPA/AFRICA (144-146 e 430-440), R2 AMERICAS (144-148 e 420-450), R3 ASIA/OCEANIA (144-148 e 430-440).
 - A trava não sai: o TX continua só em faixas de radioamador, só muda a tabela. A recepção continua livre.

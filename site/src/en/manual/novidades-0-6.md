@@ -7,7 +7,7 @@ order: 16
 # What is new in 0.6 <span class="selo teste">0.6</span>
 
 > [!AVISO]
-> 0.6 was tested on the computer and in the emulator, **not yet on a radio**. Back up first. If you prefer the tested path, stay on 0.5.
+> 0.6 was tested **on a real radio**. Use [0.6.1](../versoes.html#v0-6-1), which fixes the two details found in that test. Back up before updating.
 
 ## Amateur region (MENU 0 9 8)
 

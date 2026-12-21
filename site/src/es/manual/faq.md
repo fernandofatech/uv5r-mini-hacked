@@ -52,7 +52,7 @@ Pruebe y cuente qué pasó en un [reporte en GitHub](https://github.com/fernando
 
 ## ¿La 0.6 ya se probó en un radio? {#v06-segura}
 
-Aún no. La 0.6 pasó las pruebas de ordenador (el bloqueo en cada región: dentro acepta, fuera rechaza, bordes correctos) y el emulador. La 0.5 se probó en un radio de verdad; mira el [estado de las pruebas](../status.html). Si prefieres el camino probado, quédate en la 0.5 por ahora.
+Sí. La 0.6 y la 0.6.1 se probaron en un radio de verdad el 21/12/2026: el bloqueo de cada región en sus bordes, el aviso de licencia, la pantalla principal, todo el menú, las apps, el barrido, los idiomas, los temas y la actualización por parche. La 0.6.1 corrige los dos detalles que encontró esa prueba. Mira el [estado de las pruebas](../status.html).
 
 ## ¿Cómo cambio el idioma de las pantallas? {#idioma}
 

@@ -50,7 +50,7 @@ Test it and tell what happened in a [report on GitHub](https://github.com/fernan
 
 ## Has 0.6 been tested on a radio? {#v06-segura}
 
-Not yet. 0.6 passed the computer tests (the lock in every region: inside accepted, outside refused, edges right) and the emulator. 0.5 was tested on a real radio; see the [test status](../status.html). If you prefer the tested path, stay on 0.5 for now.
+Yes. 0.6 and 0.6.1 were tested on a real radio on 21/12/2026: the lock of every region at its edges, the licence warning, the main screen, the whole menu, the apps, scanning, the languages, the themes and the patch update. 0.6.1 fixes the two details that test found. See the [test status](../status.html).
 
 ## How do I change the screen language? {#idioma}
 
