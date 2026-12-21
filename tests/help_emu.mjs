@@ -50,7 +50,7 @@ const second = await r.shot('second');
 check(second !== first, 'DOWN scrolls');
 await r.key('UP');
 check(await r.shot('back') === first, 'UP scrolls back');
-for (let i = 0; i < 30; i++) await r.key('DOWN');
+for (let i = 0; i < 60; i++) await r.key('DOWN');   // the help is longer since 0.5 (three sides, BUTTON MAP lines): 30 no longer reached its end
 const end = await r.shot('end');
 await r.key('DOWN');
 check(await r.shot('past') === end, 'DOWN at the end stays');

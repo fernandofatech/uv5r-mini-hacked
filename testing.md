@@ -843,3 +843,10 @@ An app's connectable advert can use a static random address (`addr` = 1) or the 
 - [ ] DW on, a strong signal: the S-meter has a gap after the DW tag
 - [ ] RADIO FM: `ST` or `MONO` at the right of the title; METEOROLOGIA: hints in Portuguese, nothing glued to the title
 - [ ] TAREFAS › ARMAZENAGEM: `EXTERNA` with its numbers apart
+
+### After 0.6 (from a remote test of 0.6.0 on NRFB V0.05, 2026-12-21)
+
+- [x] REGION: BRASIL refuses 445.000 (SEM TX), REGIAO 2 allows 420 to 450, REGIAO 1 stops at 146 (a 146.000 channel with AUTO SHIFT -600 transmits on 145.400, so it is allowed); back to BRASIL, saved (by cable monitor, no transmission)
+- [ ] REGION survives a power cycle
+- [ ] LAMP held on the main screen, PT and ES: `4  ESCUTA` / `DUPLA/` / `TRIPLA` (it read `DUPLA/TRIPL` over `A` in 0.6.0). Host: `tests/help_host.py` scans every help text for a cut word
+- [ ] MENU 0 7 1 3 TEMA: DOWN on ESCURO goes to ULTRAVIOLETA and UP on ULTRAVIOLETA to ESCURO (in 0.6.0 both stuck). Emulator: `node tests/theme_emu.mjs`

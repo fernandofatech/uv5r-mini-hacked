@@ -2098,8 +2098,13 @@ static void menu_change(int i, int dir)
 {
 	if (i >= M_SET0 && i < M_SETEND) {
 		const SetItem_t *it = &SET_ITEMS[i - M_SET0];
-		int n = set_count(it), at = set_index(it);
-		set_to(it, ((at < 0 ? 0 : at) + n + (dir ? dir : 1)) % n);
+		int n = set_count(it), at = set_index(it), step = dir ? dir : 1, to = ((at < 0 ? 0 : at) + n + step) % n;
+		/* Hacked Edition, after 0.6: THEME's last entry (PROPRIO, the PC's colors) is only shown, so the arrows step over
+		 * it and go round; set_changed put the old preset back, and the list stuck on ESCURO going down and on
+		 * ULTRAVIOLETA going up (seen on the radio, 2026-12-21) */
+		if (it->var == &s_theme_sel && to == (int)THEME_PRESETS)
+			to = (to + n + step) % n;
+		set_to(it, to);
 		set_changed(it);
 		return;
 	}

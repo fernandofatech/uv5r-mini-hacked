@@ -70,4 +70,21 @@ check('NO WIRE NEEDED:\n THE CHIP\'S MODEM', [('NO WIRE NEEDED:', ''), ("THE CHI
 check('0-9 A CHANNEL', [('0-9', 'A CHANNEL')])
 check('X2 =  SCAN', [('X2 =', 'SCAN')])
 check('', [])
+check('4  ESCUTA DUPLA/TRIPLA', [('4', 'ESCUTA'), ('', 'DUPLA/'), ('', 'TRIPLA')])   # after 0.6: seen split as TRIPL / A
+check('4  ESCUCHA DOBLE/TRIPLE', [('4', 'ESCUCHA'), ('', 'DOBLE/'), ('', 'TRIPLE')])
+check('1  ABCDEFGHIJKLMN', [('1', 'ABCDEFGHIJK'), ('', 'LMN')])   # no space, no '/': cut where the row ends
+check('1  A/BCDEFGHIJKLMN', [('1', 'A/'), ('', 'BCDEFGHIJKL'), ('', 'MN')])   # after the '/', then where the row ends
+
+# after 0.6: no word of the radio's own help texts (app/keymap.h, three languages) is cut in two
+import re
+src = open(os.path.join(ROOT, 'src', 'app', 'keymap.h'), encoding='latin-1').read()
+for name, body in re.findall(r'static const char (KM_HELP_\w+)\[\] =\s*((?:"(?:[^"\\]|\\.)*"\s*)+);', src):
+    text = ''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', body)).replace('\\n', '\n')
+    pieces = set()
+    for r in rows(text):
+        for v in r.values():
+            pieces.update(w for w in re.split(r'(?<=/)|\s+', v) if w)
+    cut = sorted({w for w in re.split(r'(?<=/)|\s+', text) if w and w not in pieces})
+    bad += bool(cut)
+    print('%s %s%s' % ('ok  ' if not cut else 'FAIL', name, '' if not cut else ' cut: %s' % ', '.join(cut)))
 sys.exit(1 if bad else 0)

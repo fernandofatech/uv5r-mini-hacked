@@ -63,7 +63,8 @@ static unsigned keys_in(const char *s, unsigned n)
 	return end;
 }
 
-/* The next row's worth of s[*at..n), at most `cols` characters, split at a space where there is one. */
+/* The next row's worth of s[*at..n), at most `cols` characters, split at a space where there is one, else after a '/'
+ * (Hacked Edition, after 0.6: "ESCUTA DUPLA/TRIPLA" read "DUPLA/TRIPL" over "A" on the radio, 2026-12-21). */
 static unsigned take(const char *s, unsigned n, unsigned *at, unsigned cols, char *out)
 {
 	unsigned i = *at, len, cut;
@@ -74,6 +75,12 @@ static unsigned take(const char *s, unsigned n, unsigned *at, unsigned cols, cha
 	if (len > cols) {
 		for (cut = cols; cut && s[i + cut] != ' ';)
 			cut--;
+		if (!cut) {                      /* one word longer than the row: after its last '/' that fits */
+			for (cut = cols; cut > 1u && s[i + cut - 1u] != '/';)
+				cut--;
+			if (cut < 2u)
+				cut = 0;
+		}
 		len = cut ? cut : cols;
 	}
 	*at = i + len;
