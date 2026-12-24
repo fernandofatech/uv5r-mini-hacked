@@ -92,8 +92,9 @@ void SHELF_Init(void)
 			continue;
 		for (unsigned i = 0; i < s_n; i++)   /* the power went while it was being replaced */
 			twice = twice || (*app(i)).id == h->id;
-		if (!twice)
-			note(h, s);
+		if (twice)                           /* its other sectors may be another app's by now */
+			continue;
+		note(h, s);
 		s += h->sectors - 1u;
 	}
 }
@@ -210,12 +211,33 @@ static const char *take_out(uint8_t id)
 	return "no app there";
 }
 
+/* Other heads of an app, left by a power cut while it was being replaced: only the head goes, the sectors behind it
+ * are free. Else one comes back once the app is removed, or hides the new one at the next start. */
+static void drop_heads(uint8_t id)
+{
+	for (uint32_t s = 1; s <= SHELF_SECTORS; s++) {
+		const ShelfHead_t *h = (const ShelfHead_t *)(const void *)s_page;
+		bool listed = false;
+
+		for (unsigned i = 0; i < s_n; i++)
+			listed = listed || (s >= (*app(i)).sector && s < (uint32_t)(*app(i)).sector + (*app(i)).sectors);
+		if (listed)
+			continue;
+		SYSTEM_WatchdogClear();
+		EXTFLASH_Read(at(s), s_page, sizeof *h);
+		if (head_good(h) && h->id == id)
+			(void)EXTFLASH_Erase4K(at(s));
+	}
+}
+
 const char *SHELF_Remove(uint8_t id)
 {
 	const char *why;
 
 	MODULES_Evict();
 	why = take_out(id);
+	if (!why)
+		drop_heads(id);
 	MODULES_Reshelve();
 	return why;
 }
@@ -314,6 +336,7 @@ static const char *put(const uint8_t *image, uint32_t size, uint32_t crc)
 	if (there && (why = take_out(h.id)) != 0)
 		return why;
 	note(&h, s);
+	drop_heads(h.id);
 	return 0;
 }
 
@@ -391,6 +414,7 @@ static const char *end(uint32_t crc, bool (*ok)(const ModHead_t *h))
 	if (there && (why = take_out(h.id)) != 0)
 		return why;
 	note(&h, s_from);
+	drop_heads(h.id);
 	return 0;
 }
 
