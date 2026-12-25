@@ -931,6 +931,11 @@ static void main_view(UiMain_t *v)
 	v->other_slot = o == &s_slotc ? 2u : other;
 	if (on_c && !s_peek_held)
 		tuned = s_active;                /* a look at C: nothing of it on the cards until it has a signal */
+	for (unsigned i = 0; RADIO_IsOff() && i < 2u; i++) {   /* safe mode: said where the frequencies were */
+		UiSide_t *u = &v->side[i];
+		copy_text(u->big, "SAFE MODE", sizeof u->big);
+		u->name_freq = u->channel_name = u->rx_only = false;
+	}
 	v->active = s_active;
 	if (!s_peek || s_peek_held) {
 		UiSide_t *u = &v->side[tuned];
@@ -3768,6 +3773,10 @@ static uint32_t s_pair_ms;               /* gAppsUptimeMs when pairing mode ends
 /* BLUETOOTH in the menu. On: a phone can pair for two minutes; after that the link is for those that have */
 static void bt_switch(void)
 {
+	if (RADIO_IsOff()) {                 /* safe mode: the setting is kept, and applies at the next start */
+		note("ON NEXT START", COLOR_INFO);
+		return;
+	}
 	gMonBt = s_bt_on;
 	BT_SetPairable(s_bt_on);
 	s_pair_ms = gAppsUptimeMs + PAIR_MS;
@@ -5032,7 +5041,10 @@ void APP_Init(void)
 	/* The screen's colors (ui/theme.c): the record, or the defaults when EXIT is held at power-on, which is the
 	 * way back from a record that cannot be read. Scanned here, as the key test does, because this is before the
 	 * main loop. */
-	s_home_skip = KEYBOARD_Poll() == KEY_EXIT || CRASH_Safe();   /* the way back from a home app that misbehaves */
+	bool safe_mode = KEYBOARD_Poll() == KEY_EXIT;   /* EXIT held at power-on: a safe start, and the radio off below */
+	if (safe_mode)
+		CRASH_ForceSafe();
+	s_home_skip = CRASH_Safe();          /* the way back from a home app that misbehaves */
 	THEME_Init(s_xf_ok && KEYBOARD_Poll() != KEY_EXIT);   /* and with it the two fonts (ui/userfont.c) */
 	s_theme_sel = (uint8_t)THEME_PresetNow();
 	SHELF_Init();
@@ -5053,6 +5065,8 @@ void APP_Init(void)
 	ADC_Init();
 	BATTERY_Set(ADC_Read(ADC_CH_BATTERY, 8));
 	RADIO_Init();
+	if (safe_mode)
+		RADIO_Off();                     /* no receive, no transmit until the next start */
 	start_from_stock();
 	if (gAppsFlashOk)
 		hx_load();                       /* 0.5: after the sides, which slot C takes its defaults from */
@@ -5064,9 +5078,12 @@ void APP_Init(void)
 		m[6] = gStock.have_settings ? '1' : '0';
 		m[9] = gStock.have_vfo ? '1' : '0';
 		m[12] = ext_ok() ? '1' : '0';
-		note(s_xf_ok ? m : "NO EXT FLASH", s_xf_ok ? COLOR_DIM : COLOR_TX);
-		if (CRASH_Safe())                /* restarted early twice in a row: nothing starts by itself this time */
-			note("SAFE START", COLOR_TX);
+		static char nf[] = "NO EXT FLASH 000000";   /* with the chip id that came back, for a report (issue 158) */
+		for (unsigned i = 0; i < 6; i++)
+			nf[13 + i] = "0123456789ABCDEF"[(xf_id >> (20 - 4 * i)) & 15u];
+		note(s_xf_ok ? m : nf, s_xf_ok ? COLOR_DIM : COLOR_TX);
+		if (CRASH_Safe())                /* EXIT held, or restarted early twice in a row: nothing starts by itself */
+			note(safe_mode ? "SAFE MODE: RX/TX OFF" : "SAFE START", COLOR_TX);
 		else if (CRASH_Restarted())
 			note(CRASH_Text(), COLOR_WARN);
 	}
@@ -5747,7 +5764,7 @@ static void bc_tick(void)
 			s_bc_wait = 0;
 		s_bc_last[s_active] = f;
 	}
-	want = bc_mode(&gVfo) && !s_peek && s_screen != SCREEN_APP && !SCAN_Active() && !s_tscan
+	want = bc_mode(&gVfo) && !s_peek && s_screen != SCREEN_APP && !SCAN_Active() && !s_tscan && !RADIO_IsOff()
 	       && RADIO_State() != RADIO_TX && gVfo.freq != s_bc_fail;
 	if (!want) {
 		if (BCAST_On())
