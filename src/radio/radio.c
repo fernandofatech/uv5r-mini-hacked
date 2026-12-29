@@ -887,7 +887,7 @@ static const char *tx_refusal(uint32_t f, bool low, bool narrow, bool cw)
 	uint8_t bias;
 
 	if (s_off)
-		return "NO TX: SAFE MODE";
+		return "SEM TX: MODO SEGURO";
 	if (!RADIO_ENABLE_TX)
 		return "SEM TX NESTA VERSAO";
 	if (s_parked)

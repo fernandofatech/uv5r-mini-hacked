@@ -933,8 +933,8 @@ static void main_view(UiMain_t *v)
 		tuned = s_active;                /* a look at C: nothing of it on the cards until it has a signal */
 	for (unsigned i = 0; RADIO_IsOff() && i < 2u; i++) {   /* safe mode: said where the frequencies were */
 		UiSide_t *u = &v->side[i];
-		copy_text(u->big, "SAFE MODE", sizeof u->big);
-		u->name_freq = u->channel_name = u->rx_only = false;
+		copy_text(u->big, LANG_Pt("SAFE MODE"), sizeof u->big);
+		u->rx_only = false;
 	}
 	v->active = s_active;
 	if (!s_peek || s_peek_held) {
@@ -5037,7 +5037,8 @@ void APP_Init(void)
 	}
 #endif
 	EXTFLASH_Init();
-	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
+	uint32_t xf_id = EXTFLASH_ReadId();
+	s_xf_ok = xf_id == EXTFLASH_ID;
 	/* The screen's colors (ui/theme.c): the record, or the defaults when EXIT is held at power-on, which is the
 	 * way back from a record that cannot be read. Scanned here, as the key test does, because this is before the
 	 * main loop. */
