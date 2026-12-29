@@ -46,9 +46,9 @@ As teclas novas passaram em todos os testes no computador mas ainda não foram u
 
 Teste e conte o que aconteceu num [relato no GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): modelo, tipo (NRF ou NRFB), versão e o passo a passo. Veja [Créditos](../creditos.html).
 
-## A 0.6 já foi testada num rádio? {#v06-segura}
+## A 0.7 já foi testada num rádio? {#v06-segura}
 
-Sim. A 0.6 e a 0.6.1 foram testadas num rádio de verdade em 21/12/2026: a trava em cada região nas bordas, o aviso de licença, a tela principal, todo o menu, os apps, a varredura, os idiomas, os temas e a atualização por patch. A 0.6.1 corrige os dois detalhes que esse teste achou. Veja o [status dos testes](../status.html).
+Sim, num rádio de verdade, em 29/12/2026, pelo cabo e sem transmitir. Veja o que foi conferido em [Versões](../versoes.html#v0-7) e o [status dos testes](../status.html).
 
 ## Como mudo o idioma das telas? {#idioma}
 

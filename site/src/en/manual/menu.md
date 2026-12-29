@@ -33,8 +33,8 @@ The item names below are as the radio shows them (in Portuguese for now), with t
 | MENU 3 | MODULACAO | modulation: AUTO (AM on airband, FM elsewhere), FM, AM, USB (receive only) |
 | MENU 4 | TONS | tones: 1 RX tone, 2 TX tone, 3 tone search, 4 save found tone |
 | MENU 5 | DESVIO | offset: 1 direction, 2 offset, 3 auto offset, 4 reverse |
-| MENU 6 | PASSO | step, from 2.5 to 100 kHz |
-| MENU 7 | MODO ESCUTA | listen mode: one side, both sides on screen, dual watch |
+| MENU 6 | PASSO | step, from 2.5 to 100 kHz, with 8.33 kHz for the airband (0.7) |
+| MENU 7 | VIGIA | watch: listen mode (one side, dual or triple), side C and priority channel |
 | MENU 8 | SALVAR CANAL | save channel: stores the VFO in a channel |
 | MENU 9 | ECONOMIA | battery saver (off, 1:1, 1:2, 1:4) |
 | MENU 0 | MAIS | more: the full menu |
@@ -57,6 +57,7 @@ Scan.
 | 0 1 6 | skip time |
 | 0 1 7 | include the channel in the scan |
 | 0 1 8 | zone |
+| 0 1 (end of the list) | SCAN FROM and SCAN TO: limits of a VFO scan (0.7) |
 
 ### 2 CANAIS (MENU 0 2)
 

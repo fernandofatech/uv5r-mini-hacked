@@ -50,9 +50,9 @@ Es gratis. La licencia del proyecto original (MIT con Commons Clause) no permite
 
 Pruebe y cuente qué pasó en un [reporte en GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): modelo, tipo (NRF o NRFB), versión y el paso a paso. Vea [Créditos](../creditos.html).
 
-## ¿La 0.6 ya se probó en un radio? {#v06-segura}
+## ¿La 0.7 ya se probó en un radio? {#v06-segura}
 
-Sí. La 0.6 y la 0.6.1 se probaron en un radio de verdad el 21/12/2026: el bloqueo de cada región en sus bordes, el aviso de licencia, la pantalla principal, todo el menú, las apps, el barrido, los idiomas, los temas y la actualización por parche. La 0.6.1 corrige los dos detalles que encontró esa prueba. Mira el [estado de las pruebas](../status.html).
+Sí, en un radio de verdad, el 29/12/2026, por el cable y sin transmitir. Vea lo que se revisó en [Versiones](../versoes.html#v0-7) y el [estado de las pruebas](../status.html).
 
 ## ¿Cómo cambio el idioma de las pantallas? {#idioma}
 

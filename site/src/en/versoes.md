@@ -1,6 +1,6 @@
 ---
 title: Versions
-description: Version history of the UV-5R Mini Hacked Edition, from 0.1 to 0.6.1, with what changed and what was tested on a real radio.
+description: Version history of the UV-5R Mini Hacked Edition, from 0.1 to 0.7, with what changed and what was tested on a real radio.
 nav: versoes
 banner: duo
 kicker: History
@@ -12,6 +12,7 @@ The files for each version are on the [GitHub releases page](https://github.com/
 
 | Version | Date | Name | Tested on a radio? |
 | --- | --- | --- | --- |
+| [0.7](#v0-7) | 29/12/2026 | New FM radio and base 1.0.28 | <span class="selo ok">tested on a radio</span> |
 | [0.6.1](#v0-6-1) | 21/12/2026 | Fixes for 0.6 | <span class="selo ok">tested on a radio</span> |
 | [0.6](#v0-6) | 20/12/2026 | Amateur region | <span class="selo ok">tested on a radio (within 0.6.1)</span> |
 | [0.5](#v0-5) | 19/12/2026 | Three slots and three languages | <span class="selo ok">tested on a radio</span> |
@@ -25,6 +26,36 @@ The files for each version are on the [GitHub releases page](https://github.com/
 | [0.1](#v0-1) | 18/12/2026 | Safe base | <span class="selo ok">yes</span> |
 
 All on-radio tests were done on a single UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.7: new FM radio and base 1.0.28 {#v0-7}
+
+Tested **on a real radio** on 29/12/2026, over the cable and without transmitting. It joins everything [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) brought up to 1.0.28 and keeps what is ours: the screen, the menu, the three languages and the transmit lock, which did not change at all.
+
+- **FM radio with 9 presets** and a new screen: <kbd>MENU</kbd> opens the presets, <kbd>=</kbd> saves, <kbd>0</kbd> twice deletes and <kbd>V/M</kbd> goes to the next one. Less hiss on weak stations and no pops with dual watch on.
+- **Scan limits:** SCAN FROM and SCAN TO, at the end of MENU 0 1.
+- **8.33 kHz step** for the airband, and a channel can be typed by its name, like 127.105.
+- **Screen light** also for 30 s, 1, 2 and 5 minutes. With the screen dark, the first key only lights it.
+- **Safe mode:** switch on holding <kbd>EXIT</kbd> to start with no receive and no transmit, if something keeps the radio from starting.
+- **Battery:** uses less when idle, and the percentage follows a lithium battery curve.
+- **TONE SCAN** can go on a button, in BUTTONS.
+
+Fixed:
+
+- A false DTMF digit when the squelch opened.
+- Settings are recovered after a power cut in the middle of a save.
+- VOX cut the roger beep and the PTT ID.
+- A newly installed app could be missing after a restart, and updating an app now keeps its data.
+- The scan count was one too many.
+
+What was checked on the radio:
+
+The install over the cable, the version in ABOUT, the menus (SCAN FROM and SCAN TO included), opening the FM radio and its 9 presets, the Brazil lock, the calibration and the 972 channels, the same as before.
+
+Not checked on the radio yet: the FM sound, VOX and safe mode. If the update question does not show on the screen, switch the radio off and on and try again. The battery percentage may read lower than in the previous version: the calculation changed, the battery is the same.
+
+Channels and settings survive the update.
+
+File: `uv5r-mini-hacked-edition-v0.7-nrfb.bin` (NRFB radios V0.04 and V0.05), in [release hx-v0.7](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.7).
 
 ## 0.6.1: fixes for 0.6 {#v0-6-1}
 

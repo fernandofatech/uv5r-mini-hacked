@@ -48,9 +48,9 @@ It is free. The original project's license (MIT with Commons Clause) does not al
 
 Test it and tell what happened in a [report on GitHub](https://github.com/fernandofatech/uv5r-mini-hacked/issues): model, type (NRF or NRFB), version and the steps. See [Credits](../creditos.html).
 
-## Has 0.6 been tested on a radio? {#v06-segura}
+## Has 0.7 been tested on a radio? {#v06-segura}
 
-Yes. 0.6 and 0.6.1 were tested on a real radio on 21/12/2026: the lock of every region at its edges, the licence warning, the main screen, the whole menu, the apps, scanning, the languages, the themes and the patch update. 0.6.1 fixes the two details that test found. See the [test status](../status.html).
+Yes, on a real radio, on 29/12/2026, over the cable and without transmitting. See what was checked in [Versions](../versoes.html#v0-7) and the [test status](../status.html).
 
 ## How do I change the screen language? {#idioma}
 

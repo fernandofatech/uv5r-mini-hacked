@@ -24,6 +24,8 @@ Type a frequency between 87.5 and 108 MHz on the VFO (for example `101500`). The
 | <kbd>0</kbd> to <kbd>9</kbd> | enter the frequency |
 | <kbd>=</kbd> | seeks the next station |
 | <kbd>*</kbd> <kbd>#</kbd> | volume |
+| <kbd>MENU</kbd> | presets: choose with ▲ ▼, <kbd>MENU</kbd> plays, <kbd>=</kbd> saves, <kbd>0</kbd> twice deletes (0.7) |
+| <kbd>V/M</kbd> | next preset (0.7) |
 | <kbd>A/B</kbd> | switches the RDS screen |
 | <kbd>EXIT</kbd> | leaves |
 

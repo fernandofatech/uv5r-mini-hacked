@@ -1,6 +1,6 @@
 ---
 title: Versiones
-description: Historial de versiones de la Hacked Edition del UV-5R Mini, de la 0.1 a la 0.6.1, con lo que cambió y lo que se probó en un radio de verdad.
+description: Historial de versiones de la Hacked Edition del UV-5R Mini, de la 0.1 a la 0.7, con lo que cambió y lo que se probó en un radio de verdad.
 nav: versoes
 banner: duo
 kicker: Historial
@@ -12,6 +12,7 @@ Los archivos de cada versión están en la [página de versiones de GitHub](http
 
 | Versión | Fecha | Nombre | ¿Probada en un radio? |
 | --- | --- | --- | --- |
+| [0.7](#v0-7) | 29/12/2026 | Radio FM nueva y base 1.0.28 | <span class="selo ok">probado en un radio</span> |
 | [0.6.1](#v0-6-1) | 21/12/2026 | Correcciones de la 0.6 | <span class="selo ok">probado en un radio</span> |
 | [0.6](#v0-6) | 20/12/2026 | Región de radioaficionado | <span class="selo ok">probado en un radio (dentro de la 0.6.1)</span> |
 | [0.5](#v0-5) | 19/12/2026 | Tres lados y tres idiomas | <span class="selo ok">probado en un radio</span> |
@@ -25,6 +26,36 @@ Los archivos de cada versión están en la [página de versiones de GitHub](http
 | [0.1](#v0-1) | 18/12/2026 | Base segura | <span class="selo ok">sí</span> |
 
 Todas las pruebas en un radio se hicieron en un único UV-5R Mini NRFB V0.05, Hardware 1.7.
+
+## 0.7: radio FM nueva y base 1.0.28 {#v0-7}
+
+Probada **en un radio real** el 29/12/2026, por el cable y sin transmitir. Reúne todo lo que el [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini) trajo hasta la 1.0.28 y conserva lo nuestro: la pantalla, el menú, los tres idiomas y el bloqueo de transmisión, que no cambió en nada.
+
+- **Radio FM con 9 memorias** y pantalla nueva: <kbd>MENU</kbd> abre las memorias, <kbd>=</kbd> guarda, <kbd>0</kbd> dos veces borra y <kbd>V/M</kbd> pasa a la siguiente. Menos ruido en estaciones débiles y sin chasquidos con la escucha dual activa.
+- **Límites de barrido:** BARRE DESDE y BARRE HASTA, al final de MENU 0 1.
+- **Paso de 8,33 kHz** para la banda aérea, y el canal se puede digitar por su nombre, como 127.105.
+- **Luz de la pantalla** también en 30 s, 1, 2 y 5 minutos. Con la pantalla apagada, la primera tecla solo la enciende.
+- **Modo seguro:** encienda con <kbd>EXIT</kbd> presionado para entrar sin recibir ni transmitir, si algo impide que el radio inicie.
+- **Batería:** gasta menos en reposo, y el porcentaje sigue la curva de la batería de litio.
+- **BUSCA TONO** puede ir a un botón, en TECLAS.
+
+Corregido:
+
+- Un dígito DTMF falso al abrirse el silenciador.
+- Los ajustes se recuperan si falta energía en medio de una grabación.
+- VOX cortaba el tono final y el PTT ID.
+- Una app recién instalada podía desaparecer al reiniciar, y actualizar una app ahora conserva sus datos.
+- La cuenta del barrido tenía uno de más.
+
+Lo que se revisó en el radio:
+
+La grabación por el cable, la versión en ACERCA DE, los menús (también BARRE DESDE y BARRE HASTA), la apertura de la radio FM y de sus 9 memorias, el bloqueo de Brasil, la calibración y los 972 canales, iguales a los de antes.
+
+Aún sin revisar en el radio: el sonido de la FM, el VOX y el modo seguro. Si la pregunta de la actualización no aparece en la pantalla, apague y encienda el radio e intente de nuevo. El porcentaje de la batería puede aparecer menor que en la versión anterior: cambió el cálculo, la batería es la misma.
+
+Canales y ajustes pasan la actualización.
+
+Archivo: `uv5r-mini-hacked-edition-v0.7-nrfb.bin` (radios NRFB V0.04 y V0.05), en la [versión hx-v0.7](https://github.com/fernandofatech/uv5r-mini-hacked/releases/tag/hx-v0.7).
 
 ## 0.6.1: correcciones de la 0.6 {#v0-6-1}
 
