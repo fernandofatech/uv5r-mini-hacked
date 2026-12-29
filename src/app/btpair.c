@@ -1,5 +1,4 @@
 /* Open-UV5R-Mini: pairing mode in the Bluetooth link apps (app/btpair.h). */
-#include "lang/lang.h"
 #include "app/btpair.h"
 #include "app/apps.h"
 #include "bt/bt.h"
@@ -53,22 +52,22 @@ bool BTPAIR_Tick(char *line, bool *big)
 		s_until = 0;
 	}
 	if (pk >= 0) {                       /* type these on the phone or PC */
-		o = put(o, TR_KEY);
+		o = put(o, "KEY ");
 		for (int32_t d = 100000; d; d /= 10)
 			*o++ = (char)('0' + pk / d % 10);
 		*o = 0;
 		*big = true;
 	} else if (st == BT_PAIR_PAIRED)
-		put(o, TR_PAIRED_ENCRYPTED);
+		put(o, "PAIRED, ENCRYPTED");
 	else if (st == BT_PAIR_FAILED)
-		put(o, TR_PAIR_FAILED_5_AGAIN);
+		put(o, "PAIR FAILED  5 AGAIN");
 	else if (BT_Pairable()) {
 		uint32_t left = (s_until - gAppsUptimeMs + 999u) / 1000u;
-		o = put(o, TR_PAIRING_ON);
+		o = put(o, "PAIRING ON ");
 		o = APPS_PutInt(o, (int)left);
-		put(o, TR_S_5_OFF);
+		put(o, "S  5 OFF");
 	} else
-		put(o, TR_5_PAIRING_MODE);
+		put(o, "5 PAIRING MODE");
 	changed = false;
 	for (int i = 0; i < 22; i++) {
 		if (s_last[i] != line[i])
