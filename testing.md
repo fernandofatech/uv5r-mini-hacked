@@ -4,6 +4,85 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## Screen languages
+
+- [ ] Built in Español, Deutsch, Polski and Čeština: every screen reads well and fits; a speaker of each checks the words.
+- [ ] A radio name or a message with Ą Ę Ł Ż or Č Ě Ř Ů shows the letters.
+- [ ] French: menus and help read right and fit.
+- [ ] Turkish (`UI_LANGUAGE=8`): menus and help read right to a Turkish speaker and fit; Ğ, İ and Ş are clear in all three letter sizes.
+- [ ] Italian: menus and help read right and fit.
+- [ ] Russian: menus and help read right, a channel name typed in Cyrillic on the PC shows.
+- [ ] Radio options: changing the language sends a patch and the menus change; back to English works.
+
+## Accented letters
+
+- [ ] BITCHAT: a message with Å Ä Ö é ü ø ß from a phone shows the letters, readable.
+- [ ] With a system font of your own: plain letters as before, accented ones in the built-in font.
+
+## Transmit frequency in green
+
+- [ ] A memory channel with an offset, DISPLAY as NAME, FREQ and NAME + FREQ: while PTT is held the frequency is the
+  transmit one, in green; on release the receive one is back.
+- [ ] The same on side B, and in a zone.
+- [ ] A radio that never chose SHOW A AS starts with NAME + FREQ on both sides; one that did keeps its choice.
+
+## Apps page as a list
+
+- [ ] On a phone: Apps, Installed, Updates and Radio, search and categories stay on top while scrolling.
+- [ ] A tap on an app opens its details; Install, Apply and MENU on the radio put it in; Delete and Update work.
+- [ ] Radio: the system update, Radio options and apps from other people are there.
+
+## Apps with a web page
+
+- [ ] Apps page, connected: Open on an installed app starts it on the radio, by cable and by Bluetooth.
+- [ ] WEB DEMO: its page appears, a sent line shows on the radio, MENU on the radio shows on the page.
+- [ ] Leaving the app on the radio closes the page.
+- [ ] On a phone: the page is usable, typing and Send work.
+- [ ] DECK: the page fills the screen, and Full screen hides the browser bars.
+- [ ] DECK: frequency and signal follow the radio; tune, type a frequency, squelch, wide/narrow and a channel work.
+- [ ] DECK open: audio and PTT work as usual, by cable and by Bluetooth.
+
+## README button for app repositories
+
+- [ ] Make one on the wiki (App development), put it in a README: it shows on GitHub in light and dark, and a tap opens a window that lists its apps and adds it after I understand.
+- [ ] Change an app in an added repository: the page shows the new version within ten minutes, without a button.
+
+## Source of an app
+
+- [ ] Add a repository with an app named like one of ours: one card only. Pick the other source in its details, install: that one runs.
+- [ ] Pick our source again: Switch source puts ours back, and Update all does not change the source.
+
+## Added repositories on the Apps page
+
+- [ ] Add a repository: its apps are under <owner>'s apps, and under their category when that is picked.
+- [ ] Install one from the Apps page: it asks first, then it runs on the radio and shows under Installed.
+
+## Update to a branch
+
+- [ ] Radio, Firmware: pick a branch, Update system: it asks first, builds, and the radio runs that branch. Going back to a release works.
+
+## Radio options (Apps page)
+
+- [ ] With a radio on a site build: **Radio options** shows its switches as they are. Change one, **Save and send**, MENU: it restarts with the change, and the window shows it next time.
+- [ ] The same over Bluetooth.
+
+## Safe mode (EXIT held at power-on)
+
+- [ ] Hold EXIT and switch on: `SAFE MODE: RX/TX OFF` shows, both VFOs read `SAFE MODE`, nothing is heard, PTT says `NO TX: SAFE MODE`.
+- [ ] In safe mode change a setting and BLUETOOTH, switch off, switch on normally: both have applied.
+- [ ] A normal start afterwards receives and transmits as before.
+- [ ] With MODULATION on an app's mode (issue 186: DMR, Bluetooth off): safe mode says `MODE OFF: SAFE START` and does not restart; set FM there, restart normally, it stays FM.
+
+## Optional 16-character names
+
+See [CHANNEL-NAMES.md](docs/CHANNEL-NAMES.md) for storage and compatibility details.
+
+- [x] Underlying UI+ implementation on NRF HW V1.7: after restart, a long name scrolls once without wrapping; operator confirmed. All 249 channels (166 extended names) and backed-up codeplug areas matched.
+- [ ] Repeat on the exact focused contribution build, with the option enabled and disabled.
+- [ ] Edit a 16-character name on the radio, restart, and confirm the saved name.
+- [ ] Upload/edit/restore extended names through the contributed web CPS on a radio.
+- [ ] Repeat on NRFB hardware.
+
 ## 1. First: the new start-up (do this before anything else)
 
 For a radio that has not run an image in parts (core, system, apps) before. It runs on one radio. **If the core doesn't start, the cable update may not work either and the only way back is the case-open rescue.** Have the rescue wires and a full backup ready. This build needs one full flash; after that updates go in parts.
@@ -16,6 +95,15 @@ For a radio that has not run an image in parts (core, system, apps) before. It r
 - [ ] Receive, transmit, menu, settings and channels are as before
 - [ ] Every app opens: APPS, BLUETOOTH, ABOUT → SYSTEM INFO
 - [ ] After a day of use: no restarts, nothing odd on the screen
+
+## NRFB V0.05 [recovery after 0x88](docs/NRFB05-RECOVERY.md)
+
+- [ ] On an already affected radio, record the USB adapter and driver, any repeated requests and the result with the nonblocking Python reader.
+- [ ] Browser on an affected radio: a full 0x88 offers one retry. Check the log, boot, channels and audio after a confirmed recovery.
+- [ ] Optional browser cable check on a waiting V0.05 loader: record the count, adapter and duration. Cancellation or failure must send no header or firmware data.
+- [x] One GT-5R Mini booted Open 1.0.25 after a one-off recovery over the cable. The owner confirmed that the menu worked.
+- [ ] On an independently affected unit with a known V0.05 history and a waiting loader, verify the CLI, restart and menu. Keep the trace and the image hash.
+- [ ] Compare resource checksums with those from a known-good V0.05 unit. Verify the affected functions before wider use.
 
 ## 2. Task manager (SYSTEM → TASK MANAGER)
 
@@ -47,6 +135,8 @@ By cable:
 - [ ] On an older build the Apps page says to flash once and offers nothing
 - \[-\] Menu delete and page delete: the app is still gone after switching off and on (Sean: it came back). If it fails, note the words it shows (`FLASH LEFT ...`, `FLASH ERASE ...`)
 - \[x\] Install an app that was deleted: it is in the menu after the restart (Sean: it did not show up)
+- [ ] FM RADIO with dual watch on and the two sides on different frequencies (both in one band, and one on VHF and one on UHF): no clicks or pops, and a call on either side is still heard
+- [ ] FM RADIO: no yellow pixels above the bottom line, and it opens a little faster (0.4 s)
 - [ ] FM RADIO stays open once it plays, with no signal and with the squelch at 1 (Sean: it fell back to the main screen)
 - [ ] WATERFALL runs past 42 rows without starting again (Sean: reset after 3 lines)
 - [ ] SPECTRUM, WEATHER and MARINE stay open 5 minutes with no call
@@ -128,10 +218,21 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] All fifteen of ours installed; TASK MANAGER: both bars, the apps with +, MENU opens one
 - [ ] Power switched off while an app is being sent, and while one is opened: the radio starts, the app is the old or the new one, or says so
 - [ ] The page: an app changed in UV-5R-Mini-Apps is offered within ten minutes
+
+Erasing an apps area another firmware left data in (a radio that says `memory in use` for every app):
+
+- [x] The Apps page shows the box "Apps can't be installed yet" after the install fails (NRFB V0.05, 2026-12-22)
+- [x] **Erase the old data** stays off until the box is ticked; the radio shows ERASE with its warning; EXIT: nothing erased, the page says so (NRFB V0.05, 2026-12-22)
+- [x] MENU on the radio: erased; an app then installs and opens (NRFB V0.05, 2026-12-22)
+- [x] Channels, settings, the power-on picture, and the calibration (power, squelch) are as before (NRFB V0.05, 2026-12-22)
+- [ ] `tools/radio_update.py scan`, `save FILE` and `clear` over the cable do the same
 - [ ] An app over 16 KB (RX-P25 1.1, 38 KB) installs from the page and opens (from the big slot); then CALC, then it again: each the right one
 - [ ] A system update with a big app installed: afterwards it opens again (it is copied back into the slot)
 
 ## 4. Everyday use
+
+- [ ] 8.33 kHz step (in the emulator only): menu → STEP → 8.33K, type 118.000. UP goes 118.0083, 118.0167, 118.0250.
+      An airband scan in this step stops on a station, and the step is still 8.33K after switching off and on.
 
 - [ ] Dual watch: 2 s on a side after a signal, half a second after a transmission
 - [ ] The DW tag goes away while dual watch is paused and comes back
@@ -166,7 +267,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Dual watch in SNAKE or BREAKOUT while pressing keys all the time
 - [ ] Typing with the keys; `#` switches letters and numbers; caps
 - [ ] Power-off with the switch
-- [ ] MENU → SYSTEM: BATTERY, BAT SAVE, SLEEP, LOCK PTT, = PRESS, = DOUBLE, = HOLD keep what they were set to before this build, change, and stay after off and on (their code was rewritten for the Tools tab)
+- [ ] MENU → SYSTEM: BATTERY, BAT SAVE, SLEEP, LOCK PTT, = PRESS, = DOUBLE, = HOLD keep what they were set to before this build, change, and stay after off and on (their code was rewritten for the Radio tab)
 - [ ] MENU → SYSTEM → BUTTON MAP: opens, EXIT goes back to its row; = PRESS, = DOUBLE, = HOLD are as they were set before this build
 - [ ] BUTTON MAP: an app on LAMP PRESS, A/B HOLD, V/M HOLD, MENU HOLD and the = keys opens; still set after off and on
 - [x] Hold `*` 1 s: keys lock, and again unlocks (main screen, menu, in an app). Hold `#` on the main screen: scan. Tap `*`: W/N. Tap `#`: F (Sean, NRF, 2026-12-10: works)
@@ -262,6 +363,14 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [x] NRFB held-dah bench test at a 144.048 MHz dial setting and 15 WPM on system 02AFBC0C with MORSE 1.10.
   The SDR captured 264 consecutive marks with 320 ms median spacing and no long gaps. The radio keyed 293
   elements over the full hold, handled ten ramp delays past the old cutoff and logged zero PLL or timing faults.
+- [x] NRFB prototype bench test, 2026-12-17. With a dummy load, system AA609CDB and local MORSE 1.12,
+  the RTL-SDR recorded 59 consecutive dahs at a dial setting of 144.080 MHz and 44 at 145.650 MHz.
+  Both runs at 15 WPM had 320 ms median start spacing and zero logged PLL or timing faults.
+- [x] NRFB prototype 8B08067B with local MORSE 1.17, 2026-12-18. At 144.050 MHz, 15 WPM into a
+  dummy load, the radio confirmed one fifth attempt. The RTL-SDR counted 235 marks for 235 key-downs
+  in the same interval. The radio logged no PLL or timing faults.
+- [ ] Repeat on the current firmware with the store app. Check 144.050, 144.080 and 145.650 MHz
+  into a dummy load. Compare the transmitted marks and gaps at 15 and 40 WPM with the paddle input.
 - [ ] Repeat held dits and dahs with the port on NRF and NRFB. Check QSK receive recovery with a weak CW signal.
 - [ ] Compare short taps on both paddles in LOCAL and QSK. Hold a paddle through EXIT and check that
   voice PTT waits for the next press.
@@ -295,8 +404,31 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] The voltage it shows against a meter; what it draws while it is dark; the pack's voltage after a night of it
 - [ ] POWER TEST: 4 RUNDOWN keeps the lowest voltage and the time, also asleep and over a power-off
 - [ ] Wire rate and battery reading (system update, wire needed): P25 listening for a minute plays the voice without gaps; the battery still reads right during and after
-- [ ] P25 1.5: a real P25 transmission decodes and the voice is heard on the speaker (tried with a test signal from a UV-K5 only, counted, not listened to)
-- [ ] DMR 1.2: a real DMR transmission shows the colour code and caller, and the voice is heard (with a UV-K5 test signal the radio played about half and did not read the caller)
+- [ ] P25 1.6 (wire needed): a real P25 call plays without gaps, with BLUETOOTH ON and OFF; the same with MODULATION P25 (a replayed signal inside the radio was counted, not listened to)
+- [ ] P25-P2 0.1 (wire needed, a site with Phase 2 calls on VHF or UHF): tuned to the control channel, MENU says WAITING FOR A CALL within some 6 seconds; a call's voice is clear and its talkgroup right; encrypted ones are passed over
+- [ ] P25 2.1 (wire needed, a VHF or UHF trunked system): 3 FOLLOW CALLS goes past encrypted calls (ENC counts them); 5 holds the talkgroup on the air, 5 again lets it go; 6 leaves it and does not come back
+- [ ] P25 1.6: 3 FOLLOW CALLS: a call is taken at once and plays without a gap each second; back on the control channel a second after it; EXIT and the keys answer meanwhile
+- [ ] DMR 1.6 (wire needed): a real DMR call shows the color code and caller, and the voice plays without gaps, with BLUETOOTH ON and OFF
+- [ ] NXDN 1.6 (wire needed): MODULATION NXDN48 plays a real call (1.5 made no voice as a mode), without gaps, with BLUETOOTH ON and OFF; quiet after the call
+- [ ] NXDN 1.6: a conventional repeater or a radio talking directly is heard (1.5 played only trunked traffic channels)
+- [ ] NXDN 1.6: 3 follows a call at once and without a gap each second; an encrypted call is silent after its first third of a second
+- [ ] NXDN 1.6: MODULATION NXDN96 on a real 12.5 kHz NXDN signal (tested only with frames made on a PC)
+- [ ] DMR 1.6 on a weak signal: a conversation can be followed; the voice is not muffled and does not gargle (new error correction and voice synthesis); quiet and loud callers are about as loud. The same for NXDN and P25 (they share the synthesis)
+- [ ] DMR 1.6: after a call the screen says VOICE GOOD, FAIR or WEAK; the number goes down where the signal is stronger, and GOOD is easy to understand
+- [ ] P25 1.6 on a weak call: the voice goes on through fades and can be understood (its words are now read by how sure each symbol is)
+- [ ] NXDN 1.6 on a weak call, NXDN48 and NXDN96: the voice goes on without cutting out (the receive filter, the call's header and its signalling are now read by how sure each symbol is)
+- [ ] DMR 1.6: a weak call plays without cutting out, and goes quiet within a second of its end (muted by the voice's own errors now, not only the EMB)
+- [ ] DMR, P25 and NXDN 1.6 on the speaker: the voice is about as loud at the start of a call as later, and a loud word does not turn down the ones after it
+- [ ] DMR 1.6 on a channel that is on the air without anyone talking (a weak one too): silence, no jumble
+- [x] DMR 1.6, MENU, the cable out: no hiss between calls (one NRF radio, 2026-12-27)
+- [ ] The same in NXDN and P25
+- [ ] DMR, NXDN and P25, the cable out: a call turns the speaker on, the voice is heard from its start, the speaker goes off after it
+- [ ] DMR 1.6: after a call its slot shows `TG ... FROM ...` and `... SEC AGO`; it counts on in minutes; UP / DOWN clears it
+- [ ] DMR 1.6: the voice after the clean-up (consonants lifted, stray high tones and sudden loud sounds held down) on the speaker
+- [ ] MODULATION DMR or P25 with BLUETOOTH OFF: the radio does not restart (issue 186); an hour asleep, then a call still plays
+- [ ] Listen to an FM channel, MODULATION DMR (or P25, NXDN) for a while, back to FM: it sounds the same as before
+- [ ] BLUETOOTH switched off and on while MODULATION P25 runs: the voice goes on, the phone connects again
+- [ ] The battery with MODULATION P25 or DMR on for an hour, BLUETOOTH OFF: the clock is the fast one meanwhile
 
 ## 6. Computer and phone
 
@@ -309,17 +441,22 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] PTT-A and PTT-B still key at once, with and without the cable, on the main screen, in SPECTRUM and in WATERFALL
 - [ ] PTT-A and PTT-B let go: transmit ends at once
 - [ ] TASK MANAGER, APPS: each app shows its version and size
-- [ ] Tools tab by cable: every setting shows the value the radio has; change a few of each kind, look in the menu, switch off and on
-- [ ] Tools tab by Bluetooth: the same
-- [ ] Tools tab: change RX tone while on a channel: it does; CH NAME and SCAN ADD are listed, and work
-- [ ] Tools tab: change the squelch and frequency while dual watch is on: the right side changes
-- [ ] Tools tab: change something while the radio sleeps: it wakes and takes it
-- [ ] Tools tab: APRS and FM settings show up in the apps; a call sign set in the app shows on the page
-- [ ] Tools tab: reading all settings doesn't make receive audio stutter badly
-- [ ] Tools tab: a radio with a build from before it: the page says to update the system
-- [ ] Tools tab: while scanning, in an app or in the menu it says why it can't; delete APRS and its settings are gone
-- [ ] Tools tab: read, upload and remove the power-on picture (cable, then Bluetooth); it shows at power-on; pull the cable in the middle, then upload again
-- [ ] The site on a phone: the bar at the bottom, the apps list, the remote's screen and keys in one view, the Tools settings
+- [ ] Radio tab by cable: every setting shows the value the radio has; change a few of each kind, look in the menu, switch off and on
+- [ ] Radio tab by Bluetooth: the same
+- [ ] Radio tab: change RX tone while on a channel: it does; CH NAME and SCAN ADD are listed, and work
+- [ ] Radio tab: change the squelch and frequency while dual watch is on: the right side changes
+- [ ] Radio tab: change something while the radio sleeps: it wakes and takes it
+- [ ] Radio tab: APRS and FM settings show up in the apps; a call sign set in the app shows on the page
+- [ ] Radio tab: reading all settings doesn't make receive audio stutter badly
+- [ ] Radio tab: a radio with a build from before it: the page says to update the system
+- [ ] Radio tab: while scanning, in an app or in the menu it says why it can't; delete APRS and its settings are gone
+- [ ] Radio tab: read, upload and remove the power-on picture (cable, then Bluetooth); it shows at power-on; pull the cable in the middle, then upload again
+- [ ] Update all from v1.0.26 with an app that has saved settings and an update: the system restarts first, MENU again sends the app, its settings are still there
+- [ ] The site on a phone and on a computer: the Remote, Apps, Channels and Radio tabs; Radio's pages, their back arrow and the phone's back button
+- [ ] Radio tab with a radio connected: the card shows the version and battery; each settings group opens, a change reaches the radio, the search finds a setting
+- [ ] Radio tab, Firmware: an update to a released and to an unreleased version; Features sends its change
+- [ ] Apps and Remote after the new layout: install, delete and update an app; keys, live screen and full screen
+- [ ] The site on a phone: the bar at the bottom, the apps list, the remote's screen and keys in one view, the Radio settings
 - [ ] On an Android phone by Bluetooth: connect, keys, hold a key, install an app
 - [ ] CHIRP read and write by cable, then by Bluetooth
 - [ ] Power-on picture from the flash page (the older way, cable only): send, read back, remove
@@ -329,7 +466,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] Rescue mode: ABOUT, `*`: the PC sees the USB device
 - [ ] AUDIO LINK (wire needed for analog): Remote page by Bluetooth, Listen: an open squelch on the main screen plays on the phone; closed is silent
 - [ ] AUDIO LINK: MODULATION RX-P25 or NXDN48: only the decoded voice plays on the phone, no hiss between calls
-- [ ] AUDIO LINK: the app's MENU turns it on and off; EXIT keeps it sending; open SPECTRUM or another app: no clicks, the app still works
+- [ ] AUDIO LINK: the app's TO PHONE row turns it on and off; EXIT keeps it sending; open SPECTRUM or another app: no clicks, the app still works
 - [ ] App cache: open 6 installed apps in turn, then again: the second time each opens at once (no copy); power off and on: still at once
 - [ ] App cache: BITCHAT in the background, then open 8 other apps one after another: BITCHAT still gets messages
 - [ ] App cache: an app installed before 1.0.19 still opens (or asks for an update); update it from the Apps page: it opens
@@ -340,18 +477,18 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 
 ## 7. Off by default, or another radio
 
-- [ ] FIND HUB: the key from the Tools page goes in with the app open (cable); without it open the page says so
+- [ ] FIND HUB: the key from the Radio tab goes in with the app open (cable); without it open the page says so
 - [ ] FIND HUB: typing a key on the radio; the key is still there after off and on, and after changing settings many times
 - [ ] FIND HUB: the radio shows on a BLE scanner app 5 s a minute, with the app closed, asleep too; nothing hangs when Bluetooth goes on and off for hours
 - [ ] FIND HUB: receive, dual watch, FM RADIO and the other Bluetooth apps work as before while it is on
 - [ ] FIND HUB: a place shows up in GoogleFindMyTools
 - [ ] FIND HUB: how much sooner the battery is empty with it on
-- [ ] TEXT, between two of ours: a message arrives and shows as delivered; a long one (two parts); SYNC, OK and BAD count
+- [ ] TEXT, between two of ours: a message arrives and shows as delivered; a long one (two parts); SYNC, OK and BAD count. Two NRFB radios with 1.0.26 (2026-12-25): with TEXT open on both, a message arrives and shows as delivered, after both were switched off and on (before that: not delivered, cause not known); the rest not tried
 - [ ] TEXT 5RM with a radio that has jakegarrett13-afk's mod, both ways
 - [ ] TEXT K5 with a UV-K5 that has UV_K5_playground, both ways
 - [ ] TEXT: ready messages, reading, no answer (8 tries, then `!`), EXIT stops it, PTT talks in it, the receiver is as before after EXIT
 - [ ] Radio name: after the update the radio has one (MENU, SYSTEM, RADIO NAME), another on a second radio; the same after switching off and on
-- [ ] Radio name: changed on the radio and on the web page's Tools tab; kept after switching off; channels, settings and DTMF codes are as before
+- [ ] Radio name: changed on the radio and on the web page's Radio tab; kept after switching off; channels, settings and DTMF codes are as before
 - [ ] Radio name: BT SERIAL, BT CHIRP and BT BEACON show up under it on a phone
 - [ ] TEXT: messages start with the name; 3 leaves it out; TEXT still opens after the update (its place in the flash moved)
 - [ ] TEXT 1.4: the list is still there after EXIT and opening it again, and after switching the radio off and on; 0 clears it for good; deleting the app deletes it
@@ -384,6 +521,16 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] FM RADIO on a strong and a weak station, 10 minutes with no call: it never leaves by itself (the BK4819 now listens all the time, FM's noise may look like a call); a short call is heard, also on the other side with dual watch
 - [ ] PC INSTALL on APPS+SYS: a system update by cable without MENU; deleting still asks
 - [ ] PC INSTALL (power on with `=` held, MENU → SYSTEM): set to APPS with the radio's keys it stays over power-off; the cable then puts an app in the external flash without MENU; a system update and deleting still ask
+- [ ] FM RADIO 2.5 in a build with `ENABLE_APP_FMTX=1` (issue 259): 0 switches to transmit and back; the frequency is drawn in the font, three times its size
+- [ ] Apps page, a radio whose system has FM broadcast transmit on: updating FM RADIO keeps transmit (it is built in the browser); switching it on or off in Radio options sends the right FM RADIO too
+- [ ] HEARD 1.1 after more than seven channels or frequencies: UP and DOWN scroll on to the older ones (when, not how long), MENU goes there (issue 260)
+- [ ] Key help: held 4 says SIG METER (issue 261)
+- [ ] The apps that read the receive wire (DMR, P25, NXDN, YSF, D-STAR, DPMR, M17, SSTV, and PAGER with key 3) on a radio without the wire: about a second after opening, the title says NO WIRE?; on a radio with it, it does not
+- [ ] The same: no sound from the speaker while it looks, and a call is heard as before afterwards (MENU pressed at once after opening too)
+- [ ] WIRE TEST 0.3 (`tests/wiretone_app.c`), a radio with the wire, squelch closed: nothing is heard, and it says TONE HEARD.
+      (Run over the cable on one NRF radio, 2026-12-27: TONE 128, 57 at 6000 Hz, QUIET 0.0, receiving again after EXIT. Still to do: listen that it is silent.)
+- [ ] WIRE TEST 0.3, a radio without the wire: it says NO TONE, and the TONE numbers stay near the QUIET ones
+      (Run over the cable on a second NRF radio, 2026-12-27: NO TONE, 0.0 for every tone; its pin rests at 1023, 470 with the wire.)
 - \[x\] PIN LOOK 1.2 (`tests/pinlook_app.c`): MENU, cable out, quiet, then talk: PC6 does not move while PA1 does (one NRF radio: PC6 512 throughout, PA1 0 then 457)
 - \[x\] FLAT AUDIO 1.1 (`tests/flataudio_app.c`): keys 1 2 3 switch the receive filters off, 4 the audio's kind; recorded through a K1-to-TRRS cable, the noise gets wider (one NRF radio)
 - \[x\] P25 CPU (`tests/p25cpu_app.c`, `python tests/p25cpu_make.py`, `python tests/p25cpu.py send`): a P25 recording sent over the cable decodes as on the PC; with the float unit about 20 % of the CPU (one NRF radio)
@@ -488,7 +635,17 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] BITCHAT 2.5 in the background: receive, transmit, scan, dual watch and games as before; FM RADIO, BLE SCAN and BT SERIAL work, and it links again after them
 - [ ] BITCHAT 2.5: AES TEXT or SUB-GHZ open meanwhile: both work, BITCHAT starts anew after them; 9, EXIT: it ends
 - [ ] BITCHAT 2.5: how much sooner the battery is empty with it in the background
-- [ ] TEXT 1.2, two radios: the other on its main screen: a message opens TEXT there and arrives; asleep, with dual watch on the other side, with a CTCSS tone; it closes by itself when nothing comes; 4 turns it off
+- [ ] TEXT 1.2, two radios: the other on its main screen: a message opens TEXT there and arrives; asleep, with dual watch on the other side, with a CTCSS tone; it closes by itself when nothing comes; 4 turns it off. Two NRFB radios with 1.0.26 (2026-12-25): TEXT did not open. The five tones were heard, but the other radio showed nothing, `DTMF C` or `DTMF 9`
+- [x] TEXT 2.0, MODULATION on TEXT, the app closed: a message shows on the main screen and is in TEXT's list (two NRFB radios with 1.0.26, the same code installed as TEXT2, 2026-12-25)
+- [ ] TEXT 2.0 as a mode, on an NRF radio: the same
+- [x] TEXT 2.0 as a mode: the sender's message shows as delivered (two NRFB radios with 1.0.26, RX TONE off, TX TONE 67.0, the same code installed as TEXT2, 2026-12-25)
+- [ ] TEXT 2.0 as a mode, used for some days: no message arrives that the sender shows as not delivered. It happened on 2026-12-25 until both radios were switched off and on. If it happens again, note what was done before and the bottom line of the receiving radio, then switch off
+- [ ] TEXT 2.0 as a mode: a long message (two parts); three messages before TEXT is opened are all in the list, and still there after EXIT and switching the radio off and on
+- [ ] TEXT 2.0 as a mode, a reply that can't be sent (TX LOCK on a band it refuses): the bottom line says why after the message
+- [ ] TEXT 2.0 as a mode, asleep (SLEEP 1 MIN): a message comes in with RX TONE off and with RX TONE set. With RX TONE set the packets are not heard
+- [ ] TEXT 2.0 as a mode: voice both ways as on FM; after PTT or a scan messages come in again; with DUAL WATCH on, the bottom line says `DW PAUSED: TEXT`; MODULATION back to FM: the radio as before
+- [ ] TEXT 2.0 as a mode: an app installed from the Apps page meanwhile works, and messages come in again after it
+- [ ] TEXT 2.0 as a mode: how much sooner the battery is empty
 - [ ] AES TEXT 2.1, dummy loads: a message opens AES TEXT on the other radio's main screen; after `*` it arrives
 - \[x\] BITCHAT 2.2: a message while the screen is dark: the screen comes on, three fast green blinks (Sean, 2026-11-29)
 - [ ] BITCHAT 2.2: a message while the radio sleeps: the screen comes on, three fast green blinks, a beep; a key then works at once
@@ -559,10 +716,10 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] TEXT 1.9 (Mini mode), dummy loads, on a radio with calibration byte `0xF216` in 0-7 or 9-16 (8 and 17-255 give no trim): update to system 1.0.24 or newer. Both TEXT and AES TEXT 2.8 start at -550 Hz from the channel and retune up to +/-1200 Hz on retries. Immediately after opening the app, before a retry retunes it, read REG_38 and REG_39 using a debug build and remote link (`bk 38`, `bk 39` in `radiomon.py`). REG_39 is the high word and REG_38 the low word, in 10 Hz units. Compare with the same app, mode and offset on a radio with trim byte 8, or calculate the expected frequency: the trim is about (byte - 8) x 0.5 ppm, applied after the app offset. A message arrives both ways with a radio whose trim byte is 8, including on a channel at 435 MHz, where the largest trim is about 1.7 kHz. The AES TEXT 2.8 half is for someone licensed to try it, on dummy loads.
 - [ ] TEXT 1.7 and AES TEXT 2.6 on two radios: a message gets its = mark (the other radio answers) when the channel is a little noisy; the microphone stays off while it sends, also on an NRFB radio, and works again after
 
-## CPS (Tools, channels)
+## CPS (Channels, channels)
 
 - [ ] One connection: connect by cable at the top, then Read radio; with nothing connected the page says to connect there, and a file still opens and edits
-- [ ] Connected by Bluetooth: the page says the CPS needs the cable, and Read and Write are off
+- [ ] A browser with Bluetooth and no cable support (Chrome on Android, Bluefy on an iPhone): Read radio and Write are shown
 - [ ] While Read or Write runs the remote's polling and Listen are off; after it, also after an error or a cancel, they come back
 - [ ] The table: one line a channel (#, name, receive, transmit or offset, tones, power, width, scan, zones); the header stays while only the table scrolls
 - [ ] Click, Shift click and Ctrl click select; double click on name, receive or transmit edits that cell; Enter or a double click elsewhere opens the editor beside the table
@@ -579,15 +736,24 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 
 - [x] A write from the web CPS succeeded (Sean, 2026-12-08)
 - [x] Test build installed from a phone over Bluetooth; Read radio then works from the main screen, with no app open (Sean, 2026-12-08)
+- [x] iPhone with Bluefy: Read radio over Bluetooth gets the channels (johnhcc, NRFB with 1.0.27, 2026-12-26, issue 201)
+- [ ] iPhone with Bluefy: a write. The same person saw problems, not yet described
 - [ ] Connected by Bluetooth, Read radio: the channels come, and the remote works again afterwards
 - [ ] One channel renamed and written over Bluetooth: each block reads back, and the radio shows the name
 - [ ] The same with the older system and BT CHIRP open on the radio
+
+## CPS (modes of apps)
+
+- [ ] Connected, Channels, a channel, More: Modulation/Mode lists AUTO, FM, AM, USB and only the modes of apps in the radio
+- [ ] A channel set to DMR (or another installed mode) and written: the radio shows that mode on it, and it receives
+- [ ] A backup with a mode whose app is not in the radio, opened and written: the page says which, the channel plays FM. The app installed after that: the channel is in the mode, without writing again
+- [ ] On a phone: the list shows the mode beside the frequency, and the editor's Modulation/Mode can be chosen
 
 ## CPS (TX lock warning)
 
 - [ ] Needs the new system. Read the radio, save a channel that transmits outside what the TX lock allows: the editor says the radio will not transmit there, and why. With TX lock UNLOCKED there is no warning
 
-## CPS (Tools, zones)
+## CPS (Channels, zones)
 
 - [ ] Read a radio that has zones (MM9PDY's table): the Zones tab lists them with their channel counts, and Write says the radio already has it
 - [ ] A zone renamed and a channel ticked into it, written: the page counts a zone changed, and the radio's MENU, SCAN, ZONE shows the new name
@@ -615,6 +781,17 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] A frequency scan goes on from where it is through 660 MHz to 840, through 1300 to 18 MHz, both ways, without looping in a part; EXIT comes back
 
 ## Scan display and progress
+
+### Compact typography and display-mode ordering
+
+- [ ] Final spacing refinement (`sp21-space`): confirm the added gaps in NAME and NAME + FREQ on an NRF radio, including scanning and receive/hold transitions. Renderer checks cover both name-length configurations; this spacing revision has not been flashed.
+- [x] NRF, 2026-12-21: installed `sp21-test` (source `52622ad`, 16-character names enabled); user confirmed the display looks correct. Readback preserved all 249 channels, 166 extended names, settings, VFOs, zones, DTMF, fonts and installed-app inventory.
+- [ ] NRF and NRFB: inspect the 9x12 SCANNING heading and 6x6 details/progress in single and dual views; check NAME + FREQ while scanning, receiving and holding.
+- [ ] SHOW A/B AS: confirm NAME, CH #, FREQ, NAME + FREQ ordering on the radio and remote Settings; existing choices survive an update and restart. CPS shows Name, CH #, Freq.
+
+[Implementation and validation](docs/SCAN-PRESENTATION.md). NRFB remains build-tested only; the detailed scan/restart checklist above remains open.
+
+### Earlier scan/progress implementation
 
 Matched SDK builds against upstream `216d599` used the same compiler, options and build identifier
 for each target. System sizes in bytes exclude installed apps.
@@ -662,6 +839,7 @@ Optional [UI+ font downloads](assets/fonts/uploadable/README.md), host-checked a
 and C reader; the upload path has not been tried on a radio with these files:
 
 - [ ] Upload UI+ 9x12 for channel names: a 12-character name fits; inspect both sides and the single-VFO view
+- [ ] With 16-character names on, a NAME font of another size than 9x12 (for example 4x8 or 6x8) draws the name in its own size and scrolls by its width (looked at on one NRF radio by screenshots over the cable, 2026-12-21; not yet tried from the web editor)
 - [ ] Upload UI+ 6x6 for menus and settings: glyphs remain legible within the existing 6x8 cells
 - [ ] Both selections survive restart; Use built-in restores each role independently
 
@@ -685,14 +863,14 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] A longer name instead of a shorter one: no pieces of the older name stay on the line
 - [ ] After switching the radio off and on the font is still the one applied; a slot blanked through the monitor
       link goes back to the built-in font
-- [ ] Tools page, Radio tab, Channel name font: a font file (.otf, .ttf, .woff or .woff2) drawn by itself in the
+- [ ] Radio tab, Channel name font: a font file (.otf, .ttf, .woff or .woff2) drawn by itself in the
       preview, the sample line and the 64 characters at the radio's size; Upload puts it in the chosen slot and the
       slots line says its name and size
 - [ ] Upload and use: the channel name on the main screen is in it at once, and THEME's FONT screen shows it in use
 - [ ] The font is still there after switching the radio off and on
 - [ ] Use built-in: the radio's own font is back, and the slot keeps its font
 - [ ] Remove from slot: the slot says empty, and the font in use falls back to the built-in one
-- [ ] Tools page, Fonts, Saved fonts, From the repository (once a .fnt file is in assets/fonts/uploadable): pick a
+- [ ] Radio tab, Fonts, Saved fonts, From the repository (once a .fnt file is in assets/fonts/uploadable): pick a
       font, the preview and the pixel grid show it; Upload and use puts it on the radio's screen
 - [ ] After Upload or Upload and use, the font is in Saved fonts under its name, also after reloading the page; picking
       it shows it again; Forget removes it from the list and leaves the radio's slot alone
@@ -708,7 +886,7 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] A name too long for the font (a long channel name): the main screen uses the built-in font, as before
 - [ ] THEME on a system of revision 1 (one from before the fonts): the colors still work, and 4 shows NEEDS A NEWER
       SYSTEM
-- [ ] Tools page, Use for: Menus and settings (or Both) only offers a cell 6 to 8 high and 4 to 6 wide, with the line
+- [ ] Radio tab, Use for: Menus and settings (or Both) only offers a cell 6 to 8 high and 4 to 6 wide, with the line
       that says why; the second preview shows two menu rows in the radio's 6 x 8 cells
 - [ ] THEME, 4, then 6 (MENUS): BUILT-IN and the two slots, a slot bigger than 6 x 8 shown as TOO BIG and stepped
       over, MENU applies it; 4 goes back to NAME
@@ -721,6 +899,19 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
       stays
 - [ ] Use built-in with Both: both are back, the second write waits out the one-second gap
 - [ ] An older system (no third field in 'font get'): the Use for choices for the menus are not offered
+
+## Fixes and requests from the issues (2026-12-28)
+
+- [ ] A scan of a zone and of all channels: the number after the slash is the number of channels scanned (issue 264)
+- [x] WATCH MODE SINGLE VFO: PTT-A and PTT-B both transmit on the side shown (Sean, one NRF radio, 2026-12-27)
+- [ ] SINGLE WATCH and DUAL WATCH: each PTT on its own side as before
+- [ ] SHOW A AS NAME: a name of up to 9 characters is as large as a frequency, a longer one is in the middle size
+- [ ] VFO with SHIFT and OFFSET: while transmitting the large number is the transmit frequency, in green
+- [x] BACKLIGHT 5S: with the screen dark, the first key press only lights it (Sean, one NRF radio, 2026-12-27)
+- [ ] The same with a key held, with = and in an app; PTT in the dark transmits at once. A key pressed on the Remote page works at once
+- [ ] BUTTON MAP, TONE SCAN on a key: it finds a CTCSS tone and a DCS code; the key again stops it
+- [ ] Airband: 127105 typed goes to 127.100 with CHANNEL 127.105 on the bottom line; 127110 goes to 127.10833
+- [ ] Channels page: a CHIRP CSV with AM channels keeps AM, and imported channels keep the radio's squelch; Modulation and Squelch for several selected channels
 
 ## Apps opening apps
 
@@ -783,6 +974,38 @@ acquisition still need hardware validation, as does NRFB reception.
 Full `make check` passed on Linux. The earlier native macOS run stopped at Clang's ELF section
 error in `appdata.c`. No update/core, storage layout, channel ABI or font asset changes.
 
+## Battery life (branch battery-life, 2026-12-18)
+
+People said the battery dies fast. Three changes, none tried on a radio. Emulator: `node tests/dark_emu.mjs`, `node tests/sleep_emu.mjs`. No current was measured: the best check is the voltage of a full pack left on the main screen (backlight timeout 5 S, SLEEP OFF, BAT SAVE OFF, BLUETOOTH OFF) for some hours, against the same on the build before.
+
+- [ ] The CPU rests between ticks while awake: keys (including held and double presses), PTT, the volume and every menu feel as before; no key is lost or doubled
+- [ ] TASK MANAGER (SYSTEM) shows a lower CPU load awake on the main screen than before
+- [ ] Transmit, receive, scan, dual watch and tone scan behave as before (audio has no gaps or clicks)
+- [ ] Backlight off after its timeout: the screen is dark and stays dark when something changes (a signal on the other side, the clock, the battery)
+- [ ] A key lights it again with the whole screen drawn at once, no half-drawn or old picture; after a long dark (more than 5 s, the panel sleeps) it comes back within a fraction of a second
+- [ ] The last 10 s before SLEEP: the backlight still blinks and shows the screen
+- [ ] The remote control (RADIOMON or the web page) shows the screen and its picture while the backlight is off, and keeps updating
+- [ ] An app that dims or switches the backlight off (LAMP, a clock app) still shows its screen when it lights it
+- [ ] The percent: full pack 100, a pack left on the radio for hours falls roughly evenly; near 3.4 V a cell it reads under 10 %; BATTERY LOW and the empty-battery sleep still come at the same voltages as before
+## Broadcast FM level
+
+The FM receiver's level is negative and dBm-like on a radio (strong stations read -40 and -30 on one NRFB,
+2026-12-15). Both meters now span -100 (empty) to -20 (full); a positive reading keeps the old 0-60 scale.
+
+- [ ] Broadcast FM (WFM) on the main screen: the signal meter fills on a station, more on a strong one than a weak one, and is empty on a frequency with no station
+- \[x\] FM RADIO 2.1: the level meter fills on a station (2.0 left it empty: the FM receiver's level is negative); seen on one NRFB, 2026-12-15
+- [ ] FM RADIO 2.1: a weak station and a frequency with no station, to check the bottom of the range (-100)
+
+## Scan range
+
+- [ ] MENU, SCAN: SCAN FROM and SCAN TO read ALL. Set 144 and 148: a VFO scan stays between them, and from outside it comes in at the near end.
+- [ ] SCAN FROM down to ALL (or typing 000) is the whole receive range again. Check the same over the Bluetooth link and the web Radio tab.
+- [ ] A radio that had stock's 400 to 470 range reads ALL. A range of 400 to 470 cannot be set, as that pair counts as ALL.
+
+## Pairing code stays on screen
+
+- [ ] Pair a phone by passkey and let the phone drop the request before typing the code: the six digits stay for 30 s (issue 134). A completed pairing clears them at once.
+
 ## Larger app storage records
 
 - [ ] Save and reload a 4076-byte record after power-off on NRF and NRFB.
@@ -808,7 +1031,7 @@ transmitter. Try with a second radio listening. Emulator: `node tests/tone_emu.m
 
 - [ ] Apps page, Update all (or one app): a window in the middle of the page says what it is doing (building, press MENU, sending), shows a bar with a percentage, and says not to leave the page; it cannot be closed with Esc until the work ends, then it has a Close button
 - [ ] Build and flash page, Flash: the same window appears during the cable flash, the bar and the percentage move, and it ends with the result
-- [ ] Tools, CPS, Write to radio (after the confirmation): the window appears while the channels are written and ends with the "Written" line
+- [ ] Channels, Write to radio (after the confirmation): the window appears while the channels are written and ends with the "Written" line
 - [ ] Power-on picture, Upload picture / No picture: the window appears while it is written; Read from radio does not show it
 - [ ] Every progress bar on the pages is thicker and has its percentage beside it (also on a phone)
 

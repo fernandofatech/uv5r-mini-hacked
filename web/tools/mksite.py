@@ -36,7 +36,7 @@ def parse_features(path):
     out, comment = [], []
     for line in open(path, encoding='utf-8'):
         s = line.rstrip('\n')
-        m = re.match(r'^([A-Z_]+)\s*\?=\s*(\d+)', s)
+        m = re.match(r'^([A-Z_][A-Z0-9_]*)\s*\?=\s*(\d+)', s)
         if m:
             if comment and comment[0].startswith('Apps (MENU'):     # the Apps section's intro, not this switch's
                 ends = [i for i, c in enumerate(comment) if 'section itself goes' in c]
@@ -47,7 +47,15 @@ def parse_features(path):
                 item['values'] = {'0': 'chosen in the menu', '1': 'US', '2': 'EU/UK', '3': 'AU'}
                 if re.search(r'\b4 BR\b', help_):   # the Hacked Edition's Brazilian region
                     item['values']['4'] = 'BR'
+            if item['name'] == 'UI_LANGUAGE':
+                item['values'] = {'0': 'English', '1': 'Español', '2': 'Deutsch', '3': 'Polski', '4': 'Čeština', '5': 'Русский', '6': 'Italiano', '7': 'Français', '8': 'Türkçe'}
             out.append(item)
+            comment = []
+        elif re.match(r'^[A-Z_][A-Z0-9_]*_BITS\s*:=\s*\d+', s):    # the bits a switch takes in the settings code
+            name, n = re.match(r'^([A-Z_][A-Z0-9_]*)_BITS\s*:=\s*(\d+)', s).groups()
+            for f in out:
+                if f['name'] == name:
+                    f['bits'] = int(n)
             comment = []
         elif s.startswith('#'):
             t = s.lstrip('#').strip()
@@ -359,6 +367,8 @@ def main():
             print('mkmarket.mjs ended with %d%s' % (r.returncode, ', again' if tries < 2 else ''))
         else:
             sys.exit('mkmarket.mjs failed three times')
+    if node:                                 # the apps' own web pages (docs/WEB-APPS.md)
+        subprocess.run([node, os.path.join(ROOT, 'web', 'tools', 'mkwebapps.mjs'), a.apps, out], check=True)
     import mkwiki
     market = os.path.join(out, 'market', 'index.json')
     print('wiki: %d pages' % mkwiki.make(os.path.join(out, 'wiki'), a.apps, market))

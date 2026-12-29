@@ -31,6 +31,13 @@ static const Lang_t T[] = {
 	{ "MODULATION", "MODULACAO", "MODULACION" },
 	{ "RX TONE", "TOM RX", "TONO RX" }, { "TX TONE", "TOM TX", "TONO TX" }, { "SHIFT", "DESVIO", "DUPLEX" },
 	{ "OFFSET", "VALOR DESVIO", "VALOR OFFSET" },
+	{ "SCAN FROM", "VARRE DESDE", "BARRE DESDE" }, { "SCAN TO", "VARRE ATE", "BARRE HASTA" },
+	/* 0.7: the FM radio's presets */
+	{ "PRESETS", "MEMORIAS", "MEMORIAS" }, { "NO PRESETS YET", "SEM MEMORIAS", "SIN MEMORIAS" },
+	{ "SAVED AS ", "GRAVADA NA ", "GUARDADA EN " }, { "0 AGAIN: DELETE", "0 DE NOVO: APAGA", "0 OTRA VEZ: BORRA" },
+	{ "MENU PLAY =SAVE 0 DEL", "MENU TOCA =GRAVA 0APG", "MENU OIR =GUARDA 0BOR" },
+	{ "MENU OR = SAVES HERE", "MENU OU = GRAVA AQUI", "MENU O = GUARDA AQUI" },
+	{ "64-108 MHZ ONLY", "SO DE 64 A 108 MHZ", "SOLO 64-108 MHZ" },
 	{ "TX POWER", "POTENCIA TX", "POTENCIA TX" }, { "TONE SCAN", "BUSCA TOM", "BUSCA TONO" },
 	{ "TSCAN SAVE", "SALVAR TOM", "GUARDA TONO" },
 	{ "SAVE CH", "SALVAR CANAL", "GUARDA CANAL" }, { "DEL CH", "APAGAR CANAL", "BORRA CANAL" },
@@ -195,6 +202,10 @@ static const Lang_t T[] = {
 /* Hacked Edition 0.5: the texts the edition writes in Portuguese in its own source (the 0.4 menu's pages, the help,
  * the main screen's hints and reasons, its messages), found by their Portuguese, which must be the source's exactly. */
 static const Lang_t P[] = {
+	/* 0.7: the FM radio's bottom line */
+	{ "MENU MEM =SEEK *# VOL", "MENU MEM =BUSCA *#VOL", "MENU MEM =BUSCA *#VOL" },
+	{ "SEEKING...", "PROCURANDO...", "BUSCANDO..." }, { "FM CLOCK IS WRONG", "RELOGIO FM ERRADO", "RELOJ FM ERRONEO" },
+	{ "FM DID NOT START", "FM NAO INICIOU", "FM NO INICIO" },
 	{ "SETTINGS", "AJUSTES", "AJUSTES" }, { "SETTINGS A", "AJUSTES A", "AJUSTES A" },
 	{ "SETTINGS B", "AJUSTES B", "AJUSTES B" }, { "MORE", "MAIS", "MAS" }, { "SCAN", "VARREDURA", "BARRIDO" },
 	{ "CHANNELS", "CANAIS", "CANALES" }, { "UTILITIES", "UTILIDADES", "UTILIDADES" }, { "LISTEN", "ESCUTA", "ESCUCHA" },

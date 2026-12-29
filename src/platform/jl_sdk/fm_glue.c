@@ -14,7 +14,6 @@
  *   - OS calls (semaphores, mutexes, timeouts, audio streams) the DAC driver makes but our use never needs.
  * Each stand-in is written from what the library does with it (its code, read with llvm-objdump) and JieLi's
  * public headers, not copied from JieLi's sources. */
-#include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -261,6 +260,7 @@ void __local_irq_enable(void) { local_irq_enable(); }
 
 void (*gFmIsr)(void);
 
+
 void request_irq(uint8_t n, uint8_t priority, void (*h)(void), uint8_t cpu)
 {
 	(void)cpu;
@@ -442,8 +442,11 @@ void cpu_assert_debug(void) { glue_show(7); gFmAsserts++; }
 void p33_soft_reset(void) { glue_show(8); gFmResets++; }
 void cpu_reset(void) { glue_show(9); gFmResets++; }
 
-/* the FM library asks whether a station scan is running (it then reads cached levels): never, here */
-int get_fm_scan_status(void) { return 0; }
+/* the FM library asks whether a station scan is running: only inside FMRX_Seek. With it, the library keeps its history of
+ * the channels next door and finds stations; never for tuning by hand or for VFO WFM */
+static volatile uint8_t s_fm_scan_status;
+void FMGLUE_ScanStatus(bool active) { s_fm_scan_status = active ? 1u : 0u; }
+uint8_t get_fm_scan_status(void) { return s_fm_scan_status; }
 
 /* ------------------------------------------------------------------------------------------- OS (DAC driver) */
 /* Our use of the DAC driver is single-threaded (init, trim, rate, start, stop, gains): nothing waits. */

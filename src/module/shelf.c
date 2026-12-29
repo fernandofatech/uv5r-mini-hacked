@@ -101,14 +101,14 @@ void SHELF_Init(void)
 
 const ShelfApp_t *SHELF_App(int i) { return i >= 0 && i < s_n ? &(*app(i)) : 0; }
 
-/* the first place of so many free sectors; 0: none */
-static uint32_t room(uint32_t n)
+/* the first place of so many free sectors; 0: none. The sectors of the app skip count as free (-1: none). */
+static uint32_t room(uint32_t n, int skip)
 {
 	uint32_t from = 1;
 
 	for (uint32_t s = 1; s <= SHELF_SECTORS; s++) {
 		for (unsigned i = 0; i < s_n; i++)
-			if (s >= (*app(i)).sector && s < (uint32_t)(*app(i)).sector + (*app(i)).sectors) {
+			if ((*app(i)).id != skip && s >= (*app(i)).sector && s < (uint32_t)(*app(i)).sector + (*app(i)).sectors) {
 				s = (*app(i)).sector + (*app(i)).sectors - 1u;
 				from = s + 1u;
 				break;
@@ -160,6 +160,16 @@ static uint32_t slot_of(const ModHead_t *m, uint32_t size)
 
 uint32_t SHELF_SlotOf(const ShelfApp_t *a) { return a->flags & MOD_F_BIG ? MAP_BIG : SHELF_Slot(a->size); }
 
+/* its variables: in the RAM apps share, or in the RAM kept for a resident app (map.h), on a system that has that */
+static bool ram_fits(const ModHead_t *h)
+{
+#if BT_LE_ENABLE
+	if (h->data_start >= MAP_RES_RAM && h->bss_end <= MAP_RES_END)
+		return true;
+#endif
+	return h->data_start >= MOD_RAM && h->bss_end <= MOD_RAM + MOD_RAM_SHARED;
+}
+
 static bool fits(const ModHead_t *h, uint32_t size)
 {
 	uint32_t r = slot_of(h, size);
@@ -167,14 +177,15 @@ static bool fits(const ModHead_t *h, uint32_t size)
 	return size >= sizeof *h && size <= MAP_BIG_LEN && h->magic == MOD_MAGIC && h->layout == MAP_LAYOUT && h->size == size
 	       && (h->flags & (MOD_F_RUN | MOD_F_SHARED)) == (MOD_F_RUN | MOD_F_SHARED) && !(h->def & 3u)
 	       && h->def > r && h->def < r + size && r + size - h->def >= MOD_DEF_LEN
-	       && h->data_start >= MOD_RAM && h->data_end >= h->data_start && h->bss_end >= h->data_end
-	       && h->bss_end <= MOD_RAM + MOD_RAM_SHARED && h->data_load >= r && h->data_load <= r + size
+	       && h->data_end >= h->data_start && h->bss_end >= h->data_end
+	       && ram_fits(h) && h->data_load >= r && h->data_load <= r + size
 	       && h->data_end - h->data_start <= r + size - h->data_load;
 }
 
 bool SHELF_Fits(const uint8_t *image, uint32_t size) { return size >= sizeof(ModHead_t) && fits((const ModHead_t *)(const void *)image, size); }
 
-/* The area is blank on the radios looked at; whatever is there on another one isn't ours to erase. */
+/* The area is blank on the radios looked at; whatever is there on another one isn't ours to erase, unless the owner says
+ * so on the radio (SHELF_Clear). */
 static const char *claim(void)
 {
 	if (ours())
@@ -188,6 +199,77 @@ static const char *claim(void)
 			SYSTEM_WatchdogClear();
 	}
 	return EXTFLASH_Program(EXTFLASH_APPS_LO, (const uint8_t *)MARK, sizeof MARK) ? "memory write" : 0;
+}
+
+bool SHELF_Ours(void) { return ours(); }
+
+uint32_t SHELF_Foreign(uint8_t map[SHELF_MAP])
+{
+	uint32_t n = 0;
+
+	for (unsigned i = 0; i < SHELF_MAP; i++)
+		map[i] = 0;
+	for (uint32_t s = 0; s < SHELF_MAP * 8u; s++) {
+		SYSTEM_WatchdogClear();
+		for (uint32_t o = 0; o < MAP_SECTOR; o += PAGE) {
+			bool blank = true;
+			EXTFLASH_Read(at(s) + o, s_page, PAGE);
+			for (unsigned i = 0; i < PAGE && blank; i++)
+				blank = s_page[i] == 0xFFu;
+			if (!blank) {
+				map[s / 8u] |= (uint8_t)(0x80u >> (s % 8u));
+				n++;
+				break;
+			}
+		}
+	}
+	return n;
+}
+
+/* A chip that ignores address bit 20 (1 MB, or another kind) shows its first megabyte here again: the channels, the
+ * settings and the calibration at 0xF000. The ID check comes first; this is the second guard. Each sector found in use is
+ * compared with the one 1 MB below: when every one of them is the same, the area is that megabyte, and nothing is erased. */
+static bool mirrored(const uint8_t map[SHELF_MAP])
+{
+	uint8_t lo[16], hi[16];
+	uint32_t n = 0, same_n = 0;
+
+	for (uint32_t s = 0; s < SHELF_MAP * 8u; s++) {
+		bool eq = true;
+		if (!(map[s / 8u] & (0x80u >> (s % 8u))))
+			continue;
+		SYSTEM_WatchdogClear();
+		for (uint32_t o = 0; o < PAGE && eq; o += sizeof lo) {
+			EXTFLASH_Read(at(s) + o - EXTFLASH_APPS_LO, lo, sizeof lo);
+			EXTFLASH_Read(at(s) + o, hi, sizeof hi);
+			eq = same(lo, hi, sizeof lo);
+		}
+		n++;
+		same_n += eq;
+	}
+	return n && same_n == n;
+}
+
+const char *SHELF_Clear(uint32_t expect)
+{
+	uint8_t map[SHELF_MAP];
+	uint32_t n;
+
+	if (EXTFLASH_ReadId() != EXTFLASH_ID)
+		return "no memory";
+	if (ours())
+		return "the area is ours";       /* apps go one at a time (SHELF_Remove) */
+	n = SHELF_Foreign(map);
+	if (n != expect)
+		return "changed: look again";    /* not what the owner was shown */
+	if (mirrored(map))
+		return "memory wraps";
+	for (uint32_t s = 0; s < SHELF_MAP * 8u; s++) {
+		SYSTEM_WatchdogClear();
+		if ((map[s / 8u] & (0x80u >> (s % 8u))) && EXTFLASH_Erase4K(at(s)))
+			return "memory erase";
+	}
+	return claim();                      /* blank now: the mark goes in last, so a cut leaves it to do again */
 }
 
 static const char *take_out(uint8_t id)
@@ -228,6 +310,39 @@ static void drop_heads(uint8_t id)
 		if (head_good(h) && h->id == id)
 			(void)EXTFLASH_Erase4K(at(s));
 	}
+}
+
+/* The entry an update of h keeps the data of: the same number and name, with data sectors. 0: none. */
+static const ShelfApp_t *data_of(const ShelfHead_t *h)
+{
+	for (unsigned i = 0; i < s_n; i++) {
+		const ShelfApp_t *a = app(i);
+		if (a->id == h->id && same(a->text, h->name, sizeof a->text)
+		    && a->sectors >= (a->size + PAGE + MAP_SECTOR - 1u) / MAP_SECTOR + SHELF_DATA)
+			return a;
+	}
+	return 0;
+}
+
+/* The app's data sectors, from sector from to sector to. They may overlap (the new image on the old one's place): the
+ * order is memmove's. */
+static const char *data_move(uint32_t from, uint32_t to)
+{
+	if (from == to)
+		return 0;
+	for (uint32_t k = 0; k < SHELF_DATA; k++) {
+		uint32_t j = to > from ? SHELF_DATA - 1u - k : k;
+
+		if (EXTFLASH_Erase4K(at(to + j)))
+			return "memory erase";
+		for (uint32_t o = 0; o < MAP_SECTOR; o += PAGE) {
+			SYSTEM_WatchdogClear();
+			EXTFLASH_Read(at(from + j) + o, s_page, PAGE);
+			if (EXTFLASH_Program(at(to + j) + o, s_page, PAGE))
+				return "memory write";
+		}
+	}
+	return 0;
 }
 
 const char *SHELF_Remove(uint8_t id)
@@ -300,7 +415,9 @@ static const char *put(const uint8_t *image, uint32_t size, uint32_t crc)
 	uint32_t n = (size + PAGE + MAP_SECTOR - 1u) / MAP_SECTOR + SHELF_DATA, s;
 	ShelfHead_t h;
 	const char *why;
-	bool there = false;
+	const ShelfApp_t *old;
+	uint32_t data = 0;                   /* where the old data is; 0: none to keep */
+	bool there = false, reuse = false;
 
 	if (EXTFLASH_ReadId() != EXTFLASH_ID)
 		return "no memory";
@@ -312,16 +429,31 @@ static const char *put(const uint8_t *image, uint32_t size, uint32_t crc)
 		there = there || (*app(i)).id == h.id;
 	if (!there && s_n >= SHELF_MAX)
 		return "too many apps";
-	s = s_n < SHELF_MAX ? room(n) : 0;
-	if (!s && there) {                   /* only once the old one is out */
-		if ((why = take_out(h.id)) != 0)
-			return why;
-		there = false;
-		s = room(n);
+	s = s_n < SHELF_MAX ? room(n, -1) : 0;
+	if (!s && there) {                   /* over the old one, if there is a place then: asked before anything goes */
+		s = room(n, h.id);
+		reuse = true;
 	}
 	if (!s)
 		return "no room";
-	for (uint32_t i = 0; i < n; i++) {
+	if ((old = data_of(&h)) != 0)
+		data = (uint32_t)old->sector + (old->size + PAGE + MAP_SECTOR - 1u) / MAP_SECTOR;
+	if (reuse) {                         /* the old head goes first: its image is about to be written over */
+		for (unsigned i = 0; i < s_n; i++)
+			if ((*app(i)).id == h.id) {
+				if (EXTFLASH_Erase4K(at((*app(i)).sector)))
+					return "memory erase";
+				for (s_n--; i < s_n; i++) {
+					(*app(i)) = (*app(i + 1u));
+					(*app(i)).name = (*app(i)).text;
+				}
+				break;
+			}
+		there = false;
+	}
+	if (data && (why = data_move(data, s + n - SHELF_DATA)) != 0)   /* before the image can cover it */
+		return why;
+	for (uint32_t i = 0; i < (data ? n - SHELF_DATA : n); i++) {
 		SYSTEM_WatchdogClear();
 		if (EXTFLASH_Erase4K(at(s + i)))
 			return "memory erase";
@@ -365,7 +497,7 @@ const char *SHELF_Begin(uint32_t size)
 		return "no memory";
 	if ((why = claim()) != 0)
 		return why;
-	if ((s_from = room(n)) == 0)         /* beside the one it replaces, if any: that goes only once this is whole */
+	if ((s_from = room(n, -1)) == 0)         /* beside the one it replaces, if any: that goes only once this is whole */
 		return "no room";
 	for (uint32_t i = 0; i < n; i++) {
 		SYSTEM_WatchdogClear();
@@ -390,6 +522,7 @@ static const char *end(uint32_t crc, bool (*ok)(const ModHead_t *h))
 	ShelfHead_t h;
 	uint32_t size = s_big, c = 0;
 	const char *why;
+	const ShelfApp_t *old;
 	bool there = false;
 
 	for (uint32_t o = 0; o < size; o += PAGE) {   /* as it is there, not as it came */
@@ -409,6 +542,10 @@ static const char *end(uint32_t crc, bool (*ok)(const ModHead_t *h))
 		there = there || (*app(i)).id == h.id;
 	if (!there && s_n >= SHELF_MAX)
 		return "too many apps";
+	if ((old = data_of(&h)) != 0
+	    && (why = data_move((uint32_t)old->sector + (old->size + PAGE + MAP_SECTOR - 1u) / MAP_SECTOR,
+	                        s_from + h.sectors - SHELF_DATA)) != 0)
+		return why;
 	if (EXTFLASH_Program(at(s_from), (const uint8_t *)&h, sizeof h))
 		return "memory write";
 	if (there && (why = take_out(h.id)) != 0)
@@ -620,6 +757,9 @@ const char       *SHELF_Page(uint32_t off, const uint8_t *p, uint32_t n) { (void
 const char       *SHELF_End(uint32_t crc, bool (*ok)(const ModHead_t *h)) { (void)crc; (void)ok; return "not in this build"; }
 const char       *SHELF_Put(const uint8_t *image, uint32_t size, uint32_t crc) { (void)image; (void)size; (void)crc; return "not in this build"; }
 const char       *SHELF_Remove(uint8_t id) { (void)id; return "not in this build"; }
+bool              SHELF_Ours(void) { return false; }
+uint32_t          SHELF_Foreign(uint8_t map[SHELF_MAP]) { for (unsigned i = 0; i < SHELF_MAP; i++) map[i] = 0; return 0; }
+const char       *SHELF_Clear(uint32_t expect) { (void)expect; return "not in this build"; }
 const char       *SHELF_Load(const ShelfApp_t *a, uint32_t r, uint32_t gen) { (void)a; (void)r; (void)gen; return "NOT IN THIS BUILD"; }
 uint32_t          SHELF_Relocs(const ShelfApp_t *a) { (void)a; return 0; }
 uint32_t          SHELF_Foot(uint32_t size, uint32_t relocs) { (void)relocs; return size; }
