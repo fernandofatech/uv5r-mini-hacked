@@ -24,6 +24,8 @@ Ingrese una frecuencia entre 87,5 y 108 MHz en el VFO (por ejemplo `101500`). El
 | <kbd>0</kbd> a <kbd>9</kbd> | ingresa la frecuencia |
 | <kbd>=</kbd> | busca la siguiente estación |
 | <kbd>*</kbd> <kbd>#</kbd> | volumen |
+| <kbd>MENU</kbd> | memorias: elija con ▲ ▼, <kbd>MENU</kbd> toca, <kbd>=</kbd> guarda, <kbd>0</kbd> dos veces borra (0.7) |
+| <kbd>V/M</kbd> | memoria siguiente (0.7) |
 | <kbd>A/B</kbd> | cambia la pantalla de RDS |
 | <kbd>EXIT</kbd> | sale |
 

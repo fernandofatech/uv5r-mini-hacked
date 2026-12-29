@@ -9,4 +9,14 @@
 
 extern const uint8_t gFont5x7[FONT_LAST - FONT_FIRST + 1][5];
 
+/* Hacked Edition: the texts are Latin-1 (ui/font_ext.h), one byte a character, so upstream's length is a plain count. */
+static inline unsigned FONT_Length(const char *s)
+{
+	unsigned n = 0;
+
+	while (s && s[n])
+		n++;
+	return n;
+}
+
 #endif

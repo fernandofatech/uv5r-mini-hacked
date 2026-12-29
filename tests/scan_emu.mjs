@@ -38,9 +38,10 @@ for (const s of (await readConf(r)).sections) {       // one side only: with dua
   if (row) await putSetting(r, row.id, 1);
 }
 
+// Hacked Edition: = starts the scan
 await tune('133350');
 check(await r.freq() === 133.35, 'tuned to 133.350: ' + await r.freq());
-await r.key('#', 900);
+await r.key('EQ');
 await r.wait(600);
 let f = await r.freq();
 check(f > 133.35 && f < 200, 'the scan goes on from 133.350: ' + f);
@@ -48,7 +49,7 @@ await r.key('EXIT');
 check(await r.freq() === 133.35, 'EXIT comes back: ' + await r.freq());
 
 await tune('469000');                              // just under the default SCAN TO
-await r.key('#', 900);
+await r.key('EQ');
 await r.wait(900);
 f = await r.freq();
 check(f > 470, 'it goes on past 470, not round a part: ' + f);
@@ -67,6 +68,34 @@ await r.wait(500);
 const down = await r.freq();
 check(down < up, 'DOWN goes on downwards: ' + down);
 r.signal(false);
+await r.key('EXIT');
+
+// SCAN FROM and SCAN TO: a scan stays between them, and ALL (0) is the whole range again (issue 137)
+let from, to;
+for (const s of (await readConf(r)).sections)
+  for (const x of await readSection(r, s.id)) { if (x.name === 'SCAN FROM') from = x; if (x.name === 'SCAN TO') to = x; }
+check(from && to, 'SCAN FROM and SCAN TO are in the menu');
+check(from.value === 'ALL' && to.value === 'ALL', 'both read ALL at first: ' + from.value + ' ' + to.value);
+await putSetting(r, from.id, 144);
+await putSetting(r, to.id, 146);
+await tune('145000');
+await r.key('EQ');
+let lo = 999, hi = 0;
+for (let i = 0; i < 12; i++) { await r.wait(250); const g = await r.freq(); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+check(lo >= 144 && hi <= 146 && hi > lo, 'the scan stays between 144 and 146: ' + lo + ' to ' + hi);
+await r.key('EXIT');
+await tune('300000');                              // outside: it comes in at the near end
+await r.key('EQ');
+await r.wait(500);
+f = await r.freq();
+check(f >= 144 && f <= 146, 'from outside it comes in at 144: ' + f);
+await r.key('EXIT');
+await putSetting(r, from.id, 0);
+await tune('145000');
+await r.key('EQ');
+await r.wait(3000);
+f = await r.freq();
+check(f > 146 || f < 144, 'with ALL it is not held in 144 to 146 (' + f + ')');
 await r.key('EXIT');
 r.end();
 console.log(bad ? bad + ' FAILED' : 'scan_emu: all passed');

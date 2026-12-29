@@ -148,7 +148,14 @@ def sources():
     fns = where.get('radio/radio.c', set())
     radio = open(os.path.join(SRC, 'radio', 'radio.c')).read()
     # cw_force_off closes the PA gate of a CW transmission already keyed (REG_30 without the PA bit, SetPa(0, 0))
-    check(fns <= {'RADIO_StartTx', 'RADIO_CwPrepare', 'RADIO_CwKeyTx', 'cw_force_off'},
+    # cw_nrfb_prepare (1.0.28) is the second half of RADIO_CwPrepare on NRFB: static, called from there only, after the checks
+    code = re.sub(r'/\*.*?\*/', '', radio, flags=re.S)
+    prep = code[code.index('bool RADIO_CwPrepare(void)'):]
+    prep = prep[:prep.index('\n}\n')]
+    check(code.count('cw_nrfb_prepare(') == 2 and 'static bool cw_nrfb_prepare(' in code
+          and -1 < prep.find('RADIO_CwTxRefusalAt(tx_freq())') < prep.find('cw_nrfb_prepare('),
+          'cw_nrfb_prepare runs only from RADIO_CwPrepare, after the TX lock said yes')
+    check(fns <= {'RADIO_StartTx', 'RADIO_CwPrepare', 'RADIO_CwKeyTx', 'cw_force_off', 'cw_nrfb_prepare'},
           'radio.c keys only in StartTx/CwPrepare/CwKeyTx: %s' % sorted(fns))
     off = re.search(r'static void cw_force_off\(void\)\s*\{(.*?)\n\}', radio, re.S).group(1)
     check('BK4819_SetPa(0, 0)' in off and 'CW_PA_OFF_REG30' in off, 'cw_force_off only turns the PA off')

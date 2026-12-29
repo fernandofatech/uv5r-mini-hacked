@@ -31,8 +31,8 @@ O canto do título mostra o caminho da linha selecionada, o mesmo que se digita 
 | MENU 3 | MODULACAO | AUTO (AM na aviação, FM no resto), FM, AM, USB (só recepção) |
 | MENU 4 | TONS | 1 tom RX, 2 tom TX, 3 busca de tom, 4 gravar busca |
 | MENU 5 | DESVIO | 1 direção, 2 offset, 3 desvio automático, 4 reverso |
-| MENU 6 | PASSO | de 2,5 a 100 kHz |
-| MENU 7 | MODO ESCUTA | um lado, dois lados na tela, escuta dupla |
+| MENU 6 | PASSO | de 2,5 a 100 kHz, com 8,33 kHz para a faixa aérea (0.7) |
+| MENU 7 | VIGIA | modo de escuta (um lado, dupla ou tripla), lado C e canal prioritário |
 | MENU 8 | SALVAR CANAL | grava o VFO num canal |
 | MENU 9 | ECONOMIA | economia de bateria (desligada, 1:1, 1:2, 1:4) |
 | MENU 0 | MAIS | o menu inteiro |
@@ -53,6 +53,7 @@ O canto do título mostra o caminho da linha selecionada, o mesmo que se digita 
 | 0 1 6 | tempo de pulo |
 | 0 1 7 | incluir o canal na varredura |
 | 0 1 8 | zona |
+| 0 1 (fim da lista) | VARRE DESDE e VARRE ATÉ: limites da varredura em VFO (0.7) |
 
 ### 2 CANAIS (MENU 0 2)
 

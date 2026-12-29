@@ -33,8 +33,8 @@ Los nombres de los ítems quedan como aparecen en el radio (en portugués), con 
 | MENU 3 | MODULACAO (modulación) | AUTO (AM en aviación, FM en el resto), FM, AM, USB (solo recepción) |
 | MENU 4 | TONS (tonos) | 1 tono RX, 2 tono TX, 3 búsqueda de tono, 4 grabar búsqueda |
 | MENU 5 | DESVIO (desplazamiento) | 1 dirección, 2 offset, 3 desplazamiento automático, 4 reverso |
-| MENU 6 | PASSO (paso) | de 2,5 a 100 kHz |
-| MENU 7 | MODO ESCUTA (modo de escucha) | un lado, dos lados en pantalla, doble escucha |
+| MENU 6 | PASSO (paso) | de 2,5 a 100 kHz, con 8,33 kHz para la banda aérea (0.7) |
+| MENU 7 | VIGIA | modo de escucha (un lado, doble o triple), lado C y canal prioritario |
 | MENU 8 | SALVAR CANAL (guardar canal) | graba el VFO en un canal |
 | MENU 9 | ECONOMIA (ahorro) | ahorro de batería (apagado, 1:1, 1:2, 1:4) |
 | MENU 0 | MAIS (más) | el menú completo |
@@ -55,6 +55,7 @@ Los nombres de los ítems quedan como aparecen en el radio (en portugués), con 
 | 0 1 6 | tiempo de salto |
 | 0 1 7 | incluir el canal en el escaneo |
 | 0 1 8 | zona |
+| 0 1 (final de la lista) | BARRE DESDE y BARRE HASTA: límites del barrido en VFO (0.7) |
 
 ### 2 CANAIS (MENU 0 2)
 

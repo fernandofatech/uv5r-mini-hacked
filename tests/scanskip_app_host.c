@@ -20,6 +20,7 @@ Vfo_t gVfo;
 StockSettings_t gStock;
 static ScanSkip_t s_skip;
 static uint16_t s_vfo_mode[2], s_mode[2];
+static bool store_fail;
 static uint8_t s_zone[2], s_skip_time, s_active, s_entry_len, s_welcome, s_auto_shift = 1, s_band_scan;  /* Hacked Edition: MODE_REC 29-30 */
 static bool s_one, s_mr, gAppsFlashOk = true, s_wait_release;
 static int s_ch, s_screen;
@@ -41,14 +42,18 @@ static void EXTFLASH_Read(uint32_t addr, void *out, unsigned len) {
     assert(addr + len <= sizeof record); memcpy(out, record + addr, len);
 }
 int STORE_Put(uint32_t addr, const uint8_t in[CHANNEL_SIZE]) {
-    assert(addr == MODE_REC); memcpy(record, in, 32); writes++; return 0;
+    assert(addr == MODE_REC); if (store_fail) return -1; memcpy(record, in, 32); writes++; return 0;
 }
 uint32_t SYSTEM_Ms(void) { return now; }
 RadioState_t RADIO_State(void) { return state; }
 void RADIO_Monitor(bool on) { (void)on; }
+static void dw_end(void) {}
 bool RADIO_MonitorOn(void) { return false; }
 void RADIO_Apply(void) { }
 void RADIO_Beep(uint16_t hz, uint16_t ms) { (void)hz; (void)ms; }
+static bool s_tscan;
+static void tscan_start(void) { s_tscan = true; }
+static void tscan_stop(void) { s_tscan = false; }
 static void scan_start(int dir) { SCAN_Start(dir, SCAN_RESUME_CARRIER, APP_TICK_MS); }
 static void scan_hop(void) { hops++; }
 static void key_main(KEY_Code_t k) { (void)k; }
@@ -76,6 +81,8 @@ static void keys(KEY_Code_t k, unsigned ms, bool ptt) {
     for (unsigned i = 0; i < ms; i += APP_TICK_MS) { now += APP_TICK_MS; eq_tick(ptt); }
 }
 int main(void) {
+    store_fail = true; assert(!mode_save()); store_fail = false;      /* a failed write is told to the caller */
+    memset(record, 0, sizeof record);
     /* Unset and invalid old records default to session. */
     memset(record, 0xff, sizeof record);
     s_skip_time = 3; mode_load(); assert(s_skip_time == 0);

@@ -11,7 +11,8 @@
 #include "ui/status.h"
 #include "ui/theme.h"
 
-static uint8_t  s_sel;
+static uint8_t  s_sel, s_top;             /* the chosen one, and the first on the screen */
+#define ROWS HEARD_MAX
 static uint16_t s_ms;
 
 static void span(char **o, uint32_t s)   /* "45S", "12M", "3H" */
@@ -30,15 +31,16 @@ static void draw(bool full)
 		UI_TitleBar("HEARD", "");
 		UI_PrintString("MENU SINT.  0 LIMPA", 2, 118, COLOR_DIM, COLOR_BG, 1);
 	}
-	for (int i = 0; i < HEARD_MAX; i++) {
-		uint8_t y = (uint8_t)(15 + 12 * i);
+	for (int row = 0; row < ROWS; row++) {
+		int i = s_top + row;
+		uint8_t y = (uint8_t)(15 + 12 * row);
 		if (!APP_Heard(i, &h)) {
 			UI_PrintPadded(i ? "" : "NINGUEM AINDA", 2, y, COLOR_DIM, COLOR_BG, 21);
 			continue;
 		}
 		/* "A 462.563 12S   3M AGO"; channels "A CH-005" */
 		o = b;
-		*o++ = h.side ? 'B' : 'A';
+		*o++ = !h.len_ms ? ' ' : h.side ? 'B' : 'A';   /* the older ones: when, not where or how long */
 		*o++ = ' ';
 		if (h.ch >= 0) {
 			*o++ = 'C';
@@ -49,7 +51,8 @@ static void draw(bool full)
 		} else
 			o = APPS_FormatMhz(o, h.freq);
 		*o++ = ' ';
-		span(&o, h.len_ms / 1000u);
+		if (h.len_ms)
+			span(&o, h.len_ms / 1000u);
 		while (o < b + 14)
 			*o++ = ' ';
 		span(&o, (gAppsUptimeMs - h.end) / 1000u);
@@ -61,7 +64,7 @@ static void draw(bool full)
 
 static void enter(void)
 {
-	s_sel = 0;
+	s_sel = s_top = 0;
 	s_ms = 0;
 }
 
@@ -88,6 +91,10 @@ static AppsResult_t key(KEY_Code_t k)
 		gAppsTune = h.freq;
 		return APPS_TUNE;
 	}
+	if (s_sel < s_top)
+		s_top = s_sel;
+	else if (s_sel >= s_top + ROWS)
+		s_top = (uint8_t)(s_sel - ROWS + 1u);
 	draw(false);
 	return APPS_STAY;
 }

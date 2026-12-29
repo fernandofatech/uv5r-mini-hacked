@@ -24,6 +24,8 @@ Digite uma frequência entre 87,5 e 108 MHz no VFO (por exemplo `101500`). O lad
 | <kbd>0</kbd> a <kbd>9</kbd> | digita a frequência |
 | <kbd>=</kbd> | busca a próxima estação |
 | <kbd>*</kbd> <kbd>#</kbd> | volume |
+| <kbd>MENU</kbd> | memórias: escolha com ▲ ▼, <kbd>MENU</kbd> toca, <kbd>=</kbd> grava, <kbd>0</kbd> duas vezes apaga (0.7) |
+| <kbd>V/M</kbd> | próxima memória (0.7) |
 | <kbd>A/B</kbd> | troca a tela de RDS |
 | <kbd>EXIT</kbd> | sai |
 

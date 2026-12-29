@@ -24,7 +24,7 @@
 
 /* ------------------------------------------------------------------------------------------- menu ids */
 enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD, M_RXTONE, M_TXTONE, M_SHIFT,
-       M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_HOME, M_GONE2 /* M_HOME and this were SCAN FROM and TO: ids over the link stay */, M_NAME, M_ZONE, M_SET0 };
+       M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_HOME, M_SCANLO /* SCAN FROM again (1.0.27), at its old id; M_HOME was SCAN FROM once; SCAN TO is new, after ZONE */, M_NAME, M_ZONE, M_SCANHI, M_SET0 };
 #define MENU_SET_COUNT 50                /* rows of SET_ITEMS in app.c (checked there) */
 #define SI(n)      (M_SET0 + (n))        /* SET_ITEMS row n */
 #define M_SETEND   (M_SET0 + MENU_SET_COUNT)  /* first item after the setting bytes */
@@ -61,7 +61,7 @@ enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD,
  * (SETLIST_Sections), the apps' menu feature (app/menu.h) and APP_MenuOpen still list and name settings by them. */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, SI(37), M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34), SI(38), SI(39),
+static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, M_SCANLO, M_SCANHI, SI(34), SI(38), SI(39),
                                     SI(41), SI(42), SI(43), M_PRIO, SI(44), SI(45) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32),
                                   M_CALL, SI(48) };
@@ -120,7 +120,7 @@ static const uint8_t KMR_QUICK[] = { M_SQL, M_POWER, M_MOD, KM_PAGE(PG_TONES), K
                                      M_BSAVE, KM_PAGE(PG_MORE) };
 static const uint8_t KMR_MORE[] = { KM_PAGE(PG_G1), KM_PAGE(PG_G2), KM_PAGE(PG_G3), KM_PAGE(PG_G4), KM_PAGE(PG_G5),
                                     KM_PAGE(PG_G6), KM_PAGE(PG_G7), KM_PAGE(PG_G8), KM_PAGE(PG_G9) };
-static const uint8_t KMR_G1[] = { M_DW, M_SCAN, M_SCANMODE, SI(38), SI(39), SI(34), M_SCANADD, M_ZONE, SI(45) };
+static const uint8_t KMR_G1[] = { M_DW, M_SCAN, M_SCANMODE, SI(38), SI(39), SI(34), M_SCANADD, M_ZONE, SI(45), M_SCANLO, M_SCANHI };
 static const uint8_t KMR_G2[] = { M_MEM, M_AB, M_FREQ, M_CHNAME, M_CHSAVE, M_CHDEL, M_BW, SI(15), SI(16) };
 static const uint8_t KMR_G3[] = { KM_ACT(KA0_SPECTRUM), KM_ACT(KA0_FCOPY), KM_ACT(KA0_FMRADIO), M_TSCAN,
                                   KM_ACT(KA0_REVERSE), KM_ACT(KA0_TOVFO), KM_ACT(KA0_MONITOR) };

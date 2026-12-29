@@ -4,8 +4,9 @@
 // The Makefile computes the same code for a build made with make (CFG_HEX; tests/web_make_host.py checks the two
 // agree), so a page can rebuild a radio's exact system in any browser, not only the one that flashed it.
 
-// switches that take more than 0 and 1: REGION (0 chosen in the menu, 1 US, 2 EU/UK, 3 AU, 4 BR)
-const width = f => (f.values ? Math.max(2, Math.max(...Object.keys(f.values).map(Number)).toString(2).length) : 1);
+// switches that take more than 0 and 1: REGION (0 chosen in the menu, 1 US, 2 EU/UK, 3 AU, 4 BR), and UI_LANGUAGE in the
+// versions of Open UV-5R Mini that have it. A version says itself how many bits a switch takes (features.mk NAME_BITS).
+const width = f => f.bits || (f.name === 'UI_LANGUAGE' ? 3 : f.values ? Math.max(2, Math.max(...Object.keys(f.values).map(Number)).toString(2).length) : 1);
 
 export function cfgBits(features) { return features.reduce((n, f) => n + width(f), 0); }
 
@@ -15,8 +16,7 @@ export function cfgCode(features, switches = {}) {
   let bits = '';
   for (const f of features) {
     const v = +(switches[f.name] ?? f.default);
-    const w = width(f);
-    bits += w > 1 ? (v >>> 0).toString(2).padStart(w, '0').slice(-w) : v ? '1' : '0';
+    bits += width(f) > 1 ? (v & ((1 << width(f)) - 1)).toString(2).padStart(width(f), '0') : v ? '1' : '0';
   }
   return BigInt('0b' + bits).toString(16);
 }
@@ -29,9 +29,8 @@ export function cfgSwitches(features, code) {
   const all = BigInt('0x' + code).toString(2).padStart(bits, '0'), out = {};
   let at = 0;
   for (const f of features) {
-    const w = width(f);
-    if (w > 1) { out[f.name] = parseInt(all.slice(at, at + w), 2); at += w; }
-    else out[f.name] = all[at++] === '1' ? 1 : 0;
+    out[f.name] = parseInt(all.slice(at, at + width(f)), 2);
+    at += width(f);
   }
   return out;
 }
