@@ -59,18 +59,18 @@ const r = new Emu();
 await r.cmd('ping');
 await r.type('145500');
 await r.key('AB');
-await r.type('446000');
-await r.key('AB');                       // A: 145.5, B: 446.0, A selected
+await r.type('435000');
+await r.key('AB');                       // A: 145.5, B: 435.0 (446 is outside the amateur bands: the TX lock says no), A selected
 await r.set('WATCH MODE', 'SINGLE WATCH');
 const near = (a, b) => Math.abs(a - b) < 0.01;
 let a = await r.ptt('a'), b = await r.ptt('b');
-check(near(a, 145.5) && near(b, 446), `both sides shown, each PTT its own: ${a} ${b}`);
+check(near(a, 145.5) && near(b, 435), `both sides shown, each PTT its own: ${a} ${b}`);
 await r.set('WATCH MODE', 'SINGLE VFO');
 a = await r.ptt('a'); b = await r.ptt('b');
 check(near(a, 145.5) && near(b, 145.5), `SINGLE VFO on A: ${a} ${b}`);
 await r.key('AB');
 a = await r.ptt('a'); b = await r.ptt('b');
-check(near(a, 446) && near(b, 446), `SINGLE VFO on B: ${a} ${b}`);
+check(near(a, 435) && near(b, 435), `SINGLE VFO on B: ${a} ${b}`);
 await r.key('AB');
 await r.set('SHIFT', '-');
 await r.set('OFFSET', 0.6).catch(() => {});

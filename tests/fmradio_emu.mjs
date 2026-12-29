@@ -45,12 +45,13 @@ const open = async name => {                 // by the flashlight key (BUTTON MA
 const shown = async () => (await link.cmd('screen')).join('\n');
 const type = async t => { for (const c of t) await key(c); };
 
+// Hacked Edition: the texts in Portuguese, the language a radio starts with
 await link.cmd('ping');
 await open('FM RADIO');
 await wait(1500);
 await type('1011');
 let s = await shown();
-check(/MENU PRESETS/.test(s) && /MHZ/.test(s), 'the main FM screen');
+check(/MENU MEM/.test(s) && /MHZ/.test(s), 'the main FM screen');
 p.stdin.write('LCD\n');
 await idle(3);
 const gap = lcd.slice(114 * 128 * 4, 118 * 128 * 4).match(/.{4}/g) || [];
@@ -64,13 +65,13 @@ if (TX) {                                    // no FM block here either: it goes
   if (/ON AIR/.test(s)) await key('0');
   await wait(3000);
   s = await shown();
-  check(/MENU PRESETS/.test(s) && !/ON AIR/.test(s), 'and listens again');
+  check(/MENU MEM/.test(s) && !/ON AIR/.test(s), 'and listens again');
 }
 await key('MENU');
 s = await shown();
-check(/PRESETS/.test(s) && /SAVES HERE/.test(s), 'MENU: the presets, an empty one');
+check(/MEMORIAS/.test(s) && /GRAVA AQUI/.test(s), 'MENU: the presets, an empty one');
 await key('EQ');
-check(/SAVED AS 1/.test(await shown()), '= saves it');
+check(/GRAVADA NA 1/.test(await shown()), '= saves it');
 check(/101\.1/.test(await shown()), 'and shows it');
 await key('EXIT');
 await type('885');
@@ -85,13 +86,13 @@ await key('MENU');
 s = await shown();
 check(/101\.1/.test(s) && /88\.5/.test(s), 'both kept');
 await key('1');
-check(/MENU PRESETS/.test(await shown()), '1 plays the first');
+check(/MENU MEM/.test(await shown()), '1 plays the first');
 await key('MENU');
 await key('0');
-check(/0 AGAIN/.test(await shown()), '0 asks');
+check(/0 DE NOVO: APAGA/.test(await shown()), '0 asks');
 await key('0');
 s = await shown();
-check(!/101\.1 /.test(s.replace(/PRESETS.*/, '')) && /88\.5/.test(s), '0 again deletes only that one');
+check(!/101\.1 /.test(s.replace(/MEMORIAS.*/, '')) && /88\.5/.test(s), '0 again deletes only that one');
 await key('EXIT');
 await home();
 check((await state()).includes('screen MAIN'), 'main screen');
